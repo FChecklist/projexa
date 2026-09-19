@@ -96,11 +96,15 @@ describe("API_WRITE_POLICY covers the real mutating route surface", () => {
     // /org/invites/preview is GET-only, so it has no write policy entry at all.
     // /internal/email-digest-cadence/run is Vercel Cron's entry point -- see
     // its own CRON_SECRET-bearer comment in api-write-policy.ts.
-    expect(publicRoutes).toEqual(["/contact", "/internal/email-digest-cadence/run", "/org/provision"]);
+    // /integrations/google-sheets/webhook is Google's Apps Script calling in
+    // with no PROJEXA session, authenticated by its own per-org bearer-token
+    // hash check -- the same "bespoke secret, not a session role" shape as
+    // the CRON_SECRET route beside it.
+    expect(publicRoutes).toEqual(["/contact", "/integrations/google-sheets/webhook", "/internal/email-digest-cadence/run", "/org/provision"]);
   });
 
   test("no mutating route outside the PUBLIC set is left ungated", () => {
-    const PUBLIC_BY_DESIGN = new Set(["/contact", "/internal/email-digest-cadence/run", "/org/provision"]);
+    const PUBLIC_BY_DESIGN = new Set(["/contact", "/integrations/google-sheets/webhook", "/internal/email-digest-cadence/run", "/org/provision"]);
     const ungated = mutatingRoutes.filter((r) => {
       const tier = API_WRITE_POLICY[r];
       return tier === "PUBLIC" && !PUBLIC_BY_DESIGN.has(r);
