@@ -120,17 +120,17 @@
       "manifesto": "We're engineers, not a sales team. We won't sweet-talk you into a demo — we'll show you exactly how the system thinks, and you decide.",
       "ctaTalk": "Talk to an Engineer",
       "preview": {
-        "url": "app.projexa.ai/villa-21-whitefield",
-        "projectName": "Villa 21 — Whitefield",
-        "greeting": "Good morning. I'm VERI, your assistant — here's where Villa 21 stands today. Everything below updates itself, nobody re-typed a thing.",
+        "url": "app.projexa.ai/villa-12-jumeirah",
+        "projectName": "Villa 12 — Jumeirah",
+        "greeting": "Good morning. I'm VERI, your assistant — here's where Villa 12 stands today. Everything below updates itself, nobody re-typed a thing.",
         "tiles": {
           "schedule": {
             "label": "% Complete by BOQ",
-            "value": "62% — ₹11.2L of ₹18L earned"
+            "value": "62% — AED 1.12M of AED 1.8M earned"
           },
           "budget": {
             "label": "Budget vs Actual",
-            "value": "₹12.4L of ₹18L — within budget"
+            "value": "AED 1.24M of AED 1.8M — within budget"
           },
           "rfis": {
             "label": "RFIs",
@@ -638,7 +638,7 @@
           "step5": {
             "category": "VERI",
             "title": "Ask about it anywhere, immediately",
-            "body": "\"What changed on Villa 21 this week?\" — VERI already knows, because it was wired into every step above, not bolted on after."
+            "body": "\"What changed on Villa 12 this week?\" — VERI already knows, because it was wired into every step above, not bolted on after."
           }
         }
       },

@@ -1,0 +1,19 @@
+{
+  "product": "PROJEXA",
+  "version": "0.2.0",
+  "releasedAt": "2026-12-01T13:08:34Z",
+  "releasedAtIST": "2026-12-01T18:38:34+05:30",
+  "commit": "see git history",
+  "changes": [
+    {
+      "version": "0.2.0",
+      "releasedAt": "2026-12-01T13:08:34Z",
+      "notes": "Public page example now matches the UAE market: the sample project is Villa 12, Jumeirah, with AED figures (it showed an Indian address and rupees). Wording only: no price, behaviour or data change."
+    },
+    {
+      "version": "0.1.0",
+      "releasedAt": "2026-11-21T06:02:06Z",
+      "notes": "Baseline. Version numbering starts here: 0.1.0 is the version already declared in package.json, and 'commit' is the main commit this baseline describes. Adds this version.json and a CHANGELOG entry. No behaviour change."
+    }
+  ]
+}

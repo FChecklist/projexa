@@ -1,5 +1,30 @@
 # Changelog — projexa
 
+## 0.2.0 — UAE example on the public page (2026-12-01)
+
+- **What:** Public page example now matches the UAE market: the sample project is Villa 12, Jumeirah, with AED figures (it showed an Indian address and rupees). Wording only: no price, behaviour or data change.
+- **Why:** owner order of 1 Dec 2026: PROJEXA's target market is the UAE.
+- **Where:** `messages/en.json` (hero preview and one sentence), `package.json`, `public/version.json`.
+- **How:** six text strings replaced. The figures are an illustration of the screen, in the same proportion as before (62% earned, spend within budget).
+- **Input / output:** none changed.
+- **Tests:** see the pull request.
+
+## 0.1.0 — version numbering baseline (2026-11-21)
+Version numbering is now mandatory for every deployed change. This entry
+starts it; the older entries below carry dates, not version numbers, and are
+left as they were.
+
+- **Version chosen: 0.1.0** — the version already declared in `package.json`.
+  It was never bumped before, so it is the real current version; no new
+  number was invented.
+- Added `public/version.json` (served at `/version.json`) with the product
+  name, version, release time (UTC and IST), the commit it describes
+  (`4ffdca2`, the tip of `main` when this was written) and a `changes[]` list.
+- Added a Version section to `KNOWLEDGE-MAP.md` explaining where the file
+  lives and how to bump.
+- Docs and metadata only. No behaviour change, no deploy, no change to
+  `vercel.json`, env or deploy config.
+
 ## R80: rewrite 22 stale E2E specs, fix 3 real product bugs, split the left panel into 3 equal thirds (2026-09-08)
 Owner's "R80" work order: exhaustive wiring testing with Playwright, on
 LOCAL + SUPABASE + GITHUB (production deploy is owner-gated and was NOT
