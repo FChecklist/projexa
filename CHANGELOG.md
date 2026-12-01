@@ -1,5 +1,11 @@
 # Changelog — projexa
 
+## 0.2.2 — noindex on token pages (2026-12-01)
+
+- **What:** The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change. Not deployed.
+- **Where:** `src/app/share/layout.tsx`, `src/app/shared/layout.tsx`, `src/app/invite/layout.tsx`, `src/lib/token-pages-noindex.test.ts`, `package.json`, `public/version.json`.
+- **Tests:** see the pull request.
+
 ## 0.2.1 — search files (2026-12-01)
 
 - **What:** Adds /robots.txt and /sitemap.xml (both answered 404). robots.txt allows everything, as before, and names the sitemap; the sitemap lists the two public pages, / and /how-it-works. No page, sign-in rule, price or data change.
