@@ -1,10 +1,15 @@
 {
   "product": "PROJEXA",
-  "version": "0.1.0",
-  "releasedAt": "2026-11-21T06:02:06Z",
-  "releasedAtIST": "2026-11-21T11:32:06+05:30",
-  "commit": "4ffdca272ab6ce4dd7a179c55b71180bf43f3efc",
+  "version": "0.2.0",
+  "releasedAt": "2026-12-01T13:08:34Z",
+  "releasedAtIST": "2026-12-01T18:38:34+05:30",
+  "commit": "see git history",
   "changes": [
+    {
+      "version": "0.2.0",
+      "releasedAt": "2026-12-01T13:08:34Z",
+      "notes": "Public page example now matches the UAE market: the sample project is Villa 12, Jumeirah, with AED figures (it showed an Indian address and rupees). Wording only: no price, behaviour or data change."
+    },
     {
       "version": "0.1.0",
       "releasedAt": "2026-11-21T06:02:06Z",

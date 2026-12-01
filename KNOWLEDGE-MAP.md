@@ -12,7 +12,7 @@ Written by BOSS for every repository, so any session knows what is done and what
 
 ## Version (added 21 Nov 2026)
 
-- Current version: **0.1.0** (matches `package.json`).
+- Current version: **0.2.0** (matches `package.json`).
 - The version file is `public/version.json`, served as `/version.json` on the site. It holds product, version, releasedAt, releasedAtIST, commit and a `changes[]` list of `{version, releasedAt, notes}`.
 - Release notes live in `CHANGELOG.md` (newest entry first, append only; never rewrite old entries).
 - How to bump, for every deployed change: pick the new MAJOR.MINOR.PATCH (PATCH for fixes, MINOR for new features, MAJOR for breaking changes), then in the same PR update all of these together:

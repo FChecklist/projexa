@@ -1,5 +1,14 @@
 # Changelog — projexa
 
+## 0.2.0 — UAE example on the public page (2026-12-01)
+
+- **What:** Public page example now matches the UAE market: the sample project is Villa 12, Jumeirah, with AED figures (it showed an Indian address and rupees). Wording only: no price, behaviour or data change.
+- **Why:** owner order of 1 Dec 2026: PROJEXA's target market is the UAE.
+- **Where:** `messages/en.json` (hero preview and one sentence), `package.json`, `public/version.json`.
+- **How:** six text strings replaced. The figures are an illustration of the screen, in the same proportion as before (62% earned, spend within budget).
+- **Input / output:** none changed.
+- **Tests:** see the pull request.
+
 ## 0.1.0 — version numbering baseline (2026-11-21)
 Version numbering is now mandatory for every deployed change. This entry
 starts it; the older entries below carry dates, not version numbers, and are
