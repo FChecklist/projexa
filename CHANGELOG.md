@@ -1,5 +1,11 @@
 # Changelog — projexa
 
+## 0.2.1 — search files (2026-12-01)
+
+- **What:** Adds /robots.txt and /sitemap.xml (both answered 404). robots.txt allows everything, as before, and names the sitemap; the sitemap lists the two public pages, / and /how-it-works. No page, sign-in rule, price or data change.
+- **Where:** `public/robots.txt`, `public/sitemap.xml`, `src/lib/search-files.test.ts`, `package.json`, `public/version.json`.
+- **Tests:** see the pull request.
+
 ## 0.2.0 — UAE example on the public page (2026-12-01)
 
 - **What:** Public page example now matches the UAE market: the sample project is Villa 12, Jumeirah, with AED figures (it showed an Indian address and rupees). Wording only: no price, behaviour or data change.

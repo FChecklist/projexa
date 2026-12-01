@@ -1,10 +1,15 @@
 {
   "product": "PROJEXA",
-  "version": "0.2.0",
-  "releasedAt": "2026-12-01T13:08:34Z",
-  "releasedAtIST": "2026-12-01T18:38:34+05:30",
+  "version": "0.2.1",
+  "releasedAt": "2026-12-01T15:50:00Z",
+  "releasedAtIST": "2026-12-01T21:20:00+05:30",
   "commit": "see git history",
   "changes": [
+    {
+      "version": "0.2.1",
+      "releasedAt": "2026-12-01T15:50:00Z",
+      "notes": "Adds /robots.txt and /sitemap.xml (both answered 404). robots.txt allows everything, as before, and names the sitemap; the sitemap lists the two public pages, / and /how-it-works. No page, sign-in rule, price or data change."
+    },
     {
       "version": "0.2.0",
       "releasedAt": "2026-12-01T13:08:34Z",
