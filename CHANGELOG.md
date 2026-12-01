@@ -2,7 +2,7 @@
 
 ## 0.2.2 — noindex on token pages (2026-12-01)
 
-- **What:** The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change. Not deployed.
+- **What:** The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change.
 - **Where:** `src/app/share/layout.tsx`, `src/app/shared/layout.tsx`, `src/app/invite/layout.tsx`, `src/lib/token-pages-noindex.test.ts`, `package.json`, `public/version.json`.
 - **Tests:** see the pull request.
 

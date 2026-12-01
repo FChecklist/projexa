@@ -8,7 +8,7 @@
     {
       "version": "0.2.2",
       "releasedAt": "2026-12-01T17:36:00Z",
-      "notes": "The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change. Not deployed."
+      "notes": "The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change."
     },
     {
       "version": "0.2.1",
