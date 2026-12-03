@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { VERIDIAN_ORIGIN } from "@/lib/veridian-client";
+import { isWellFormedToken, noindex, tokenError } from "@/lib/token-route";
 
 type RouteContext = { params: Promise<{ token: string }> };
 
@@ -16,20 +17,21 @@ type RouteContext = { params: Promise<{ token: string }> };
 // It relays bytes rather than rendering: PROJEXA must not gain a PDF library.
 export async function GET(_request: Request, { params }: RouteContext) {
   const { token } = await params;
+  if (!isWellFormedToken(token)) return tokenError(400, "This link is not formed correctly - ask the sender for a new one");
   try {
     const upstream = await fetch(`${VERIDIAN_ORIGIN}/api/veri-meetings/share/${encodeURIComponent(token)}/pdf`, { cache: "no-store" });
     if (!upstream.ok) {
-      return NextResponse.json({ error: "This link has expired - ask the sender for a new one" }, { status: upstream.status === 404 ? 404 : 502 });
+      return tokenError(upstream.status === 404 ? 404 : 502, "This link has expired - ask the sender for a new one");
     }
     const pdfBuffer = await upstream.arrayBuffer();
-    return new NextResponse(pdfBuffer, {
+    return noindex(new NextResponse(pdfBuffer, {
       status: 200,
       headers: {
         "Content-Type": upstream.headers.get("Content-Type") ?? "application/pdf",
         "Content-Disposition": upstream.headers.get("Content-Disposition") ?? `attachment; filename="minutes-of-meeting.pdf"`,
       },
-    });
+    }));
   } catch {
-    return NextResponse.json({ error: "Couldn't fetch these minutes right now - try again in a moment" }, { status: 502 });
+    return tokenError(502, "Couldn't fetch these minutes right now - try again in a moment");
   }
 }

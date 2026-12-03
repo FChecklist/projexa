@@ -172,7 +172,7 @@ export default function ChangeOrderObjectClient({ changeOrderId }: { changeOrder
               <div className="space-y-2 max-w-sm">
                 {draft.restored && <p role="status" data-testid="co-send-draft-restored" className="text-xs text-px-info">We put back the signer you had typed.</p>}
                 {attempted && <FormFaultPanel faults={signerProblems} draftKey={`change-order-send:${changeOrderId}`} />}
-                <p className="text-xs text-ct-muted">Real signing request, tamper-evident audit trail (same workflow used for contracts).</p>
+                <p className="text-xs text-ct-muted">Real signing request with an audit trail of who signed and when (same workflow used for contracts).</p>
                 <div className="space-y-1.5"><Label htmlFor="co-signer-name">Signer name</Label><Input id="co-signer-name" value={signerName} onChange={(e) => draft.set({ name: e.target.value })} />{attempted && signerProblems.find((f) => f.field === "co-signer-name") && <p role="alert" className="text-xs text-px-error">{signerProblems.find((f) => f.field === "co-signer-name")!.message}</p>}</div>
                 <div className="space-y-1.5"><Label htmlFor="co-signer-email">Signer email</Label><Input id="co-signer-email" type="text" inputMode="email" value={signerEmail} onChange={(e) => draft.set({ email: e.target.value })} />{attempted && signerProblems.find((f) => f.field === "co-signer-email") && <p role="alert" className="text-xs text-px-error">{signerProblems.find((f) => f.field === "co-signer-email")!.message}</p>}</div>
                 <div className="flex gap-2">

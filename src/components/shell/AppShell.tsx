@@ -106,6 +106,7 @@ import type { ReactNode } from "react";
 // define or re-export it) -- so this import goes straight to the kit, same
 // as this repo's own Composer.tsx does for the same constant.
 import { COMPOSER_RESTING_HEIGHT } from "@fchecklist/veridian-ui-kit/shell";
+import { PageFooterMark } from "@/components/brand/Mark139";
 
 // ADDENDUM 3, 2026-09-07 -- see Composer.tsx's own header for why
 // `composerReserveExtra` is now measured live rather than a fixed constant
@@ -273,6 +274,7 @@ export function AppShell({
           {children}
         </main>
       </div>
+      <PageFooterMark />
     </div>
   );
 }

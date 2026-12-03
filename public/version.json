@@ -1,10 +1,15 @@
 {
   "product": "PROJEXA",
-  "version": "0.2.2",
-  "releasedAt": "2026-12-01T17:36:00Z",
-  "releasedAtIST": "2026-12-01T23:06:00+05:30",
-  "commit": "see git history",
+  "version": "0.2.3",
+  "releasedAt": "2026-12-03T06:00:00Z",
+  "releasedAtIST": "2026-12-03T11:30:00+05:30",
+  "commit": "1b2229822699a4cd3ebee857099d341e4a4ed4e8",
   "changes": [
+    {
+      "version": "0.2.3",
+      "releasedAt": "2026-12-03T06:00:00Z",
+      "notes": "Token links answer with X-Robots-Tag noindex and a clear 400/404 JSON error instead of a 500 on a bad token (/api/email/[token], /api/shared/mom/[token]/pdf, /api/org/invites/preview). Four over-claiming lines in the screens softened. A small static mark closes every page footer and every e-mail. No price, refund, seller or legal wording changed."
+    },
     {
       "version": "0.2.2",
       "releasedAt": "2026-12-01T17:36:00Z",

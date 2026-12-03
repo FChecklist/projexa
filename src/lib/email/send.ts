@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { withMark139Html, withMark139Text } from "@/lib/mark139";
 
 // WO-PROJEXA-AI-LINK-001 Part 2: email as the interface. Domain split, per
 // the work order -- the bare projexa-ai.com stays for human mail; sending
@@ -48,8 +49,9 @@ export async function sendEmail(payload: EmailPayload): Promise<{ sent: boolean;
     from: FROM,
     to: payload.to,
     subject: payload.subject,
-    html: payload.html,
-    ...(payload.text ? { text: payload.text } : {}),
+    // Owner ruling, 2 Dec 2026: the 139 mark closes every e-mail the app sends, in both the HTML and the plain-text part.
+    html: withMark139Html(payload.html),
+    ...(payload.text ? { text: withMark139Text(payload.text) } : {}),
     ...(payload.replyTo ? { replyTo: payload.replyTo } : {}),
   });
   if (error) {
