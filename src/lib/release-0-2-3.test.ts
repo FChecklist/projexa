@@ -67,6 +67,18 @@ describe("(c) the 139 mark", () => {
       const n = (readFileSync(f, "utf8").match(/<Mark139 \/>|<PageFooterMark \/>|<WithFooterMark/g) ?? []).length;
       expect(n).toBeLessThanOrEqual(1);
     }
+  }, 60000);
+
+  test("every served static HTML file under public/ has the mark exactly once, before </body>", () => {
+    const pages = walk(join(root, "public")).filter((p) => /\.html?$/i.test(p));
+    expect(pages.length).toBeGreaterThan(0);
+    for (const f of pages) {
+      const html = readFileSync(f, "utf8");
+      expect(html.split(MARK_139).length - 1).toBe(1);
+      expect(html).toContain('<span class="mark139" lang="hi" aria-hidden="true">' + MARK_139 + "</span>");
+      expect(html.indexOf(MARK_139)).toBeLessThan(html.lastIndexOf("</body>"));
+      expect(visible(html)).not.toMatch(/\b139\b/);
+    }
   });
 
   test("an e-mail carries it once at the end, in HTML and text; adding it twice changes nothing", () => {
