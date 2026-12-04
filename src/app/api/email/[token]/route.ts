@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { consumeEmailActionToken, previewEmailActionToken, applyOneClickAction, type OneClickAction } from "@/lib/services/email-token-service";
 import { db, securityAuditLog } from "@/lib/db";
+import { isWellFormedToken, noindex, tokenError } from "@/lib/token-route";
 
 // PUBLIC, unauthenticated by necessity -- this is what "no sign-in" for a
 // routine, reversible, one-click email action means. Safety comes from the
@@ -38,7 +39,7 @@ function page(title: string, body: string, status: number): NextResponse {
 h1{font-size:18px;margin:0 0 10px}p{font-size:14px;color:#4B5568;line-height:1.5;margin:0}
 button{display:inline-block;padding:10px 24px;background:#1C2B3A;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer}</style></head>
 <body><div class="card"><h1>${title}</h1><p>${body}</p></div></body></html>`;
-  return new NextResponse(html, { status, headers: { "content-type": "text/html; charset=utf-8" } });
+  return noindex(new NextResponse(html, { status, headers: { "content-type": "text/html; charset=utf-8" } }));
 }
 
 function confirmPage(action: OneClickAction): NextResponse {
@@ -50,44 +51,71 @@ h1{font-size:18px;margin:0 0 10px}p{font-size:14px;color:#4B5568;line-height:1.5
 button{display:inline-block;padding:10px 24px;background:#1C2B3A;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer}</style></head>
 <body><div class="card"><h1>Confirm</h1><p>You're about to <strong>${ACTION_LABELS[action]}</strong>. This link cannot be used again after you confirm.</p>
 <form method="POST"><button type="submit">Confirm</button></form></div></body></html>`;
-  return new NextResponse(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+  return noindex(new NextResponse(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } }));
 }
 
-function invalidPage(reason: "not_found" | "already_used" | "expired"): NextResponse {
-  return page("This link isn't valid", INVALID_MESSAGES[reason] ?? "This link can't be used.", 410);
+// 404 for a link that is not (or no longer) good -- unknown, already used, expired; it used to be 410 with an HTML page only. A person opening
+// the link in a browser (Accept: text/html) still sees the page; anything else (a scanner, a script, curl) gets a short JSON error.
+function invalidResponse(request: NextRequest, reason: "not_found" | "already_used" | "expired"): NextResponse {
+  const message = INVALID_MESSAGES[reason] ?? "This link can't be used.";
+  if ((request.headers.get("accept") ?? "").includes("text/html")) return page("This link isn't valid", message, 404);
+  return tokenError(404, message);
 }
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+// The cause of the old 500s: nothing here caught a failure. A database error on the lookup, or on the audit-log insert that follows a
+// refused token, escaped the handler and became a bare 500 -- and the audit insert ran on exactly the bad-token path, so a refused token
+// could itself turn into a 500. Now: a token that is not even the right shape is answered 400 before any database call, a lookup failure is
+// a 503 (the link may be fine; try again), and the audit write is best-effort.
+const MALFORMED = "This link is not formed correctly. It may have been cut short when it was copied.";
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  if (!isWellFormedToken(token)) return tokenError(400, MALFORMED);
 
-  const preview = await previewEmailActionToken(token);
-  if (!preview.ok) {
-    return invalidPage(preview.reason);
+  let preview;
+  try {
+    preview = await previewEmailActionToken(token);
+  } catch (err) {
+    console.error("[email-token] preview failed:", err instanceof Error ? err.message : "unknown error");
+    return tokenError(503, "We could not check this link just now. Please try again in a moment.");
   }
+  if (!preview.ok) return invalidResponse(request, preview.reason);
 
   return confirmPage(preview.action);
 }
 
-export async function POST(_request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  if (!isWellFormedToken(token)) return tokenError(400, MALFORMED);
 
-  const result = await consumeEmailActionToken(token);
-
-  if (!result.ok) {
-    await db.insert(securityAuditLog).values({
-      event: "email_action_token_refused",
-      actor: "public_link",
-      metadata: { reason: result.reason },
-    });
-    return invalidPage(result.reason);
+  let result;
+  try {
+    result = await consumeEmailActionToken(token);
+  } catch (err) {
+    console.error("[email-token] consume failed:", err instanceof Error ? err.message : "unknown error");
+    return tokenError(503, "We could not check this link just now. Please try again in a moment.");
   }
 
-  await applyOneClickAction(result.todoId, result.action);
-  await db.insert(securityAuditLog).values({
-    event: "email_action_token_applied",
-    actor: "public_link",
-    metadata: { todoId: result.todoId, action: result.action },
-  });
+  if (!result.ok) {
+    await audit("email_action_token_refused", { reason: result.reason });
+    return invalidResponse(request, result.reason);
+  }
+
+  try {
+    await applyOneClickAction(result.todoId, result.action);
+  } catch (err) {
+    console.error("[email-token] apply failed:", err instanceof Error ? err.message : "unknown error");
+    return tokenError(503, "We could not finish that action just now. Please try again in a moment.");
+  }
+  await audit("email_action_token_applied", { todoId: result.todoId, action: result.action });
 
   return page("Done", "Thanks — that's recorded. You can close this page.", 200);
+}
+
+async function audit(event: string, metadata: Record<string, unknown>) {
+  try {
+    await db.insert(securityAuditLog).values({ event, actor: "public_link", metadata });
+  } catch (err) {
+    console.error("[email-token] audit write failed:", err instanceof Error ? err.message : "unknown error");
+  }
 }

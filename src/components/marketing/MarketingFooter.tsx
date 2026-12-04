@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { MarketingLocaleProps } from "./marketing-locale";
+import { Mark139 } from "@/components/brand/Mark139";
 import { publicFileUrl } from "@/lib/local-first/release/release-constants";
 
 // OT6 (docs/OWNER_RUNBOOKS_2026-09-09.md): the owner-supplied reply email,
@@ -41,6 +42,9 @@ export async function MarketingFooter({ locale }: MarketingLocaleProps) {
           )}
         </div>
         <p className="text-xs text-px-cloud2/50">{t("copyright", { year: new Date().getFullYear() })}</p>
+      </div>
+      <div className="mt-4 text-center">
+        <Mark139 />
       </div>
     </footer>
   );

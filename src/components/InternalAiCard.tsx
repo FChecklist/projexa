@@ -12,7 +12,7 @@ import { viaPxApi } from "@/lib/px-api";
 // PUT /api/org/internal-ai (answered by the projexa-api Edge function via viaPxApi, ORG_ADMIN; the Next handler is the requireRole ORG_ADMIN fallback) and the same check again on the VERIDIAN side.
 export const INTERNAL_AI_SWITCH_LABEL = "Allow PROJEXA's own AI for this organisation";
 export const INTERNAL_AI_EXPLANATION =
-  "Off by default: your people use their own AI. When on, PROJEXA's own AI can answer typed requests here. It can never change code, and it acts only within each person's role.";
+  "Off by default: your people use their own AI. When on, PROJEXA's own AI can answer typed requests here. It is not set up to change code, and it acts within each person's role.";
 
 type State = { allowed: boolean; changedAt: string | null };
 

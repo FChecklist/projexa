@@ -79,11 +79,11 @@ describe("GET /api/email/[token] (preview only -- never mutates)", () => {
     expect(insertedRows).toEqual([]);
   });
 
-  test("already_used: 410, exact sentence, never touches consume/apply/audit", async () => {
+  test("already_used: 404, exact sentence, never touches consume/apply/audit", async () => {
     mockPreviewResult = { ok: false, reason: "already_used" };
     reset();
     const res = await call(GET, "tok-used");
-    expect(res.status).toBe(410);
+    expect(res.status).toBe(404);
     const body = await res.text();
     expect(body).toContain(
       "This link has already been used. If you clicked it before, that action already went through — nothing more to do here."
@@ -93,11 +93,11 @@ describe("GET /api/email/[token] (preview only -- never mutates)", () => {
     expect(insertedRows).toEqual([]);
   });
 
-  test("not_found: 410, exact sentence, never touches consume/apply/audit", async () => {
+  test("not_found: 404, exact sentence, never touches consume/apply/audit", async () => {
     mockPreviewResult = { ok: false, reason: "not_found" };
     reset();
     const res = await call(GET, "tok-missing");
-    expect(res.status).toBe(410);
+    expect(res.status).toBe(404);
     const body = await res.text();
     expect(body).toContain("This link doesn't match anything we know about — it may have been copied incorrectly.");
     expect(consumeCalls).toEqual([]);
@@ -105,11 +105,11 @@ describe("GET /api/email/[token] (preview only -- never mutates)", () => {
     expect(insertedRows).toEqual([]);
   });
 
-  test("expired: 410, exact sentence, never touches consume/apply/audit", async () => {
+  test("expired: 404, exact sentence, never touches consume/apply/audit", async () => {
     mockPreviewResult = { ok: false, reason: "expired" };
     reset();
     const res = await call(GET, "tok-expired");
-    expect(res.status).toBe(410);
+    expect(res.status).toBe(404);
     const body = await res.text();
     expect(body).toContain("This link has expired. Ask for a fresh one if you still need to act on it.");
     expect(consumeCalls).toEqual([]);
@@ -133,11 +133,11 @@ describe("POST /api/email/[token] (the confirm button -- the only path that muta
     ]);
   });
 
-  test("already_used: 410, exact sentence, refusal audit logged, applyOneClickAction never called", async () => {
+  test("already_used: 404, exact sentence, refusal audit logged, applyOneClickAction never called", async () => {
     mockConsumeResult = { ok: false, reason: "already_used" };
     reset();
     const res = await call(POST, "tok-used");
-    expect(res.status).toBe(410);
+    expect(res.status).toBe(404);
     const body = await res.text();
     expect(body).toContain(
       "This link has already been used. If you clicked it before, that action already went through — nothing more to do here."
@@ -148,11 +148,11 @@ describe("POST /api/email/[token] (the confirm button -- the only path that muta
     expect(applyCalls).toEqual([]);
   });
 
-  test("not_found: 410, exact sentence, refusal audit logged", async () => {
+  test("not_found: 404, exact sentence, refusal audit logged", async () => {
     mockConsumeResult = { ok: false, reason: "not_found" };
     reset();
     const res = await call(POST, "tok-missing");
-    expect(res.status).toBe(410);
+    expect(res.status).toBe(404);
     const body = await res.text();
     expect(body).toContain("This link doesn't match anything we know about — it may have been copied incorrectly.");
     expect(insertedRows).toEqual([
@@ -161,11 +161,11 @@ describe("POST /api/email/[token] (the confirm button -- the only path that muta
     expect(applyCalls).toEqual([]);
   });
 
-  test("expired: 410, exact sentence, refusal audit logged", async () => {
+  test("expired: 404, exact sentence, refusal audit logged", async () => {
     mockConsumeResult = { ok: false, reason: "expired" };
     reset();
     const res = await call(POST, "tok-expired");
-    expect(res.status).toBe(410);
+    expect(res.status).toBe(404);
     const body = await res.text();
     expect(body).toContain("This link has expired. Ask for a fresh one if you still need to act on it.");
     expect(insertedRows).toEqual([

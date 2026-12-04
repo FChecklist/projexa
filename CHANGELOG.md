@@ -1,5 +1,11 @@
 # Changelog — projexa
 
+## 0.2.3 — token routes, softer wording, 139 mark (2026-12-03)
+
+- **What:** (1) Every API route that takes a token in its path or query answers with `X-Robots-Tag: noindex, nofollow` on every response. (2) A bad token on `/api/email/[token]` now gets a short JSON error (400 malformed, 404 unknown, used or expired) instead of a 500; a database failure is a 503. (3) Four over-claiming lines softened. (4) The static 139 mark (U+0967 U+0969 U+096F) closes the footer of every page and every e-mail. No price, refund, seller-identity or legal wording changed.
+- **Where:** `src/lib/token-route.ts`, `src/lib/mark139.ts`, `src/components/brand/Mark139.tsx`, the three token API routes, `src/lib/email/send.ts`, the footers and layouts, `messages/en.json`, `package.json`, `public/version.json`.
+- **Tests:** `src/lib/release-0-2-3.test.ts`, `src/app/api/email/[token]/route.test.ts`, `src/app/api/email/[token]/route.bad-token.test.ts`.
+
 ## 0.2.2 — noindex on token pages (2026-12-01)
 
 - **What:** The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change.
