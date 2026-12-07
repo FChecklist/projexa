@@ -47,7 +47,13 @@ export const GET = withTiming("GET", async function GET() {
 export const POST = withTiming("POST", async function POST(request: NextRequest) {
   const ctx = await requireAuth();
   if (ctx.response) return ctx.response;
-  const body = await request.json();
+  // Validate the input here, before it reaches VERIDIAN. A non-text or blank
+  // name used to surface as an upstream 500 ("Failed to create project").
+  // That is the caller's mistake, so it must be a 400 with the field named.
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || typeof body.name !== "string" || body.name.trim() === "") {
+    return NextResponse.json({ error: "name is required" }, { status: 400 });
+  }
   try {
     // No productId is sent: the backend files every PROJEXA project under the org's "PROJEXA" product.
     // R67 F-18: the cached list must be cleared or the new row is
