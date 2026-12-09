@@ -33,6 +33,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Send, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { dispatchFailure } from "./dispatch-failure";
 import { useAutoGrowTextarea } from "@/lib/use-autogrow-textarea";
 import { GuidedPanel } from "@/components/GuidedPanel";
 import { alternativeFor } from "@/lib/copilot-alternatives";
@@ -186,7 +187,9 @@ export default function VeriComposer() {
       resetChainForMode();
       bumpRefresh();
     } catch (err) {
-      toast.error(err instanceof Error && err.message ? err.message : "Couldn't reach the construction assistant — try again");
+      // R-91: a network failure on this write says it may have been saved, and offers a retry.
+      const failure = dispatchFailure(err);
+      toast.error(failure.message, failure.retryable ? { action: { label: "Try again", onClick: () => void dispatchQuery() } } : undefined);
     } finally {
       setSending(false);
     }
@@ -217,11 +220,15 @@ export default function VeriComposer() {
     let failCount = 0;
     let ownAiCount = 0;
     let firstFailureMessage: string | null = null;
+    let retryable = false;
+    const failedItems: typeof items = [];
     for (const item of items) {
       try {
         if ((await dispatchLeaf(item)) === "own_ai") ownAiCount += 1;
       } catch (err) {
-        if (!firstFailureMessage && err instanceof Error && err.message) firstFailureMessage = err.message;
+        const failure = dispatchFailure(err);
+        if (!firstFailureMessage && (err instanceof Error && err.message)) firstFailureMessage = failure.message;
+        if (failure.retryable) { retryable = true; failedItems.push(item); }
         failCount += 1;
       }
     }
@@ -233,7 +240,7 @@ export default function VeriComposer() {
     // failure alongside the count, instead of only a generic "check Queries"
     // pointer -- a batch of one still reads naturally ("1 of 1 queries
     // failed: <real reason>").
-    else if (failCount > 0) toast.error(`${failCount} of ${sentCount} queries failed${firstFailureMessage ? `: ${firstFailureMessage}` : " — check Queries for details"}`);
+    else if (failCount > 0) toast.error(`${failCount} of ${sentCount} queries failed${firstFailureMessage ? `: ${firstFailureMessage}` : " — check Queries for details"}`, retryable ? { action: { label: "Try again", onClick: () => setQueue(failedItems) } } : undefined);
     bumpRefresh();
     setSending(false);
   }
