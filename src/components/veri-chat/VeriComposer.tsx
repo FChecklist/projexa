@@ -34,6 +34,7 @@ import { usePathname } from "next/navigation";
 import { Send, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { dispatchFailure } from "./dispatch-failure";
+import { shouldShowComposer } from "./composer-visibility";
 import { useAutoGrowTextarea } from "@/lib/use-autogrow-textarea";
 import { GuidedPanel } from "@/components/GuidedPanel";
 import { alternativeFor } from "@/lib/copilot-alternatives";
@@ -372,7 +373,7 @@ export default function VeriComposer() {
           </div>
         )}
 
-        {!isThreadOpen && (
+        {shouldShowComposer({ isThreadOpen, treeLoading, treeLength: tree.length }) && (
           <div className="rounded-2xl border border-px-border bg-white shadow-sm px-4 pt-3 pb-2.5">
             <textarea
               ref={textareaRef}
