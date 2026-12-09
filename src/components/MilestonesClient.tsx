@@ -23,7 +23,7 @@
 // per the Owner's own requirement, same append-only discipline this
 // codebase already uses for change orders / progress claims / schedule
 // tasks' isArchived flag.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,6 +84,51 @@ export function buildMilestoneCreatePayload(projectId: string, name: string, des
   };
 }
 
+/**
+ * R-94: what an inline edit changes, and nothing else. Only a field that differs from the stored milestone is sent: a blank name
+ * is never sent (a milestone must keep a name) and a blank date is never sent as "" (that would be a different fact from
+ * "unchanged" for a nullable date column). Pure, so the edit's wiring is verifiable without driving the form.
+ */
+export function buildMilestoneEditPayload(milestone: Pick<Milestone, "name" | "targetDate">, name: string, targetDate: string) {
+  const payload: { name?: string; targetDate?: string } = {};
+  const trimmed = name.trim();
+  if (trimmed && trimmed !== milestone.name) payload.name = trimmed;
+  if (targetDate && targetDate !== milestone.targetDate) payload.targetDate = targetDate;
+  return payload;
+}
+
+/** Uncontrolled name/target-date fields for one milestone (R-94); Save reads them and hands the changes up. */
+function MilestoneEditForm({ milestone, saving, onSave, onCancel }: {
+  milestone: Milestone;
+  saving: boolean;
+  onSave: (changes: { name?: string; targetDate?: string }) => void;
+  onCancel: () => void;
+}) {
+  const nameRef = useRef<HTMLInputElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex w-full flex-wrap items-end gap-3">
+      <div className="space-y-1.5">
+        <Label htmlFor={`milestone-edit-name-${milestone.id}`}>Name</Label>
+        <Input id={`milestone-edit-name-${milestone.id}`} aria-label={`Name of ${milestone.name}`} ref={nameRef} className="w-64" defaultValue={milestone.name} />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`milestone-edit-date-${milestone.id}`}>Target date</Label>
+        <Input id={`milestone-edit-date-${milestone.id}`} aria-label={`Target date of ${milestone.name}`} ref={dateRef} type="date" className="w-40" defaultValue={milestone.targetDate ?? ""} />
+      </div>
+      <Button
+        size="sm"
+        disabled={saving}
+        aria-label={`Save changes to ${milestone.name}`}
+        onClick={() => onSave(buildMilestoneEditPayload(milestone, nameRef.current?.value ?? "", dateRef.current?.value ?? ""))}
+      >
+        {saving ? "Saving…" : "Save"}
+      </Button>
+      <Button size="sm" variant="ghost" onClick={onCancel}>Cancel</Button>
+    </div>
+  );
+}
+
 export default function MilestonesClient({ projectId }: { projectId: string }) {
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,6 +144,7 @@ export default function MilestonesClient({ projectId }: { projectId: string }) {
   const setTargetDate = (v: string) => { setProblem(null); draft.onChange("targetDate", v); };
   const [problem, setProblem] = useState<{ ctx: GuideContext; message?: string; retry?: () => void } | null>(null);
   const [statusSavingId, setStatusSavingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   useEffect(() => {
     if (draft.restored) setFormOpen(true);
   }, [draft.restored]);
@@ -156,6 +202,26 @@ export default function MilestonesClient({ projectId }: { projectId: string }) {
       setMilestones((prev) => prev.map((m) => (m.id === milestoneId ? { ...m, ...updated } : m)));
     } catch (err) {
       setProblem({ ctx: contextFromError(err, { projectId, apiPath: `/api/milestones/${milestoneId}`, method: "PATCH", entityId: milestoneId }), message: errorMessage(err, "Couldn't update the milestone's status"), retry: () => void changeStatus(milestoneId, status) });
+    } finally {
+      setStatusSavingId(null);
+    }
+  }
+
+  // R-94: name and target date, through the same PATCH /api/milestones/[id] the status control uses.
+  async function saveEdit(milestoneId: string, changes: { name?: string; targetDate?: string }) {
+    if (Object.keys(changes).length === 0) { setEditingId(null); return; }
+    setStatusSavingId(milestoneId);
+    try {
+      const updated = await fetchJson<Milestone>(`/api/milestones/${encodeURIComponent(milestoneId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+      });
+      setMilestones((prev) => prev.map((m) => (m.id === milestoneId ? { ...m, ...updated } : m)));
+      setEditingId(null);
+      await load();
+    } catch (err) {
+      setProblem({ ctx: contextFromError(err, { projectId, apiPath: `/api/milestones/${milestoneId}`, method: "PATCH", entityId: milestoneId }), message: errorMessage(err, "Couldn't save the milestone's changes"), retry: () => void saveEdit(milestoneId, changes) });
     } finally {
       setStatusSavingId(null);
     }
@@ -220,6 +286,11 @@ export default function MilestonesClient({ projectId }: { projectId: string }) {
                       {m.targetDate ? `Target: ${m.targetDate}` : "No target date"} · {m.completionPercentage}% complete
                     </p>
                   </div>
+                  {editingId === m.id ? (
+                    <MilestoneEditForm milestone={m} saving={statusSavingId === m.id} onSave={(c) => void saveEdit(m.id, c)} onCancel={() => setEditingId(null)} />
+                  ) : (
+                    <Button size="sm" variant="ghost" aria-label={`Edit ${m.name}`} onClick={() => setEditingId(m.id)}>Edit</Button>
+                  )}
                   <select
                     aria-label={`Status for ${m.name}`}
                     className="rounded-md border border-px-border bg-transparent px-2 py-1 text-xs"
