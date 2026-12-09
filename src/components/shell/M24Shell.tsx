@@ -3316,6 +3316,7 @@ function M24ShellBody({ children }: { children: React.ReactNode }) {
   const lastPathRef = useRef<string | null>(null);
   useEffect(() => {
     if (lastPathRef.current === screen.pathname) return;
+    const isFirstPath = lastPathRef.current === null;
     lastPathRef.current = screen.pathname;
     setProjectPrompt(null);
     setSubmitError(null);
@@ -3335,7 +3336,8 @@ function M24ShellBody({ children }: { children: React.ReactNode }) {
 
     // R-92: the left rail view follows the new pathname (browser Back onto /projects, leaving /reports, ...).
     // Functional update so it reads the latest view, not a stale closure; no history push -- this is derived, not a click.
-    setActiveLeftViewState((current) => leftViewForPathname(screen.pathname, current, { projects: PROJECTS_ROUTE, reports: REPORTS_MODULE?.route ?? "/reports", home: HOME_ROUTE }));
+    // Not on the very first path: the shell boots on the documented default view ("frequent", see activeLeftView) wherever it is mounted.
+    if (!isFirstPath) setActiveLeftViewState((current) => leftViewForPathname(screen.pathname, current, { projects: PROJECTS_ROUTE, reports: REPORTS_MODULE?.route ?? "/reports", home: HOME_ROUTE }));
 
     // R67 A-06/A-09 -- WHAT SURVIVES A NAVIGATION. The rule itself is a pure
     // function (src/lib/chain-navigation.ts) so all three outcomes can be
