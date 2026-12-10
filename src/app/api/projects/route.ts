@@ -50,7 +50,7 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
   if (ctx.response) return ctx.response;
   // Check the body first: a non-text name used to reach the backend and come back as a 500 (see create-project-body.ts).
   const parsed = checkCreateProjectBody(await request.json().catch(() => null));
-  if (!parsed.ok) return NextResponse.json({ error: parsed.error, field: parsed.field }, { status: 400 });
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const body = parsed.body;
   try {
     // No productId is sent: the backend files every PROJEXA project under the org's "PROJEXA" product.

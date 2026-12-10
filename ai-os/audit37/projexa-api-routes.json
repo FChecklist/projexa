@@ -1751,7 +1751,7 @@
       "batch": 7,
       "methods": {
         "GET": { "upstream": "/projects", "response_pick": {"projects": []}, "fallback": "Failed to load projects" },
-        "POST": { "upstream": "/projects", "body": "json", "success_status": 201, "fallback": "Failed to create project", "revalidate": {"tags": ["projects"],"when": "always"} }
+        "POST": { "upstream": "/projects", "body": "json_lenient", "body_object_error": "name is required", "body_text_required": {"field": "name", "error": "name is required"}, "success_status": 201, "fallback": "Failed to create project", "revalidate": {"tags": ["projects"],"when": "always"} }
       }
     },
     {
