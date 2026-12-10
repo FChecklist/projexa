@@ -1,3 +1,11 @@
+/**
+ * Project: PROJEXA (projexa repo)
+ * Version: 1.0.1 (projexa PR #509)
+ * Change ID: CHG-PRJX-20261210-PROJCREATE
+ * Date: 2026-12-10
+ * Purpose: checks the body of POST /api/projects before it is sent to the compliance backend, so a missing,
+ *          blank or non-text project name is refused with 400 and never reaches the upstream call.
+ */
 // Checks the body of POST /api/projects before it is sent to the compliance backend.
 // Why: a name that is not text (for example the number 12345) used to be forwarded as is,
 // and the backend answered with a 500 "Failed to create project". A bad request is a 400.

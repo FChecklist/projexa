@@ -146074,6 +146074,76 @@
   },
   {
    "case": {
+    "name": "POST /api/projects with a numeric name",
+    "method": "POST",
+    "path": "/api/projects",
+    "who": "pm",
+    "upstream": {
+     "kind": "json",
+     "status": 200,
+     "body": {
+      "ok": true,
+      "figures": {
+       "contractValue": "1000.00",
+       "percentByValue": 42
+      },
+      "rows": [
+       {
+        "id": "r1"
+       }
+      ]
+     }
+    },
+    "body": {
+     "name": 12345
+    }
+   },
+   "expect": {
+    "status": 400,
+    "body": {
+     "error": "name is required"
+    },
+    "retry_after": null,
+    "upstream_calls": []
+   }
+  },
+  {
+   "case": {
+    "name": "POST /api/projects with a whitespace-only name",
+    "method": "POST",
+    "path": "/api/projects",
+    "who": "pm",
+    "upstream": {
+     "kind": "json",
+     "status": 200,
+     "body": {
+      "ok": true,
+      "figures": {
+       "contractValue": "1000.00",
+       "percentByValue": 42
+      },
+      "rows": [
+       {
+        "id": "r1"
+       }
+      ]
+     }
+    },
+    "body": {
+     "name": "   "
+    }
+   },
+   "expect": {
+    "status": 400,
+    "body": {
+     "error": "name is required"
+    },
+    "retry_after": null,
+    "upstream_calls": []
+   }
+  },
+  {
+   "case": {
     "name": "POST /api/schedule/tasks with projectId and title but no startDate",
     "method": "POST",
     "path": "/api/schedule/tasks",
