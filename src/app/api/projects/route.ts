@@ -4,6 +4,7 @@ import { callVeridian } from "@/lib/veridian-client";
 import { veridianErrorResponse } from "@/lib/veridian-response";
 import { revalidateTag } from "next/cache";
 import { withTiming } from "@/lib/with-timing";
+import { checkCreateProjectBody } from "@/lib/projects/create-project-body";
 
 // Feeds the ProjectSwitcher dropdown with the org's real project list (id/
 // name/status only -- the VERIDIAN API key itself never leaves
@@ -47,7 +48,10 @@ export const GET = withTiming("GET", async function GET() {
 export const POST = withTiming("POST", async function POST(request: NextRequest) {
   const ctx = await requireAuth();
   if (ctx.response) return ctx.response;
-  const body = await request.json();
+  // Check the body first: a non-text name used to reach the backend and come back as a 500 (see create-project-body.ts).
+  const parsed = checkCreateProjectBody(await request.json().catch(() => null));
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error, field: parsed.field }, { status: 400 });
+  const body = parsed.body;
   try {
     // No productId is sent: the backend files every PROJEXA project under the org's "PROJEXA" product.
     // R67 F-18: the cached list must be cleared or the new row is
