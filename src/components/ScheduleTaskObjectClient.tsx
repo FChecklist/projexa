@@ -342,7 +342,7 @@ export default function ScheduleTaskObjectClient({
             <div className="grid grid-cols-3 gap-2">
               <div className="space-y-1.5"><Label>Start Date</Label><Input type="date" value={values.startDate ?? ""} onChange={(e) => setValues((v) => ({ ...v, startDate: e.target.value }))} /></div>
               <div className="space-y-1.5"><Label htmlFor="task-due-date">Due Date</Label><Input id="task-due-date" type="date" value={values.dueDate ?? ""} onChange={(e) => setValues((v) => ({ ...v, dueDate: e.target.value }))} /></div>
-              <div className="space-y-1.5"><Label>% Complete</Label><Input type="number" min="0" max="100" value={values.completionPercentage ?? 0} onChange={(e) => setValues((v) => ({ ...v, completionPercentage: Number(e.target.value) }))} /></div>
+              <div className="space-y-1.5"><Label>% Complete</Label><Input type="number" min="0" max="100" value={Number.isNaN(values.completionPercentage) ? "" : (values.completionPercentage ?? 0)} onChange={(e) => setValues((v) => ({ ...v, completionPercentage: e.target.value === "" ? Number.NaN : Number(e.target.value) }))} /></div>
             </div>
           </>
         ) : (

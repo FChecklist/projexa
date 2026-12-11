@@ -460,8 +460,13 @@ export default function ScheduleGanttClient({
       emitMessage({ level: "warning", text: "% complete must be between 0 and 100." });
       return;
     }
-    const rounded = Math.round(next);
-    if (rounded === task.completionPercentage) return;
+    // S-C2 (audit K2 NEW-A): a decimal is refused, never rounded and saved. An untouched value is a no-op.
+    if (next === task.completionPercentage) return;
+    if (!Number.isInteger(next)) {
+      emitMessage({ level: "warning", text: "% complete must be a whole number from 0 to 100." });
+      return;
+    }
+    const rounded = next;
 
     const previous = task.completionPercentage;
     setSavingPercentId(task.id);
