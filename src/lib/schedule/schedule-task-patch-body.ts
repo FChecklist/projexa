@@ -4,7 +4,7 @@
 
 export const SCHEDULE_PRIORITIES = ["no_priority", "low", "medium", "high", "urgent"] as const;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const ALLOWED = ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage", "milestoneId", "isArchived"] as const;
+const ALLOWED = ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage", "milestoneId", "isArchived", "assigneeIds"] as const;
 
 export type SchedulePatchResult = { ok: true; body: Record<string, unknown> } | { ok: false; error: string };
 
@@ -53,6 +53,11 @@ export function checkSchedulePatchBody(raw: unknown): SchedulePatchResult {
       case "completionPercentage": {
         if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 100) return { ok: false, error: "completionPercentage must be a whole number from 0 to 100" };
         out.completionPercentage = v; break;
+      }
+      case "assigneeIds": {
+        // S-C2 (NEW-2): the ids of the people on the task. A list of up to 50 non-blank ids of up to 100 characters each.
+        if (!Array.isArray(v) || v.length > 50 || v.some((x) => typeof x !== "string" || x.trim() === "" || x.length > 100)) return { ok: false, error: "assigneeIds must be a list of ids" };
+        out.assigneeIds = v; break;
       }
       case "isArchived": {
         if (typeof v !== "boolean") return { ok: false, error: "isArchived must be true or false" };

@@ -16,7 +16,7 @@ export function checkMilestonePatchBody(raw: unknown): MilestonePatchResult {
   const body = raw as Record<string, unknown>;
   const out: Record<string, string> = {};
   for (const key of Object.keys(body)) {
-    if (key !== "name" && key !== "targetDate" && key !== "status") return { ok: false, error: `Unsupported field: ${key}` };
+    if (key !== "name" && key !== "description" && key !== "targetDate" && key !== "status") return { ok: false, error: `Unsupported field: ${key}` };
   }
   if (body.name !== undefined) {
     if (typeof body.name !== "string") return { ok: false, error: "name must be text" };
@@ -24,6 +24,11 @@ export function checkMilestonePatchBody(raw: unknown): MilestonePatchResult {
     if (name === "") return { ok: false, error: "name is required" };
     if (name.length > MILESTONE_NAME_MAX) return { ok: false, error: `name must be ${MILESTONE_NAME_MAX} characters or fewer` };
     out.name = name;
+  }
+  // S-C2 (NEW-1): the milestone's description, text of up to 2000 characters.
+  if (body.description !== undefined) {
+    if (typeof body.description !== "string" || body.description.length > 2000) return { ok: false, error: "description must be text of 2000 characters or fewer" };
+    out.description = body.description;
   }
   if (body.targetDate !== undefined) {
     if (typeof body.targetDate !== "string" || !DATE_RE.test(body.targetDate)) return { ok: false, error: "targetDate must be YYYY-MM-DD" };
