@@ -226,7 +226,7 @@ export const momsScheduleGuides = guides([
   },
   {
     id: "schedule-task-percent-range", source: "validation", match: { code: "TASK_PERCENT_RANGE" },
-    title: "The % complete must be a whole number from 0 to 100",
+    title: "The % complete must be 0 to 100",
     what: "{serverMessage}",
     why: "The server records progress as a whole number from 0 to 100.",
     steps: ["Click the % Complete box.", "Type a whole number from 0 to 100, for example 60.", "Press Save again."],
