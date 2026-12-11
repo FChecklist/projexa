@@ -32,6 +32,19 @@ describe("changedTaskFields: a legacy task where only the due date changes sends
   });
 });
 
+describe("changedTaskFields: an untouched decimal % is not sent (a BOQ-derived % is refused by the server)", () => {
+  test("opened at 45.5 and not touched: nothing is sent", () => {
+    expect(changedTaskFields({ ...legacy, completionPercentage: 45.5 }, { ...legacy, completionPercentage: 45.5 })).toEqual({});
+  });
+  test("opened at 45.5 and the form shows 45.5 (rounded to 46 on both sides): nothing is sent", () => {
+    const opened = { ...legacy, completionPercentage: 45.5 };
+    expect(changedTaskFields(opened, { ...legacy, completionPercentage: roundPercent(45.5) as number })).toEqual({});
+  });
+  test("a real change to the % is sent, rounded", () => {
+    expect(changedTaskFields({ ...legacy, completionPercentage: 40 }, { ...legacy, completionPercentage: 60.4 })).toEqual({ completionPercentage: 60 });
+  });
+});
+
 describe("roundPercent: the % sent to the server is a whole number from 0 to 100", () => {
   test("a decimal rounds to the nearest whole number", () => {
     expect(roundPercent(45.5)).toBe(46);

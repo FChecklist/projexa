@@ -27,6 +27,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { fetchJson, errorMessage } from "@/lib/fetch-json";
 import { localBaseVersion, updateTaskLocally, type TaskPatch } from "@/lib/local-first/local-writes";
 import { changedTaskFields, EDITABLE_FIELDS, norm, roundPercent } from "@/lib/schedule/changed-task-fields";
+// Kept exported from this screen: local-first-fb-screens.test.tsx imports it here.
+export { changedTaskFields };
 
 import { useLocalWrites } from "@/lib/local-first/use-local-writes";
 import { useDraft } from "@/lib/local-first/outbox-drafts";
