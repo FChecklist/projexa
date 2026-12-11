@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fetchJson, errorMessage } from "@/lib/fetch-json";
 import { localBaseVersion, updateTaskLocally, type TaskPatch } from "@/lib/local-first/local-writes";
+import { changedTaskFields, EDITABLE_FIELDS, norm, roundPercent } from "@/lib/schedule/changed-task-fields";
+
 import { useLocalWrites } from "@/lib/local-first/use-local-writes";
 import { useDraft } from "@/lib/local-first/outbox-drafts";
 import { PendingSyncMarker } from "@/components/PendingSyncMarker";
@@ -45,28 +47,10 @@ type StatusOption = { id: string; name: string };
 const PRIORITY_OPTIONS = ["no_priority", "low", "medium", "high", "urgent"];
 
 /** The task fields a waiting local edit (the outbox op's params) can carry. */
-const EDITABLE_FIELDS = ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage"] as const;
 function waitingFields(edit: Record<string, unknown>): Partial<Task> {
   const out: Record<string, unknown> = {};
   for (const key of EDITABLE_FIELDS) if (key in edit) out[key] = edit[key];
   return out as Partial<Task>;
-}
-
-/** An empty date input and a missing date are the same thing. */
-const norm = (key: (typeof EDITABLE_FIELDS)[number], v: unknown) => ((key === "startDate" || key === "dueDate" || key === "description") && (v === "" || v === undefined) ? null : v);
-
-/**
- * LOCAL-FIRST (FB data:F3): ONLY the fields the person changed since the form opened. A field they did not touch is never
- * sent -- in particular a BOQ-linked task's % complete, which the server derives and refuses as typed.
- */
-export function changedTaskFields(opened: Partial<Task>, values: Partial<Task>): TaskPatch {
-  const patch: Record<string, unknown> = {};
-  for (const key of EDITABLE_FIELDS) {
-    if (!(key in values)) continue;
-    const now = norm(key, values[key]);
-    if (now !== norm(key, opened[key])) patch[key] = now;
-  }
-  return patch as TaskPatch;
 }
 
 export default function ScheduleTaskObjectClient({
@@ -165,12 +149,15 @@ export default function ScheduleTaskObjectClient({
     setProblem(null);
     setSaving(true);
     let refused: string | null = null;
+    // S-C2: the form sends a whole-number % and only the fields the person changed (a legacy task's long title,
+    // an odd priority or an empty status is never re-sent when only the due date moved).
+    const checkedValues: Partial<Task> = { ...values, completionPercentage: roundPercent(values.completionPercentage) as number };
     try {
       // LOCAL-FIRST (flag px-local-first=1, see src/lib/local-first/local-writes.ts): with this task on the laptop at a server
       // version, the edit is written to the laptop at once and sent by the outbox (the server still decides, and says if
       // somebody else changed the task meanwhile). Anything else returns null and the save below runs as it always did.
       if (task) {
-        const patch = changedTaskFields(opened, values);
+        const patch = changedTaskFields(opened, checkedValues);
         if (Object.keys(patch).length === 0) {
           toast.success("Nothing changed.");
           setMode("display");
@@ -190,13 +177,17 @@ export default function ScheduleTaskObjectClient({
         // Refused before it was stored (too long, a derived %): the form keeps the text; the online save may still take it.
         if (result && !result.queued) refused = result.refused;
       }
+      // S-C2: send only the fields that changed since the form opened (the edge refuses a legacy value re-sent unchanged).
+      const onlineChanged = changedTaskFields(opened, checkedValues);
+      if (Object.keys(onlineChanged).length === 0) {
+        toast.success("Nothing changed.");
+        setMode("display");
+        void clearDraft();
+        return;
+      }
       const res = await viaPxApi(`/api/schedule/tasks/${taskId}`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: values.title, description: values.description, priority: values.priority,
-          statusId: values.statusId, startDate: values.startDate || null, dueDate: values.dueDate || null,
-          completionPercentage: values.completionPercentage,
-        }),
+        body: JSON.stringify(onlineChanged),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw httpError(res, data, "Failed to save task", "PATCH", `/api/schedule/tasks/${taskId}`);
