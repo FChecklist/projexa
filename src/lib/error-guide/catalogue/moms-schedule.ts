@@ -225,6 +225,15 @@ export const momsScheduleGuides = guides([
     severity: "warn", returnLabel: SBACK,
   },
   {
+    id: "schedule-task-percent-range", source: "validation", match: { code: "TASK_PERCENT_RANGE" },
+    title: "The % complete must be a whole number from 0 to 100",
+    what: "{serverMessage}",
+    why: "The server records progress as a whole number from 0 to 100.",
+    steps: ["Click the % Complete box.", "Type a whole number from 0 to 100, for example 60.", "Press Save again."],
+    fix: { label: "Fix the % complete", to: here, where: "This screen > % Complete" },
+    severity: "warn", returnLabel: SBACK,
+  },
+  {
     id: "schedule-task-duration", source: "validation", match: { code: "TASK_DURATION_INVALID" },
     title: "Duration must be zero days or more",
     what: "{serverMessage}",

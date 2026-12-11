@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fetchJson, errorMessage } from "@/lib/fetch-json";
 import { localBaseVersion, updateTaskLocally, type TaskPatch } from "@/lib/local-first/local-writes";
-import { changedTaskFields, EDITABLE_FIELDS, norm, roundPercent } from "@/lib/schedule/changed-task-fields";
+import { changedTaskFields, EDITABLE_FIELDS, norm } from "@/lib/schedule/changed-task-fields";
 // Kept exported from this screen: local-first-fb-screens.test.tsx imports it here.
 export { changedTaskFields };
 
@@ -146,8 +146,10 @@ export default function ScheduleTaskObjectClient({
   async function handleSave() {
     // S-C2 (audit C4): a % outside 0-100 is refused on the form, not silently clamped to 100 and saved as "Task saved".
     const pct = values.completionPercentage;
-    // S-C2 (audit C8): a decimal % is refused too, not rounded and shown as "Task saved" (the server takes whole numbers).
-    if (typeof pct === "number" && (!Number.isFinite(pct) || pct < 0 || pct > 100 || !Number.isInteger(pct))) {
+    // S-C2 (audit C8/D2): a typed % that is not a whole number from 0 to 100 is refused. Checked only when the % itself changed,
+    // so an untouched stored decimal (a BOQ-derived %) does not block a save of another field.
+    const pctChanged = norm("completionPercentage", pct) !== norm("completionPercentage", opened.completionPercentage);
+    if (pctChanged && typeof pct === "number" && (!Number.isFinite(pct) || pct < 0 || pct > 100 || !Number.isInteger(pct))) {
       setProblem({ ctx: contextFromFailure(fault("TASK_PERCENT_RANGE", "task-percent", "The % complete must be a whole number from 0 to 100."), { entityId: taskId, entityType: "task" }) });
       return;
     }
