@@ -31,7 +31,7 @@ describe("InternalAiCard", () => {
     await waitFor(() => expect((getByTestId("internal-ai-switch") as HTMLButtonElement).disabled).toBe(false));
     expect(getByTestId("internal-ai-switch").getAttribute("aria-checked")).toBe("false");
     expect(getByText(INTERNAL_AI_EXPLANATION)).toBeTruthy();
-    expect(INTERNAL_AI_EXPLANATION).toContain("never change code");
+    expect(INTERNAL_AI_EXPLANATION).toContain("not set up to change code");
     expect(INTERNAL_AI_EXPLANATION).toContain("role");
   });
   test("flipping it sends allowed:true and the switch shows ON from the server's answer", async () => {
