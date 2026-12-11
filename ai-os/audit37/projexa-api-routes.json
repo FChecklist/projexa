@@ -429,7 +429,7 @@
       "batch": 3,
       "methods": {
         "GET": { "upstream": "/schedule/{id}", "fallback": "Failed to load task" },
-        "PATCH": { "upstream": "/schedule/{id}", "body": "json", "fallback": "Failed to update task" }
+        "PATCH": { "upstream": "/schedule/{id}", "body": "json_lenient", "body_object_error": "Request body must be a JSON object", "body_allowed_fields": ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage", "milestoneId", "isArchived"], "fallback": "Failed to update task" }
       }
     },
     {
@@ -1007,7 +1007,7 @@
       "route": "/api/milestones/:id",
       "batch": 5,
       "methods": {
-        "PATCH": { "upstream": "/milestones/{id}", "roles": "PM_OR_ABOVE", "body": "json", "fallback": "Failed to update milestone" }
+        "PATCH": { "upstream": "/milestones/{id}", "roles": "PM_OR_ABOVE", "body": "json_lenient", "body_object_error": "Request body must be a JSON object", "body_allowed_fields": ["name", "targetDate", "status"], "fallback": "Failed to update milestone" }
       }
     },
     {

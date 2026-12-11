@@ -2,7 +2,7 @@
 //   src/lib/authz/api-write-policy.ts, src/lib/authz/roles.ts, ai-os/audit37/projexa-api-routes.json, ai-os/audit37/vercel-route-inventory.json
 // The SAME bytes live in projexa ai-os/audit37/projexa-api/policy.generated.ts and compliance-tracker supabase/functions/projexa-api/.
 // SOURCE_SHA256 is the hash of the data below; both repos' tests recompute it, so a hand edit of either copy fails CI.
-export const SOURCE_SHA256 = "1b0bd81a1281e669867f48f38c6d963b7665e1085251a626a2e1ae24bf10556f"
+export const SOURCE_SHA256 = "227c0d76cd29461a4ac7f13a76352e06ff15981c32dcf707e416e6b65cede16b"
 
 export const ROLE_GROUPS: Readonly<Record<string, readonly string[]>> = {"ORG_ADMIN":["owner","admin"],"PM_OR_ABOVE":["owner","admin","pm"],"FIELD":["owner","admin","pm","site_engineer"],"ANY_MEMBER":["owner","admin","pm","site_engineer","member"],"ANY_ROLE":["owner","admin","pm","site_engineer","member","client_viewer"]}
 
@@ -482,7 +482,7 @@ export type EdgeMethodSpec = {
   search_params?: string[]; body?: "json" | "json_lenient" | "empty" | "multipart"; body_actor_email?: "always"; error_style?: "veridian" | "plain"
   forward_search?: boolean; success_status?: 200 | 201; cache_control?: string
   root?: true; roles?: string; body_defaults?: Record<string, string>
-  body_required?: { fields: string[]; error: string }[]; body_pick?: string[]; body_object_error?: string; body_text_required?: { field: string; error: string }; invalid_body_error?: string; body_in_try?: true
+  body_required?: { fields: string[]; error: string }[]; body_pick?: string[]; body_object_error?: string; body_text_required?: { field: string; error: string }; body_allowed_fields?: string[]; invalid_body_error?: string; body_in_try?: true
   body_reject_if?: { match: Record<string, string | number | boolean | null>; error: string }[]; body_const?: Record<string, unknown>; upstream_method?: string
   optional_query?: string[]; query_flags?: Record<string, string>; search_params_omit_empty?: true; forward_query_normalized?: true
   required_query_any?: { params: string[]; error: string }; roles_also?: string[]; response_pick?: Record<string, unknown>
@@ -548,7 +548,7 @@ export const EDGE_ROUTES: ReadonlyArray<{ route: string; methods: Readonly<Recor
   {"route":"/api/risks","methods":{"GET":{"upstream":"/risks","fallback":"Failed to load risk register"},"POST":{"upstream":"/risks","body":"json","success_status":201,"fallback":"Failed to create risk"}}},
   {"route":"/api/risks/:id","methods":{"GET":{"upstream":"/risks/{id}","fallback":"Failed to load risk"},"PATCH":{"upstream":"/risks/{id}","body":"json","fallback":"Failed to update risk"}}},
   {"route":"/api/sales-orders","methods":{"GET":{"upstream":"/sales-orders","forward_search":true,"fallback":"Failed to load sales orders"},"POST":{"upstream":"/sales-orders","body":"json","success_status":201,"fallback":"Failed to create sales order"}}},
-  {"route":"/api/schedule/tasks/:id","methods":{"GET":{"upstream":"/schedule/{id}","fallback":"Failed to load task"},"PATCH":{"upstream":"/schedule/{id}","body":"json","fallback":"Failed to update task"}}},
+  {"route":"/api/schedule/tasks/:id","methods":{"GET":{"upstream":"/schedule/{id}","fallback":"Failed to load task"},"PATCH":{"upstream":"/schedule/{id}","body":"json_lenient","body_object_error":"Request body must be a JSON object","body_allowed_fields":["title","description","priority","statusId","startDate","dueDate","completionPercentage","milestoneId","isArchived"],"fallback":"Failed to update task"}}},
   {"route":"/api/submittals","methods":{"GET":{"upstream":"/submittals?projectId={query:projectId}","required_query":{"projectId":"projectId query param is required"},"fallback":"Failed to load submittals"},"POST":{"upstream":"/submittals","body":"json","success_status":201,"fallback":"Failed to create submittal"}}},
   {"route":"/api/vendor-risk","methods":{"GET":{"upstream":"/vendor-risk","fallback":"Failed to load vendor risk profiles"},"POST":{"upstream":"/vendor-risk","body":"json","success_status":201,"fallback":"Failed to create vendor risk profile"}}},
   {"route":"/api/access-review/certifications/:id","methods":{"PATCH":{"upstream":"/access-review/certifications/{id}","body":"json","fallback":"Failed to record certification decision"}}},
@@ -627,7 +627,7 @@ export const EDGE_ROUTES: ReadonlyArray<{ route: string; methods: Readonly<Recor
   {"route":"/api/materials/issues","methods":{"GET":{"upstream":"/construction/materials/issues?projectId={query:projectId}","root":true,"required_query":{"projectId":"projectId query param is required"},"error_style":"plain","fallback":"Failed to load material issues"},"POST":{"upstream":"/construction/materials/issues","root":true,"body":"json","success_status":201,"error_style":"plain","fallback":"Failed to record material issue"}}},
   {"route":"/api/materials/master/:id","methods":{"GET":{"upstream":"/construction/materials/{id}","root":true,"fallback":"Failed to load material"},"PATCH":{"upstream":"/construction/materials/{id}","root":true,"body":"json","fallback":"Failed to update material"}}},
   {"route":"/api/milestones","methods":{"GET":{"upstream":"/milestones?projectId={query:projectId}","required_query":{"projectId":"projectId query param is required"},"fallback":"Failed to load milestones"},"POST":{"upstream":"/milestones","roles":"PM_OR_ABOVE","body":"json","success_status":201,"fallback":"Failed to create milestone"}}},
-  {"route":"/api/milestones/:id","methods":{"PATCH":{"upstream":"/milestones/{id}","roles":"PM_OR_ABOVE","body":"json","fallback":"Failed to update milestone"}}},
+  {"route":"/api/milestones/:id","methods":{"PATCH":{"upstream":"/milestones/{id}","roles":"PM_OR_ABOVE","body":"json_lenient","body_object_error":"Request body must be a JSON object","body_allowed_fields":["name","targetDate","status"],"fallback":"Failed to update milestone"}}},
   {"route":"/api/module-chain","methods":{"GET":{"upstream":"/module-chain","fallback":"Failed to load the PROJEXA module chain"}}},
   {"route":"/api/moms/:id","methods":{"GET":{"upstream":"/veri-meetings/{id}","fallback":"Failed to load meeting"},"PATCH":{"upstream":"/veri-meetings/{id}","body":"json","body_in_try":true,"fallback":"Failed to update meeting"},"DELETE":{"upstream":"/veri-meetings/{id}","fallback":"Failed to delete meeting"}}},
   {"route":"/api/moms/:id/action-items","methods":{"POST":{"upstream":"/veri-meetings/{id}/action-items","body":"json","body_in_try":true,"success_status":201,"fallback":"Failed to add action item"}}},

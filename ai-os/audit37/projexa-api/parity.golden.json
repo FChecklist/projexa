@@ -33696,35 +33696,12 @@
     }
    },
    "expect": {
-    "status": 200,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "Unsupported field: name"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "PATCH",
-      "path": "/schedule/x-1",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000001",
-      "acting_email": "owner@a.test",
-      "content_type": "application/json",
-      "body": {
-       "name": "Batch 3",
-       "amount": "12.50",
-       "actorEmail": "owner@a.test"
-      }
-     }
-    ]
+    "upstream_calls": []
    }
   },
   {
@@ -33756,35 +33733,12 @@
     }
    },
    "expect": {
-    "status": 200,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "Unsupported field: name"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "PATCH",
-      "path": "/schedule/x-1",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000002",
-      "acting_email": "admin@a.test",
-      "content_type": "application/json",
-      "body": {
-       "name": "Batch 3",
-       "amount": "12.50",
-       "actorEmail": "admin@a.test"
-      }
-     }
-    ]
+    "upstream_calls": []
    }
   },
   {
@@ -33816,35 +33770,12 @@
     }
    },
    "expect": {
-    "status": 200,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "Unsupported field: name"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "PATCH",
-      "path": "/schedule/x-1",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000003",
-      "acting_email": "pm@a.test",
-      "content_type": "application/json",
-      "body": {
-       "name": "Batch 3",
-       "amount": "12.50",
-       "actorEmail": "pm@a.test"
-      }
-     }
-    ]
+    "upstream_calls": []
    }
   },
   {
@@ -33876,35 +33807,12 @@
     }
    },
    "expect": {
-    "status": 200,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "Unsupported field: name"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "PATCH",
-      "path": "/schedule/x-1",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000004",
-      "acting_email": "site@a.test",
-      "content_type": "application/json",
-      "body": {
-       "name": "Batch 3",
-       "amount": "12.50",
-       "actorEmail": "site@a.test"
-      }
-     }
-    ]
+    "upstream_calls": []
    }
   },
   {
@@ -69703,35 +69611,12 @@
     }
    },
    "expect": {
-    "status": 200,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "Unsupported field: amount"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "PATCH",
-      "path": "/milestones/x-1",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000001",
-      "acting_email": "owner@a.test",
-      "content_type": "application/json",
-      "body": {
-       "name": "Batch 5",
-       "amount": "12.50",
-       "actorEmail": "owner@a.test"
-      }
-     }
-    ]
+    "upstream_calls": []
    }
   },
   {
@@ -69763,35 +69648,12 @@
     }
    },
    "expect": {
-    "status": 200,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "Unsupported field: amount"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "PATCH",
-      "path": "/milestones/x-1",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000002",
-      "acting_email": "admin@a.test",
-      "content_type": "application/json",
-      "body": {
-       "name": "Batch 5",
-       "amount": "12.50",
-       "actorEmail": "admin@a.test"
-      }
-     }
-    ]
+    "upstream_calls": []
    }
   },
   {
@@ -69823,35 +69685,12 @@
     }
    },
    "expect": {
-    "status": 200,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "Unsupported field: amount"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "PATCH",
-      "path": "/milestones/x-1",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000003",
-      "acting_email": "pm@a.test",
-      "content_type": "application/json",
-      "body": {
-       "name": "Batch 5",
-       "amount": "12.50",
-       "actorEmail": "pm@a.test"
-      }
-     }
-    ]
+    "upstream_calls": []
    }
   },
   {
@@ -128852,8 +128691,10 @@
     }
    },
    "expect": {
-    "status": 500,
-    "body": null,
+    "status": 400,
+    "body": {
+     "error": "Request body must be a JSON object"
+    },
     "retry_after": null,
     "upstream_calls": []
    }
@@ -130638,8 +130479,10 @@
     }
    },
    "expect": {
-    "status": 500,
-    "body": null,
+    "status": 400,
+    "body": {
+     "error": "Request body must be a JSON object"
+    },
     "retry_after": null,
     "upstream_calls": []
    }
