@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAuth } from "@/lib/supabase/auth-guard";
+import { requireAuth, requireRole, ROLE_GROUPS } from "@/lib/supabase/auth-guard";
 import { callVeridian } from "@/lib/veridian-client";
 import { veridianErrorResponse } from "@/lib/veridian-response";
 import { withTiming } from "@/lib/with-timing";
@@ -24,6 +24,9 @@ export const GET = withTiming("GET", async function GET(request: Request, { para
 export const PATCH = withTiming("PATCH", async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireAuth();
   if (ctx.response) return ctx.response;
+  // PR #507 audit B: the schedule write tier is FIELD (the default for this path). Make it explicit: client_viewer and legacy member are refused.
+  const roleError = requireRole(ctx, ROLE_GROUPS.FIELD);
+  if (roleError) return roleError;
   const { id } = await params;
   const body = await request.json();
   try {

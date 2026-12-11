@@ -188,9 +188,15 @@ export default function VeriComposer() {
       resetChainForMode();
       bumpRefresh();
     } catch (err) {
-      // R-91: a network failure on this write says it may have been saved, and offers a retry.
+      // R-91: a network failure on this write may already have been saved. "Try again" does NOT send it again
+      // (that could double the write). It puts the query back in the queue, so the user checks Queries and then sends.
       const failure = dispatchFailure(err);
-      toast.error(failure.message, failure.retryable ? { action: { label: "Try again", onClick: () => void dispatchQuery() } } : undefined);
+      const leaf = completedLeaf;
+      const display = pathDisplayString(selectedPath);
+      toast.error(failure.message, failure.retryable && leaf?.codeReference ? { action: { label: "Add to queue", onClick: () => {
+        setQueue((q) => [...q, { codeReference: leaf.codeReference!, fixedInputs: leaf.fixedInputs ?? {}, label: leaf.label, display }]);
+        toast("Added to the queue. Check Queries first, then send the queue.");
+      } } } : undefined);
     } finally {
       setSending(false);
     }
