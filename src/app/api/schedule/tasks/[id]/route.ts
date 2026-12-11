@@ -3,6 +3,7 @@ import { requireAuth, requireRole, ROLE_GROUPS } from "@/lib/supabase/auth-guard
 import { callVeridian } from "@/lib/veridian-client";
 import { veridianErrorResponse } from "@/lib/veridian-response";
 import { withTiming } from "@/lib/with-timing";
+import { checkSchedulePatchBody } from "@/lib/schedule/schedule-task-patch-body";
 
 // Real-screen conversion (2026-08-30): the Schedule module's Board/Sprints/
 // Timesheet all reference a task by id, but PROJEXA never had a single-task
@@ -28,7 +29,10 @@ export const PATCH = withTiming("PATCH", async function PATCH(request: Request, 
   const roleError = requireRole(ctx, ROLE_GROUPS.FIELD);
   if (roleError) return roleError;
   const { id } = await params;
-  const body = await request.json();
+  // PR #507 audit B round 2: only the fields the schedule screens send, each checked (see schedule-task-patch-body.ts).
+  const parsed = checkSchedulePatchBody(await request.json().catch(() => null));
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const body = parsed.body;
   try {
     const data = await callVeridian(`/schedule/${encodeURIComponent(id)}`, { organizationId: ctx.organizationId!, method: "PATCH", body });
     return NextResponse.json(data);
