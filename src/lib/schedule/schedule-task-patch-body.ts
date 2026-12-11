@@ -30,6 +30,8 @@ export function checkSchedulePatchBody(raw: unknown): SchedulePatchResult {
         out.title = v.trim(); break;
       }
       case "description": {
+        // An empty description is sent as null (the task form clears it that way). Null clears it: it is allowed.
+        if (v === null) { out.description = null; break; }
         if (typeof v !== "string") return { ok: false, error: "description must be text" };
         if (v.length > 5000) return { ok: false, error: "description must be 5000 characters or fewer" };
         out.description = v; break;

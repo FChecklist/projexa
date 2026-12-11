@@ -60,28 +60,31 @@ afterEach(() => {
 
 const originalFetch = globalThis.fetch;
 
-describe("VeriComposer: a failed write is never re-sent by its own button (R-91)", () => {
-  test("a network failure on Send is shown once; 'Add to queue' queues it and does NOT call the server again", async () => {
+describe("VeriComposer: a failed write is never re-sent (R-91)", () => {
+  test("a network failure on Send is shown once with no re-send action; the server is called once", async () => {
     setLeafTree();
     const fetchMock = mock(() => Promise.reject(new TypeError("Failed to fetch")));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     const { container, getByText } = render(<VeriComposer />);
     expect(container.querySelector("textarea")).not.toBeNull();
-    // The composer's send button is the last button in the composer (an icon button with no text).
+    // Pick the query first: the Send button stays disabled until the chain is complete.
+    fireEvent.click(getByText("Project dashboard"));
+    await waitFor(() => {
+      const buttons = [...container.querySelectorAll("button")];
+      const send = buttons[buttons.length - 1]!;
+      expect((send as HTMLButtonElement).disabled).toBe(false);
+    });
     const buttons = [...container.querySelectorAll("button")];
     fireEvent.click(buttons[buttons.length - 1]!);
 
     await waitFor(() => expect(toastCalls.some((t) => t.kind === "error")).toBe(true));
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
+    // R-91: there is no "Add to queue" or "Try again" action, so nothing can send the same write twice.
     const err = toastCalls.find((t) => t.kind === "error");
-    const action = err?.options?.action;
-    expect(action?.label).toBe("Add to queue");
-
-    // Clicking the action queues the query. It must not send it.
-    action!.onClick();
-    await waitFor(() => expect(getByText("Project dashboard")).toBeDefined());
+    expect(err?.options?.action).toBeUndefined();
+    expect(err?.message).toContain("check Queries");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -10,6 +10,10 @@ describe("PATCH /api/schedule/tasks/[id] body check", () => {
       ok: true, body: { title: "Pour slab", startDate: "2026-10-01", dueDate: null, priority: "high", statusId: "s1" },
     });
   });
+  test("accepts a null description (the form sends null to clear it)", () => {
+    expect(checkSchedulePatchBody({ description: null })).toEqual({ ok: true, body: { description: null } });
+    expect(checkSchedulePatchBody({ description: 42 }).ok).toBe(false);
+  });
   test("refuses an unknown field", () => {
     expect(checkSchedulePatchBody({ title: "x", organizationId: "o2" }).ok).toBe(false);
   });

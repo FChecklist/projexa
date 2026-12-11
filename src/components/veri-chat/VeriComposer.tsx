@@ -188,15 +188,11 @@ export default function VeriComposer() {
       resetChainForMode();
       bumpRefresh();
     } catch (err) {
-      // R-91: a network failure on this write may already have been saved. "Try again" does NOT send it again
-      // (that could double the write). It puts the query back in the queue, so the user checks Queries and then sends.
+      // R-91: a network failure on this write may already have been saved. The composer never offers to re-send
+      // it (a re-send could double the write, and PROJEXA's write endpoints have no idempotency key). The user
+      // checks Queries to see whether it landed, then starts the query again by hand if it did not.
       const failure = dispatchFailure(err);
-      const leaf = completedLeaf;
-      const display = pathDisplayString(selectedPath);
-      toast.error(failure.message, failure.retryable && leaf?.codeReference ? { action: { label: "Add to queue", onClick: () => {
-        setQueue((q) => [...q, { codeReference: leaf.codeReference!, fixedInputs: leaf.fixedInputs ?? {}, label: leaf.label, display }]);
-        toast("Added to the queue. Check Queries first, then send the queue.");
-      } } } : undefined);
+      toast.error(failure.retryable ? `${failure.message} It may already have been saved: check Queries before you try again.` : failure.message);
     } finally {
       setSending(false);
     }
@@ -227,15 +223,12 @@ export default function VeriComposer() {
     let failCount = 0;
     let ownAiCount = 0;
     let firstFailureMessage: string | null = null;
-    let retryable = false;
-    const failedItems: typeof items = [];
     for (const item of items) {
       try {
         if ((await dispatchLeaf(item)) === "own_ai") ownAiCount += 1;
       } catch (err) {
         const failure = dispatchFailure(err);
         if (!firstFailureMessage && (err instanceof Error && err.message)) firstFailureMessage = failure.message;
-        if (failure.retryable) { retryable = true; failedItems.push(item); }
         failCount += 1;
       }
     }
@@ -247,7 +240,9 @@ export default function VeriComposer() {
     // failure alongside the count, instead of only a generic "check Queries"
     // pointer -- a batch of one still reads naturally ("1 of 1 queries
     // failed: <real reason>").
-    else if (failCount > 0) toast.error(`${failCount} of ${sentCount} queries failed${firstFailureMessage ? `: ${firstFailureMessage}` : " — check Queries for details"}`, retryable ? { action: { label: "Try again", onClick: () => setQueue(failedItems) } } : undefined);
+    // R-91: failed queries are NOT put back in the queue and there is no "Try again": a re-send could double a write
+    // that already landed. The user checks Queries and starts any missing query by hand.
+    else if (failCount > 0) toast.error(`${failCount} of ${sentCount} queries failed${firstFailureMessage ? `: ${firstFailureMessage}` : " — check Queries for details"}. Some may already have been saved: check Queries before you try again.`);
     bumpRefresh();
     setSending(false);
   }
