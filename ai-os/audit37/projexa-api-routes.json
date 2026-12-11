@@ -429,7 +429,7 @@
       "batch": 3,
       "methods": {
         "GET": { "upstream": "/schedule/{id}", "fallback": "Failed to load task" },
-        "PATCH": { "upstream": "/schedule/{id}", "body": "json_lenient", "body_object_error": "Request body must be a JSON object", "body_allowed_fields": ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage", "milestoneId", "isArchived", "assigneeIds"], "fallback": "Failed to update task" }
+        "PATCH": { "upstream": "/schedule/{id}", "body": "json_lenient", "body_object_error": "Request body must be a JSON object", "body_allowed_fields": ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage", "milestoneId", "isArchived"], "fallback": "Failed to update task" }
       }
     },
     {

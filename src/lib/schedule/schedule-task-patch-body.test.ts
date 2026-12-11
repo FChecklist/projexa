@@ -33,11 +33,4 @@ describe("PATCH /api/schedule/tasks/[id] body check", () => {
   test("refuses an isArchived that is not a boolean", () => {
     expect(checkSchedulePatchBody({ isArchived: "yes" }).ok).toBe(false);
   });
-  test("S-C2 NEW-2: assigneeIds is accepted as a list of ids, refused when not a list of ids", () => {
-    expect(checkSchedulePatchBody({ assigneeIds: ["u1", "u2"] })).toEqual({ ok: true, body: { assigneeIds: ["u1", "u2"] } });
-    expect(checkSchedulePatchBody({ assigneeIds: [] }).ok).toBe(true);
-    expect(checkSchedulePatchBody({ assigneeIds: "u1" }).ok).toBe(false);
-    expect(checkSchedulePatchBody({ assigneeIds: [""] }).ok).toBe(false);
-    expect(checkSchedulePatchBody({ assigneeIds: [42] }).ok).toBe(false);
-  });
 });
