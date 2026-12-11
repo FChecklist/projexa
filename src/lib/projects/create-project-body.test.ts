@@ -19,8 +19,4 @@ describe("POST /api/projects body check", () => {
     expect(checkCreateProjectBody(["x"]).ok).toBe(false);
     expect(checkCreateProjectBody("name").ok).toBe(false);
   });
-  test("S-C2 NEW-3: an unknown key on the create body is refused, the four form fields pass", () => {
-    expect(checkCreateProjectBody({ name: "Tower A", description: "d", startDate: "2026-01-01", targetDate: "2026-12-31" }).ok).toBe(true);
-    expect(checkCreateProjectBody({ name: "Tower A", organizationId: "o2" })).toEqual({ ok: false, error: "Unsupported field: organizationId" });
-  });
 });

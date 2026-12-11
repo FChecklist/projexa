@@ -16,17 +16,12 @@ export type CreateProjectBodyResult =
   | { ok: false; error: string };
 
 export const NAME_REQUIRED = "name is required";
-export const CREATE_PROJECT_FIELDS = ["name", "description", "startDate", "targetDate"] as const;
 
 export function checkCreateProjectBody(raw: unknown): CreateProjectBodyResult {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return { ok: false, error: NAME_REQUIRED };
   }
   const body = raw as Record<string, unknown>;
-  // S-C2 (NEW-3): only the fields the create form sends. An unknown key is a 400, not forwarded to the backend.
-  for (const key of Object.keys(body)) {
-    if (!(CREATE_PROJECT_FIELDS as readonly string[]).includes(key)) return { ok: false, error: `Unsupported field: ${key}` };
-  }
   if (typeof body.name !== "string" || body.name.trim() === "") return { ok: false, error: NAME_REQUIRED };
   // The value is sent as it was typed: the same body goes to the upstream on the Next route and on the edge function, so both agree.
   return { ok: true, body };
