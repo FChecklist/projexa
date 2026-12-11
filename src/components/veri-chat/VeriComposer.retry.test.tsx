@@ -66,10 +66,9 @@ describe("VeriComposer: a failed write is never re-sent (R-91)", () => {
     const fetchMock = mock(() => Promise.reject(new TypeError("Failed to fetch")));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-    const { container, getByText } = render(<VeriComposer />);
+    const { container } = render(<VeriComposer />);
     expect(container.querySelector("textarea")).not.toBeNull();
-    // Pick the query first: the Send button stays disabled until the chain is complete.
-    fireEvent.click(getByText("Project dashboard"));
+    // The single query is pre-selected for this mode, so Send is enabled. Do not click the label: that would deselect it.
     await waitFor(() => {
       const buttons = [...container.querySelectorAll("button")];
       const send = buttons[buttons.length - 1]!;
