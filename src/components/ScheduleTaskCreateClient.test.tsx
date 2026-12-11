@@ -47,6 +47,7 @@ function renderClient(over: Partial<Record<string, Handler>> = {}) {
     // P3: the form reads the headers, picks the current BOQ, then asks for that one BOQ alone.
     "/api/scope": () => jsonRes({ boqs: [{ id: "b1", version: 1, status: "approved" }] }),
     "/api/scope/b1": () => jsonRes({ id: "b1", lineItems: [{ id: "l1", itemCode: "A-1", description: "Blockwork" }] }),
+    "/api/milestones": () => jsonRes({ milestones: [] }),
     ...over,
   } as Record<string, Handler>;
   globalThis.fetch = (async (input: RequestInfo | URL) => {

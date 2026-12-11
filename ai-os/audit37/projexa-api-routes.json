@@ -429,7 +429,7 @@
       "batch": 3,
       "methods": {
         "GET": { "upstream": "/schedule/{id}", "fallback": "Failed to load task" },
-        "PATCH": { "upstream": "/schedule/{id}", "body": "json", "fallback": "Failed to update task" }
+        "PATCH": { "upstream": "/schedule/{id}", "body": "json_lenient", "body_object_error": "Request body must be a JSON object", "body_allowed_fields": ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage", "milestoneId", "isArchived"], "body_fields_roles": {"fields": ["completionPercentage"], "roles": "PM_OR_ABOVE"}, "fallback": "Failed to update task" }
       }
     },
     {
@@ -1007,7 +1007,7 @@
       "route": "/api/milestones/:id",
       "batch": 5,
       "methods": {
-        "PATCH": { "upstream": "/milestones/{id}", "roles": "PM_OR_ABOVE", "body": "json", "fallback": "Failed to update milestone" }
+        "PATCH": { "upstream": "/milestones/{id}", "roles": "PM_OR_ABOVE", "body": "json_lenient", "body_object_error": "Request body must be a JSON object", "body_allowed_fields": ["name", "description", "targetDate", "status"], "fallback": "Failed to update milestone" }
       }
     },
     {
@@ -1420,7 +1420,7 @@
       "batch": 6,
       "methods": {
         "GET": { "upstream": "/schedule?projectId={query:projectId}", "required_query": {"projectId": "projectId query param is required"}, "fallback": "Failed to load tasks" },
-        "POST": { "upstream": "/schedule", "body": "json", "body_required": [{"fields": ["projectId", "title"], "error": "projectId and title are required"}, {"fields": ["startDate"], "error": "startDate is required"}], "success_status": 201, "fallback": "Failed to create task" }
+        "POST": { "upstream": "/schedule", "body": "json", "body_required": [{"fields": ["projectId", "title"], "error": "projectId and title are required"}, {"fields": ["startDate"], "error": "startDate is required"}], "body_fields_roles": {"fields": ["completionPercentage"], "roles": "PM_OR_ABOVE", "zero_ok": true}, "success_status": 201, "fallback": "Failed to create task" }
       }
     },
     {

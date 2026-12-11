@@ -1,5 +1,11 @@
 # Changelog — projexa
 
+## 0.3.0 - Phase 2 fixes (2026-12-09)
+
+- **What:** Milestones can rename and re-date a milestone, and a new activity can be linked to a milestone on create; the import preview shows the detected column mapping and quotes the value that failed; the chat composer hides when the capability tree fails and shows "may have been saved" on a network failure with Try again; the left rail follows the page you navigate to; Email and Teams pills no longer appear as non-controls.
+- **Tests:** TST-PRJX-20261209-001 (local, see ops-registry).
+- **Not included:** owner-decision rows (see CHK-PRJX-20261209-001).
+
 ## 0.2.2 — noindex on token pages (2026-12-01)
 
 - **What:** The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change.
