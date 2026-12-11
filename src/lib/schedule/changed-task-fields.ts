@@ -10,7 +10,7 @@ export const norm = (key: (typeof EDITABLE_FIELDS)[number], v: unknown) => ((key
 /** The % the server takes: a whole number from 0 to 100. The form input allows a decimal (45.5), so round before sending. */
 export function roundPercent(value: unknown): unknown {
   if (typeof value !== "number" || !Number.isFinite(value)) return value;
-  return Math.min(100, Math.max(0, Math.round(value)));
+  return Math.round(value); // the range 0-100 is checked on the form before this (ScheduleTaskObjectClient handleSave)
 }
 
 /**

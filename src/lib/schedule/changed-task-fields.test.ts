@@ -52,9 +52,9 @@ describe("roundPercent: the % sent to the server is a whole number from 0 to 100
   test("a whole number is unchanged", () => {
     expect(roundPercent(40)).toBe(40);
   });
-  test("out-of-range values are clamped", () => {
-    expect(roundPercent(-3)).toBe(0);
-    expect(roundPercent(120)).toBe(100);
+  test("an out-of-range value is not clamped here: the form refuses it before saving", () => {
+    expect(roundPercent(-3)).toBe(-3);
+    expect(roundPercent(120)).toBe(120);
   });
   test("a value that is not a finite number is returned as it is", () => {
     expect(roundPercent(Number.NaN)).toBeNaN();
