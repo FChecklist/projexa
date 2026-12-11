@@ -25,10 +25,10 @@ function ctxWithRole(role: string | null): AuthContext {
   return { user: { id: "u1", email: "u1@example.com" }, organizationId: "org1", role, response: null };
 }
 
-function patchRequest() {
+function patchRequest(body: unknown = { statusId: "done" }) {
   return new Request("http://test/api/schedule/tasks/t1", {
     method: "PATCH",
-    body: JSON.stringify({ statusId: "done" }),
+    body: JSON.stringify(body),
   }) as unknown as import("next/server").NextRequest;
 }
 
@@ -47,5 +47,26 @@ describe("PATCH /api/schedule/tasks/[id]", () => {
     mockCtx = ctxWithRole("member");
     const res = await PATCH(patchRequest(), { params: Promise.resolve({ id: "t1" }) });
     expect(res.status).toBe(403);
+  });
+  // S-C2 option B: a percentage change needs PM or above; other fields keep the FIELD tier.
+  test("a site_engineer changing the % is 403", async () => {
+    mockCtx = ctxWithRole("site_engineer");
+    const res = await PATCH(patchRequest({ completionPercentage: 40 }), { params: Promise.resolve({ id: "t1" }) });
+    expect(res.status).toBe(403);
+  });
+  test("a pm changing the % is accepted", async () => {
+    mockCtx = ctxWithRole("pm");
+    const res = await PATCH(patchRequest({ completionPercentage: 40 }), { params: Promise.resolve({ id: "t1" }) });
+    expect(res.status).toBe(200);
+  });
+  test("a site_engineer changing another field is accepted", async () => {
+    mockCtx = ctxWithRole("site_engineer");
+    const res = await PATCH(patchRequest({ title: "Pour slab" }), { params: Promise.resolve({ id: "t1" }) });
+    expect(res.status).toBe(200);
+  });
+  test("a decimal % is refused with 400 even for a pm", async () => {
+    mockCtx = ctxWithRole("pm");
+    const res = await PATCH(patchRequest({ completionPercentage: 45.5 }), { params: Promise.resolve({ id: "t1" }) });
+    expect(res.status).toBe(400);
   });
 });
