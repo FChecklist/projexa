@@ -14,6 +14,11 @@ function realDate(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
+// S-C2 (owner option B): a percentage change needs PM or above; the other fields keep the FIELD tier.
+export function completionChangeNeedsPm(body: Record<string, unknown>): boolean {
+  return "completionPercentage" in body;
+}
+
 export function checkSchedulePatchBody(raw: unknown): SchedulePatchResult {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return { ok: false, error: "Request body must be a JSON object" };
   const body = raw as Record<string, unknown>;

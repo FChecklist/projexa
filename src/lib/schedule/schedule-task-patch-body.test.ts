@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { checkSchedulePatchBody } from "./schedule-task-patch-body";
+import { checkSchedulePatchBody, completionChangeNeedsPm } from "./schedule-task-patch-body";
 
 describe("PATCH /api/schedule/tasks/[id] body check", () => {
   test("accepts each field the screens send", () => {
@@ -32,5 +32,14 @@ describe("PATCH /api/schedule/tasks/[id] body check", () => {
   });
   test("refuses an isArchived that is not a boolean", () => {
     expect(checkSchedulePatchBody({ isArchived: "yes" }).ok).toBe(false);
+  });
+  test("S-C2 option B: a percentage change needs PM; other fields do not", () => {
+    expect(completionChangeNeedsPm({ completionPercentage: 40 })).toBe(true);
+    expect(completionChangeNeedsPm({ title: "x", dueDate: null })).toBe(false);
+  });
+  test("S-C2 option B: the percentage is validated as a whole number 0-100 (same as the completion route)", () => {
+    expect(checkSchedulePatchBody({ completionPercentage: 45.5 }).ok).toBe(false);
+    expect(checkSchedulePatchBody({ completionPercentage: 101 }).ok).toBe(false);
+    expect(checkSchedulePatchBody({ completionPercentage: 0 }).ok).toBe(true);
   });
 });
