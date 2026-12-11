@@ -14,6 +14,11 @@ function realDate(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
+// S-C2 (owner option B): a percentage change needs PM or above; the other fields keep the FIELD tier.
+export function completionChangeNeedsPm(body: Record<string, unknown>): boolean {
+  return "completionPercentage" in body;
+}
+
 export function checkSchedulePatchBody(raw: unknown): SchedulePatchResult {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return { ok: false, error: "Request body must be a JSON object" };
   const body = raw as Record<string, unknown>;
@@ -30,6 +35,8 @@ export function checkSchedulePatchBody(raw: unknown): SchedulePatchResult {
         out.title = v.trim(); break;
       }
       case "description": {
+        // An empty description is sent as null (the task form clears it that way). Null clears it: it is allowed.
+        if (v === null) { out.description = null; break; }
         if (typeof v !== "string") return { ok: false, error: "description must be text" };
         if (v.length > 5000) return { ok: false, error: "description must be 5000 characters or fewer" };
         out.description = v; break;

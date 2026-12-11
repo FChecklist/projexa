@@ -748,15 +748,15 @@ describe("every key the shell records can be ranked back into a card", () => {
     //   `hidden` before isRankablePill ever sees it, the same way it already
     //   drops a pill with no destination. See module-catalogue.ts's
     //   ModuleDef.hidden.
+    // Sumeet's 111 scoping (fd6ef9b8) hides email and teams: pill-catalogue drops a hidden module's pill before
+    // isRankablePill sees it, so they are no longer "declined" here (same as Customers and Vendors above).
     expect(declined.map((e) => e.id).sort()).toEqual(
       [
         "other",
         "platform.analysis",
         "platform.department",
-        "platform.email",
         "platform.policies",
         "platform.projects",
-        "platform.teams",
       ].sort()
     );
   });

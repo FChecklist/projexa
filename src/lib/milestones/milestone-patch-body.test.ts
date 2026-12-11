@@ -27,4 +27,9 @@ describe("PATCH /api/milestones/[id] body check", () => {
   test("refuses an unknown status", () => {
     expect(checkMilestonePatchBody({ status: "deleted" }).ok).toBe(false);
   });
+  test("S-C2 NEW-1: description is accepted as text up to 2000 characters, refused otherwise", () => {
+    expect(checkMilestonePatchBody({ description: "Pour the slab" })).toEqual({ ok: true, body: { description: "Pour the slab" } });
+    expect(checkMilestonePatchBody({ description: "x".repeat(2001) }).ok).toBe(false);
+    expect(checkMilestonePatchBody({ description: 42 }).ok).toBe(false);
+  });
 });
