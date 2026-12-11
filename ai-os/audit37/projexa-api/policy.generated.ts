@@ -2,7 +2,7 @@
 //   src/lib/authz/api-write-policy.ts, src/lib/authz/roles.ts, ai-os/audit37/projexa-api-routes.json, ai-os/audit37/vercel-route-inventory.json
 // The SAME bytes live in projexa ai-os/audit37/projexa-api/policy.generated.ts and compliance-tracker supabase/functions/projexa-api/.
 // SOURCE_SHA256 is the hash of the data below; both repos' tests recompute it, so a hand edit of either copy fails CI.
-export const SOURCE_SHA256 = "4c2c1c964d9d56e6a9e8691a4e5e4837679fc1064594be50519f32cf261c9380"
+export const SOURCE_SHA256 = "1b0bd81a1281e669867f48f38c6d963b7665e1085251a626a2e1ae24bf10556f"
 
 export const ROLE_GROUPS: Readonly<Record<string, readonly string[]>> = {"ORG_ADMIN":["owner","admin"],"PM_OR_ABOVE":["owner","admin","pm"],"FIELD":["owner","admin","pm","site_engineer"],"ANY_MEMBER":["owner","admin","pm","site_engineer","member"],"ANY_ROLE":["owner","admin","pm","site_engineer","member","client_viewer"]}
 
@@ -482,7 +482,7 @@ export type EdgeMethodSpec = {
   search_params?: string[]; body?: "json" | "json_lenient" | "empty" | "multipart"; body_actor_email?: "always"; error_style?: "veridian" | "plain"
   forward_search?: boolean; success_status?: 200 | 201; cache_control?: string
   root?: true; roles?: string; body_defaults?: Record<string, string>
-  body_required?: { fields: string[]; error: string }[]; body_pick?: string[]; body_object_error?: string; invalid_body_error?: string; body_in_try?: true
+  body_required?: { fields: string[]; error: string }[]; body_pick?: string[]; body_object_error?: string; body_text_required?: { field: string; error: string }; invalid_body_error?: string; body_in_try?: true
   body_reject_if?: { match: Record<string, string | number | boolean | null>; error: string }[]; body_const?: Record<string, unknown>; upstream_method?: string
   optional_query?: string[]; query_flags?: Record<string, string>; search_params_omit_empty?: true; forward_query_normalized?: true
   required_query_any?: { params: string[]; error: string }; roles_also?: string[]; response_pick?: Record<string, unknown>
@@ -725,7 +725,7 @@ export const EDGE_ROUTES: ReadonlyArray<{ route: string; methods: Readonly<Recor
   {"route":"/api/mood-boards","methods":{"GET":{"upstream":"/mood-boards?projectId={query:projectId}","required_query":{"projectId":"projectId query param is required"},"fallback":"Failed to load mood boards"},"POST":{"upstream":"/mood-boards","body":"json","success_status":201,"fallback":"Failed to create mood board","revalidate":{"tags":["module:mood-boards"]}}}},
   {"route":"/api/knowledge-base","methods":{"GET":{"upstream":"/knowledge-base","fallback":"Failed to load knowledge base pages"},"POST":{"upstream":"/knowledge-base","body":"json","body_required":[{"fields":["title"],"error":"title is required"}],"success_status":201,"fallback":"Failed to create knowledge base page","revalidate":{"tags":["knowledge-base"]}}}},
   {"route":"/api/knowledge-base/:id","methods":{"GET":{"upstream":"/knowledge-base/{id}","fallback":"Failed to load page"},"PATCH":{"upstream":"/knowledge-base/{id}","body":"json","fallback":"Failed to update knowledge base page","revalidate":{"tags":["knowledge-base"]}}}},
-  {"route":"/api/projects","methods":{"GET":{"upstream":"/projects","response_pick":{"projects":[]},"fallback":"Failed to load projects"},"POST":{"upstream":"/projects","body":"json","success_status":201,"fallback":"Failed to create project","revalidate":{"tags":["projects"],"when":"always"}}}},
+  {"route":"/api/projects","methods":{"GET":{"upstream":"/projects","response_pick":{"projects":[]},"fallback":"Failed to load projects"},"POST":{"upstream":"/projects","body":"json_lenient","body_object_error":"name is required","body_text_required":{"field":"name","error":"name is required"},"success_status":201,"fallback":"Failed to create project","revalidate":{"tags":["projects"],"when":"always"}}}},
   {"route":"/api/scope","methods":{"GET":{"upstream":"/scope?projectId={query:projectId}","required_query":{"projectId":"projectId query param is required"},"include_allow":["variation","compare","headers"],"fallback":"Failed to load scope of work"},"POST":{"upstream":"/scope","acting_user":"explicit","body":"json","invalid_body_error":"Request body must be valid JSON","boq_create_verify":true,"success_status":201,"fallback":"Failed to create BOQ","revalidate":{"tags":["module:scope"],"paths":["/scope"]}}}},
   {"route":"/api/projects/:id/category-distribution","methods":{"GET":{"upstream":"/reports/category-boq-amounts?format=legacy&projectId={id}","category_distribution":{"progress":"/reports/category-progress?format=legacy&projectId={id}","boq_id":true},"error_style":"plain","fallback":"Failed to load category distribution"}}},
   {"route":"/api/dashboard-hierarchy/companies/:companyId/dashboard","methods":{"GET":{"upstream":"/dashboard","acting_user":"id_only","company_scope":true,"search_params":["departmentId","from","to"],"search_params_omit_empty":true,"fallback":"Failed to load dashboard"}}},
