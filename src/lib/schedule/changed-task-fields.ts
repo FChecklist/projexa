@@ -5,11 +5,7 @@ import type { TaskPatch } from "@/lib/local-first/local-writes";
 /** The task fields a waiting local edit (the outbox op's params) can carry. */
 export const EDITABLE_FIELDS = ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage"] as const;
 /** An empty date input and a missing date are the same thing. */
-export const norm = (key: (typeof EDITABLE_FIELDS)[number], v: unknown) => {
-  // S-C2: the % is compared as the server takes it (a whole number), on both sides, so an untouched decimal % is not "changed".
-  if (key === "completionPercentage") return roundPercent(v);
-  return (key === "startDate" || key === "dueDate" || key === "description") && (v === "" || v === undefined) ? null : v;
-};
+export const norm = (key: (typeof EDITABLE_FIELDS)[number], v: unknown) => ((key === "startDate" || key === "dueDate" || key === "description") && (v === "" || v === undefined) ? null : v);
 
 /** The % the server takes: a whole number from 0 to 100. The form input allows a decimal (45.5), so round before sending. */
 export function roundPercent(value: unknown): unknown {
@@ -28,6 +24,9 @@ export function changedTaskFields(opened: Partial<Record<string, unknown>>, valu
     const now = norm(key, values[key]);
     if (now !== norm(key, opened[key])) patch[key] = now;
   }
+  // S-C2: the server takes the % as a whole number. Compare the raw values (above), so an untouched 45.5 is not "changed"
+  // and a real change to 46 is still sent; only the value sent is rounded.
+  if ("completionPercentage" in patch) patch.completionPercentage = roundPercent(patch.completionPercentage);
   return patch as TaskPatch;
 }
 

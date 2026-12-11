@@ -153,7 +153,7 @@ export default function ScheduleTaskObjectClient({
     let refused: string | null = null;
     // S-C2: the form sends a whole-number % and only the fields the person changed (a legacy task's long title,
     // an odd priority or an empty status is never re-sent when only the due date moved).
-    const checkedValues: Partial<Task> = { ...values, completionPercentage: roundPercent(values.completionPercentage) as number };
+    const checkedValues: Partial<Task> = values; // raw values: the % is rounded only in the patch (changedTaskFields)
     try {
       // LOCAL-FIRST (flag px-local-first=1, see src/lib/local-first/local-writes.ts): with this task on the laptop at a server
       // version, the edit is written to the laptop at once and sent by the outbox (the server still decides, and says if
