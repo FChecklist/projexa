@@ -133388,8 +133388,10 @@
     }
    },
    "expect": {
-    "status": 500,
-    "body": null,
+    "status": 400,
+    "body": {
+     "error": "name is required"
+    },
     "retry_after": null,
     "upstream_calls": []
    }
@@ -146065,6 +146067,76 @@
     "status": 400,
     "body": {
      "error": "No organization"
+    },
+    "retry_after": null,
+    "upstream_calls": []
+   }
+  },
+  {
+   "case": {
+    "name": "POST /api/projects with a numeric name",
+    "method": "POST",
+    "path": "/api/projects",
+    "who": "pm",
+    "upstream": {
+     "kind": "json",
+     "status": 200,
+     "body": {
+      "ok": true,
+      "figures": {
+       "contractValue": "1000.00",
+       "percentByValue": 42
+      },
+      "rows": [
+       {
+        "id": "r1"
+       }
+      ]
+     }
+    },
+    "body": {
+     "name": 12345
+    }
+   },
+   "expect": {
+    "status": 400,
+    "body": {
+     "error": "name is required"
+    },
+    "retry_after": null,
+    "upstream_calls": []
+   }
+  },
+  {
+   "case": {
+    "name": "POST /api/projects with a whitespace-only name",
+    "method": "POST",
+    "path": "/api/projects",
+    "who": "pm",
+    "upstream": {
+     "kind": "json",
+     "status": 200,
+     "body": {
+      "ok": true,
+      "figures": {
+       "contractValue": "1000.00",
+       "percentByValue": 42
+      },
+      "rows": [
+       {
+        "id": "r1"
+       }
+      ]
+     }
+    },
+    "body": {
+     "name": "   "
+    }
+   },
+   "expect": {
+    "status": 400,
+    "body": {
+     "error": "name is required"
     },
     "retry_after": null,
     "upstream_calls": []
@@ -161419,8 +161491,10 @@
     "raw_body": ""
    },
    "expect": {
-    "status": 500,
-    "body": null,
+    "status": 400,
+    "body": {
+     "error": "name is required"
+    },
     "retry_after": null,
     "upstream_calls": []
    }
@@ -161450,8 +161524,10 @@
     "raw_body": "{not json"
    },
    "expect": {
-    "status": 500,
-    "body": null,
+    "status": 400,
+    "body": {
+     "error": "name is required"
+    },
     "retry_after": null,
     "upstream_calls": []
    }
@@ -161481,37 +161557,12 @@
     "raw_body": "null"
    },
    "expect": {
-    "status": 201,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "name is required"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "POST",
-      "path": "/projects",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000003",
-      "acting_email": "pm@a.test",
-      "content_type": null,
-      "body": null
-     }
-    ],
-    "revalidated": {
-     "tags": [
-      "projects"
-     ],
-     "paths": []
-    }
+    "upstream_calls": []
    }
   },
   {
@@ -161539,40 +161590,12 @@
     "raw_body": "[1,2]"
    },
    "expect": {
-    "status": 201,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "name is required"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "POST",
-      "path": "/projects",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000003",
-      "acting_email": "pm@a.test",
-      "content_type": "application/json",
-      "body": [
-       1,
-       2
-      ]
-     }
-    ],
-    "revalidated": {
-     "tags": [
-      "projects"
-     ],
-     "paths": []
-    }
+    "upstream_calls": []
    }
   },
   {
@@ -161600,37 +161623,12 @@
     "raw_body": "5"
    },
    "expect": {
-    "status": 201,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "name is required"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "POST",
-      "path": "/projects",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000003",
-      "acting_email": "pm@a.test",
-      "content_type": "application/json",
-      "body": 5
-     }
-    ],
-    "revalidated": {
-     "tags": [
-      "projects"
-     ],
-     "paths": []
-    }
+    "upstream_calls": []
    }
   },
   {
@@ -161658,37 +161656,12 @@
     "raw_body": "{}"
    },
    "expect": {
-    "status": 201,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "name is required"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "POST",
-      "path": "/projects",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000003",
-      "acting_email": "pm@a.test",
-      "content_type": "application/json",
-      "body": {}
-     }
-    ],
-    "revalidated": {
-     "tags": [
-      "projects"
-     ],
-     "paths": []
-    }
+    "upstream_calls": []
    }
   },
   {
@@ -161716,37 +161689,12 @@
     "raw_body": "\"text\""
    },
    "expect": {
-    "status": 201,
+    "status": 400,
     "body": {
-     "ok": true,
-     "figures": {
-      "contractValue": "1000.00",
-      "percentByValue": 42
-     },
-     "rows": [
-      {
-       "id": "r1"
-      }
-     ]
+     "error": "name is required"
     },
     "retry_after": null,
-    "upstream_calls": [
-     {
-      "method": "POST",
-      "path": "/projects",
-      "authorization": "Bearer key-org-a",
-      "acting_user": "00000000-0000-4000-8000-000000000003",
-      "acting_email": "pm@a.test",
-      "content_type": "application/json",
-      "body": "text"
-     }
-    ],
-    "revalidated": {
-     "tags": [
-      "projects"
-     ],
-     "paths": []
-    }
+    "upstream_calls": []
    }
   },
   {

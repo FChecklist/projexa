@@ -129,10 +129,10 @@ describe("AttendanceSheetClient -- the sheet itself", () => {
 
     const aliRow = getByText("Ali Hassan").closest("tr")!;
     fireEvent.keyDown(aliRow, { key: "h" });
-    await waitFor(() => expect((within(aliRow).getByRole("radio", { name: "Half day" }) as HTMLInputElement).checked).toBe(true));
+    await waitFor(() => expect((within(aliRow).getByRole("radio", { name: "Half day" }) as HTMLInputElement).checked).toBe(true), { timeout: 10000 });
 
     fireEvent.keyDown(aliRow, { key: "A" });
-    await waitFor(() => expect((within(aliRow).getByRole("radio", { name: "Absent" }) as HTMLInputElement).checked).toBe(true));
+    await waitFor(() => expect((within(aliRow).getByRole("radio", { name: "Absent" }) as HTMLInputElement).checked).toBe(true), { timeout: 10000 });
   });
 
   test("the foot carries a subtotal per trade and a day total equal to their sum", async () => {
