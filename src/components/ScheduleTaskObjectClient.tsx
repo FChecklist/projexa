@@ -146,8 +146,9 @@ export default function ScheduleTaskObjectClient({
   async function handleSave() {
     // S-C2 (audit C4): a % outside 0-100 is refused on the form, not silently clamped to 100 and saved as "Task saved".
     const pct = values.completionPercentage;
-    if (typeof pct === "number" && (!Number.isFinite(pct) || pct < 0 || pct > 100)) {
-      setProblem({ ctx: contextFromFailure(fault("TASK_PERCENT_RANGE", "task-percent", "The % complete must be from 0 to 100."), { entityId: taskId, entityType: "task" }) });
+    // S-C2 (audit C8): a decimal % is refused too, not rounded and shown as "Task saved" (the server takes whole numbers).
+    if (typeof pct === "number" && (!Number.isFinite(pct) || pct < 0 || pct > 100 || !Number.isInteger(pct))) {
+      setProblem({ ctx: contextFromFailure(fault("TASK_PERCENT_RANGE", "task-percent", "The % complete must be a whole number from 0 to 100."), { entityId: taskId, entityType: "task" }) });
       return;
     }
     if (values.startDate && values.dueDate && values.dueDate < values.startDate) {
