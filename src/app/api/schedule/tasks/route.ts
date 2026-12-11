@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAuth } from "@/lib/supabase/auth-guard";
+import { requireAuth, requireRole, ROLE_GROUPS } from "@/lib/supabase/auth-guard";
 import { callVeridian } from "@/lib/veridian-client";
 import { veridianErrorResponse } from "@/lib/veridian-response";
 import { withTiming } from "@/lib/with-timing";
@@ -39,6 +39,11 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
   }
   if (!body.startDate) {
     return NextResponse.json({ error: "startDate is required" }, { status: 400 });
+  }
+  // S-C2 (owner, 11 Dec): creating a task at a % other than 0 needs PM or above; a field user can still create a task at 0%.
+  if ("completionPercentage" in body && body.completionPercentage !== 0) {
+    const pmError = requireRole(ctx, ROLE_GROUPS.PM_OR_ABOVE);
+    if (pmError) return pmError;
   }
   try {
     const data = await callVeridian("/schedule", { organizationId: ctx.organizationId!, method: "POST", body });
