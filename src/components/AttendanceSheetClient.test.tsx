@@ -9,10 +9,15 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 // ONE process -- see PayrollClient.test.tsx's own comment.
 if (typeof globalThis.document === "undefined") GlobalRegistrator.register();
 
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, describe, expect, mock, setDefaultTimeout, test } from "bun:test";
 import { cleanup, configure, fireEvent, render, waitFor, within } from "@testing-library/react";
 // testing-library waits 1 s by default; on a loaded CI runner these screens need longer (the sheet failed on that alone, run after run).
 configure({ asyncUtilTimeout: 10_000 });
+// bun's default per-test timeout is 5 s. Under the full-suite run (about 8,000 tests in one process) this sheet's
+// render-and-wait tests went past 5 s and failed on different tests from run to run (CI runs 48932507405, 48933940260 and its rerun).
+// Test-only change: this raises the time allowed per test in this file; it does not change any app code.
+// Same precedent as lib/error-triage-scripts.test.ts.
+setDefaultTimeout(20_000);
 
 const push = mock(() => {});
 mock.module("next/navigation", () => ({ useRouter: () => ({ push }) }));
