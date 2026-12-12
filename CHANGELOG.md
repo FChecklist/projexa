@@ -6,6 +6,19 @@
 - **Tests:** TST-PRJX-20261209-001 (local, see ops-registry).
 - **Not included:** owner-decision rows (see CHK-PRJX-20261209-001).
 
+## 0.3.0 (cont.) - schedule % gate and open gaps (merged PR #507, main f6a35976, 12 Dec 2026 00:32 IST)
+
+- **What:** A percentage change on a schedule task (PATCH /api/schedule/tasks/[id], and the completion route) needs PM or above. A task created with a % other than 0 needs PM (POST /api/schedule/tasks); a 0% task stays open to field users. The % must be a whole number from 0 to 100 on create, completion and PATCH; decimals and out-of-range values are refused with a readable message ("The % complete must be 0 to 100"). The online save sends only the fields that changed, and the Gantt % save refuses non-integers.
+- **Why:** Owner decision 11 Dec 2026 (option B): only PM or above may change % complete on a scheduled task; create-at-% needs PM when non-zero.
+- **Where:** `src/lib/schedule/completion-patch-body.ts`, `src/lib/schedule/schedule-task-patch-body.ts`, `src/lib/schedule/changed-task-fields.ts`, `src/app/api/schedule/tasks/[id]/route.ts`, `src/app/api/schedule/tasks/route.ts`, `src/components/ScheduleTaskObjectClient.tsx`, `src/components/ScheduleGanttClient.tsx`, `src/lib/authz/api-write-policy.test.ts`, `src/lib/error-guide/catalogue/moms-schedule.ts`.
+- **Tests:** Projexa CI on bd654f66 all green; audits S1 and S2 PASS. Edge candidate eaa47b8e4: parity test 3996 pass, 0 fail (compliance-tracker).
+- **Open gaps (stated for this release, not fixed):**
+  1. The Supabase edge function `projexa-api` is still version 24 and has no PM gate or value checks on the schedule PATCH. It is redeployed only by the owner, with the release.
+  2. Local-first outbox: an `update_task` queued offline bypasses the web PM gate.
+  3. The compliance-tracker v1 schedule route has the same % gap.
+  4. The backend executor's role mapping (rank 3 = manager) is not verified; the owner must confirm it before any backend deploy.
+- **Accepted for later:** assigneeIds people list (NEW-2); extra fields on POST /projects (NEW-3); the AI assignee rule; the long legacy title rename.
+
 ## 0.2.2 — noindex on token pages (2026-12-01)
 
 - **What:** The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change.
