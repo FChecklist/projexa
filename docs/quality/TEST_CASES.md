@@ -1,6 +1,6 @@
 # Test cases with requirement ids (PROJEXA)
 
-Each row is one cited test. Run status: NOT RUN in this pass (no test was executed; the S-C2 machine had 0.74 GB free RAM and the partner laptop needs a coordinator GRANT). Expected results are the requirement text in REQUIREMENTS.md.
+Each row is one cited test. Run status: NOT RUN unless stated. Rows marked with a result were run on 12 Dec 2026 on the partner laptop under a coordinator GRANT (`bun test`, projexa main f6a35976, compliance-tracker main 26a54815a; logs C:\dev\s-c2\p08\test-px.log and test-ct.log). Expected results are the requirement text in REQUIREMENTS.md.
 
 | Test id | Requirement | Rule | Cited test file (on main) | Run status |
 |---|---|---|---|---|
@@ -35,14 +35,14 @@ Each row is one cited test. Run status: NOT RUN in this pass (no test was execut
 | T-029 | R-45 | - | src/lib/services/construction-reports-service.earned-value.test.ts (ct) | NOT RUN |
 | T-030 | R-46 | - | src/lib/db/schema.ts (projexa) | NOT RUN |
 | T-031 | R-47 | PROD-007 | src/lib/services/construction-progress-service.test.ts (ct) | NOT RUN |
-| T-032 | R-48 | - | src/app/api/work-progress/photos/route.test.ts (projexa) | NOT RUN |
+| T-032 | R-48 | - | src/app/api/work-progress/photos/route.test.ts (projexa) | FAIL: 2 of the run tests fail (R-48 closure: "uploads to Storage THEN inserts the DB row... 201" expects 0 uploads on a 400, received 1; "missing veridianEntryId ... 400, NEITHER Storage NOR the DB touched"). Run with the next file: 6 pass, 2 fail (projexa f6a35976). |
 | T-033 | R-50 | - | e2e/demo-gate-smoke-env1.spec.ts (ct) | NOT RUN |
 | T-034 | R-51 | - | src/lib/services/construction-dashboard-service.test.ts (ct) | NOT RUN |
 | T-035 | R-52 | PROD-006 | src/lib/services/construction-reports-service.boq-budget-closure.test.ts (ct) | NOT RUN |
 | T-036 | R-60 | PROD-010 | src/components/ScopeClient.tsx (projexa) | NOT RUN |
 | T-037 | R-61 | - | src/lib/services/erp-accounting-service.test.ts (ct) | NOT RUN |
-| T-038 | R-62 | PROD-010 | src/lib/currency-fallback-env.test.ts (projexa) | NOT RUN |
-| T-039 | R-63 | - | src/lib/services/firm-client-portal-service.test.ts (ct) | NOT RUN |
+| T-038 | R-62 | PROD-010 | src/lib/currency-fallback-env.test.ts (projexa) | PASS (run with photos file; no failure reported for this file, projexa f6a35976). |
+| T-039 | R-63 | - | src/lib/services/firm-client-portal-service.test.ts (ct) | FAIL: 1 fail. Org with zero erp_currencies rows expects baseCurrencyCode null (R-63 root cause); the other test in the file passes. Run total 12 with the next files: 11 pass, 1 fail (compliance-tracker 26a54815a). |
 | T-040 | R-70 | - | src/lib/services/construction-boq-import-service.ts (ct) | NOT RUN |
 | T-041 | R-71 | - | src/lib/services/construction-boq-import-service.test.ts (ct) | NOT RUN |
 | T-042 | R-72 | - | src/lib/services/construction-boq-import-service.test.ts (ct) | NOT RUN |
@@ -51,13 +51,13 @@ Each row is one cited test. Run status: NOT RUN in this pass (no test was execut
 | T-045 | R-82 | - | e2e/r80-r81-r82-copilot-pill-chain-env1.spec.ts (projexa) | NOT RUN |
 | T-046 | R-90 | - | src/components/ScopeClient.tsx (projexa) | NOT RUN |
 | T-047 | R-91 | - | src/lib/errors/error-catalog.test.ts (ct) | NOT RUN |
-| T-048 | R-A4 | AUTH-001 | src/app/api/v1/projexa/scope/route.test.ts (ct) | NOT RUN |
+| T-048 | R-A4 | AUTH-001 | src/app/api/v1/projexa/scope/route.test.ts (ct) | PASS: 3 of 3 (R-A4 cross-org isolation) (compliance-tracker 26a54815a). |
 | T-049 | R-B1 | - | e2e/demo-gate-smoke-env1.spec.ts (ct) | NOT RUN |
 | T-050 | R-B2 | - | e2e/rb2-boq-create-real-click-and-progress-dropdown-env1.spec.ts (projexa) | NOT RUN |
-| T-051 | R-A6 | - | src/lib/dependency-pins.test.ts (ct) | NOT RUN |
+| T-051 | R-A6 | - | src/lib/dependency-pins.test.ts (ct) | PASS: 5 of 5 (R-A6 nanoid pin) (compliance-tracker 26a54815a). |
 | T-052 | R-C01 | - | src/app/api/v1/projexa/permits/route.test.ts (ct) | NOT RUN |
 | T-053 | R-C02 | - | src/app/api/v1/projexa/drawings/route.test.ts (ct) | NOT RUN |
-| T-054 | R-C03 | - | src/app/api/v1/documents/route.test.ts (ct) | NOT RUN |
+| T-054 | R-C03 | - | src/app/api/v1/documents/route.test.ts (ct) | PASS: 2 of 2 (R-C03 documents) (compliance-tracker 26a54815a). |
 | T-055 | R-C04 | - | src/app/api/veri-meetings/[id]/minutes/route.test.ts (ct) | NOT RUN |
 | T-056 | R-C07 | - | src/lib/services/construction-labour-service.test.ts (ct) | NOT RUN |
 | T-057 | R-C08 | - | src/lib/services/construction-materials-service.test.ts (ct) | NOT RUN |

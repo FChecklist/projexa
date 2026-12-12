@@ -7,7 +7,9 @@
 | K3 | compliance-tracker v1 schedule route lets a member change completionPercentage | edge candidate audit Q5 FAIL (eaa47b8e4) | Builder (backend, owner review) | Open |
 | K4 | Backend executor role mapping (rank 3 = manager) is not verified | 0.3.0 CHANGELOG open gaps | Owner to confirm before any backend deploy | Open |
 | K5 | Six Sumeet rows cite files that are not on main: R-48 WorkProgressClient.tsx, R-62 DashboardHomeView.tsx and currency.ts, R-63 org-provisioning-service.ts, R-A4 tenant-scoped.ts, R-C03 projexa documents/route.ts. R-A6 cites `package.js` (typo). | docs/product/REQUIREMENTS.md; projects/P08/CURRENT_STATUS.md | Builder | Open |
-| K6 | Cited tests for K5 rows have not been run in this pass | docs/quality/TEST_CASES.md (NOT RUN) | Builder (needs a machine GRANT) | Open |
+| K6 | Cited tests for K5 rows were run on 12 Dec 2026 (partner laptop, GRANT): 2 fail in work-progress/photos/route.test.ts (R-48), 1 fails in firm-client-portal-service.test.ts (R-63); the others pass. | docs/quality/TEST_CASES.md | Builder | Open |
+| K12 | R-48 photos closure: a 400 request still uploads to Storage once (test expects 0), and a missing veridianEntryId test fails. R-48 must not stay DONE. | TEST_CASES T-032 | Builder | Open |
+| K13 | R-63 root cause: an org with zero erp_currencies rows returns baseCurrencyCode null in the test expectation, which fails. | TEST_CASES T-039 | Builder | Open |
 | K7 | Partial Sumeet rows: R-40, R-50, R-93, R-94, R-95, R-96, R-97, R-98, R-99, R-100, R-B2, R-C16 | docs/product/REQUIREMENTS.md | Builder, one branch each | Open |
 | K8 | Not implemented: EXC-ITEM-29..31 (META) | DB rows, no code | Owner decision on meaning | Blocked |
 | K9 | Owner-only Sumeet rows R-A1, R-A2, R-A3, R-A5, R-A7 | BLOCKERS | Owner | Owner-only |
