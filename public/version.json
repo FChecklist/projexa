@@ -1,10 +1,15 @@
 {
   "product": "PROJEXA",
   "version": "0.3.0",
-  "releasedAt": "2026-12-01T17:36:00Z",
-  "releasedAtIST": "2026-12-01T23:06:00+05:30",
-  "commit": "see git history",
+  "releasedAt": "2026-12-11T19:02:44Z",
+  "releasedAtIST": "2026-12-12T00:32:44+05:30",
+  "commit": "f6a35976",
   "changes": [
+    {
+      "version": "0.3.0",
+      "releasedAt": "2026-12-11T19:02:44Z",
+      "notes": "Phase 2 fixes and the schedule % gate (merged PR #507, main f6a35976). A % change on a schedule task needs PM or above; a task created at a non-zero % needs PM; % must be a whole number 0-100. Open gaps: edge function projexa-api still v24 (owner redeploy), local-first outbox bypasses the PM gate, compliance-tracker v1 route has the same gap, backend role mapping unverified. Details in CHANGELOG.md 0.3.0."
+    },
     {
       "version": "0.2.2",
       "releasedAt": "2026-12-01T17:36:00Z",
