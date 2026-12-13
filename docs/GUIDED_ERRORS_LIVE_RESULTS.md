@@ -1,6 +1,6 @@
 # Guided errors, live results (https://projexa-ai.com, 2026-10-21)
 
-Run against projexa main 046fcc0f and the deployed backend as the E2E Meridian test users (`playwright.live-guided.config.ts`, retries 1, one worker). Classes: FAIL(c) = environment (connection time-outs from the test laptop, 503 "data service did not respond", first-sync waits); FAIL(b?) = looks like a product fault, needs the follow-up noted below; FAIL(a?) = looks like a spec expectation that does not match the (correct) screen. NOT RUN = the file runs in serial mode and an earlier failure skipped it, so it has no verdict yet. g4-laptop and lf-lifecycle-error-report use the stub rig (local dev server) and were NOT run in this pass.
+Run against projexa main d07a3956 and the deployed backend as the E2E Meridian test users (`playwright.live-guided.config.ts`, retries 1, one worker). Classes: FAIL(c) = environment (connection time-outs from the test laptop, 503 "data service did not respond", first-sync waits); FAIL(b?) = looks like a product fault, needs the follow-up noted below; FAIL(a?) = looks like a spec expectation that does not match the (correct) screen. NOT RUN = the file runs in serial mode and an earlier failure skipped it, so it has no verdict yet. g4-laptop and lf-lifecycle-error-report use the stub rig (local dev server) and were NOT run in this pass.
 
 **Totals (203 cases):** FAIL(a?) 13, FAIL(b?) 5, FAIL(c) 15, NOT RUN 57, PASS 113
 
@@ -8,7 +8,7 @@ Run against projexa main 046fcc0f and the deployed backend as the E2E Meridian t
 
 **Open items:** import and site-instruction "file box is outlined" checks fail (the 3 s outline had already gone, or the id is on two elements: `#import-file` resolved to 2 elements on /scope/import); g2 Exceptions/Dashboard guides expect `server-error` but the product shows `net-data-service-slow` (spec); invoices first-fault order differs (spec).
 
-## Rerun 2026-10-22: every FAIL / NOT RUN case of the first pass, run again
+## Rerun 13 Dec 2026: every FAIL / NOT RUN case of the first pass, run again
 
 How: one Chromium, one spec file at a time, 30 s between files, 1 retry, after the database restart (backend and frontend up to #490). Serial files were run in non-serial mode (a throw-away copy) so one failure cannot skip the rest; the laptop file and `guided-g1-boq-object` were run serially because their tests build on each other. Sign-in state was made once per test user with the first sync included (IndexedDB kept), and service workers were blocked for the online-page specs (with a worker the second visit lands on the laptop shell, which these specs do not target). Test users only; AUDIT-labelled data; nothing deleted.
 
@@ -258,3 +258,10 @@ Needs redeploy: the `materials-issue-more-than-stock-server` guide (M6). Until t
 | guided-g4-sign-in.spec.ts | G4 sign-in faults › the code could not be sent (Auth 500): says so, no | PASS |  |
 | guided-g4-sign-in.spec.ts | G4 sign-in faults › offline at the first sign-in: 'you need a connecti | PASS |  |
 | guided-g4-sign-in.spec.ts | G4 sign-in faults › signed-out redirect keeps the page AND its query:  | PASS |  |
+
+## Notes on this rerun (13 Dec 2026, PR 492)
+
+- **Scope of the guided specs:** the guided specs (`e2e/guided-*.spec.ts`) are excluded from the default Playwright project. They run only through `playwright.guided.config.ts` against the live site. The unit test `src/lib/error-guide/catalogue/materials.issue-stock.test.ts` is the only automated coverage for the new guide. The spec-level evidence in this PR is one run of that config, to be attached by the PR author.
+- **Unexplained timeout (not a known flake):** `e2e/lf-static-host.spec.ts:124` (B60) timed out twice at 240 s on workspace-prepare. Cause not known. Not recorded as an e2e server abort.
+- **Risk (not fixed here):** the Inter font is fetched from Google at build time (`src/app/layout.tsx`). That fetch broke the Build job once on this PR (CI attempt 1). Vendor the font in a later change.
+- **Retry removed:** `makeAuditProject` in `e2e/support/guided.ts` now asks the server once. A retry could create a second AUDIT project after a 502/503/504 where the first POST had succeeded.
