@@ -152,6 +152,7 @@ import { TopRail } from "./TopRail";
 // directive; see this file's own comment near `activeLeftView` below for the
 // full quotes and the design reasoning).
 import { LeftScreenCompletion, type LeftViewId } from "./LeftScreenCompletion";
+import { leftViewForPathname } from "@/lib/left-view-for-pathname";
 import { useShellScreen, type ScreenProjectSource } from "./shell-screen-context";
 import {
   EMPTY_RANKED_CACHE,
@@ -3315,6 +3316,7 @@ function M24ShellBody({ children }: { children: React.ReactNode }) {
   const lastPathRef = useRef<string | null>(null);
   useEffect(() => {
     if (lastPathRef.current === screen.pathname) return;
+    const isFirstPath = lastPathRef.current === null;
     lastPathRef.current = screen.pathname;
     setProjectPrompt(null);
     setSubmitError(null);
@@ -3331,6 +3333,11 @@ function M24ShellBody({ children }: { children: React.ReactNode }) {
       setRankedPills(deferredRankingRef.current);
       deferredRankingRef.current = null;
     }
+
+    // R-92: the left rail view follows the new pathname (browser Back onto /projects, leaving /reports, ...).
+    // Functional update so it reads the latest view, not a stale closure; no history push -- this is derived, not a click.
+    // Not on the very first path: the shell boots on the documented default view ("frequent", see activeLeftView) wherever it is mounted.
+    if (!isFirstPath) setActiveLeftViewState((current) => leftViewForPathname(screen.pathname, current, { projects: PROJECTS_ROUTE, reports: REPORTS_MODULE?.route ?? "/reports", home: HOME_ROUTE }));
 
     // R67 A-06/A-09 -- WHAT SURVIVES A NAVIGATION. The rule itself is a pure
     // function (src/lib/chain-navigation.ts) so all three outcomes can be

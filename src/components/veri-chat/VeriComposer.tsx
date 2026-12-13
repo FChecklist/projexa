@@ -33,6 +33,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Send, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { dispatchFailure } from "./dispatch-failure";
+import { shouldShowComposer } from "./composer-visibility";
 import { useAutoGrowTextarea } from "@/lib/use-autogrow-textarea";
 import { GuidedPanel } from "@/components/GuidedPanel";
 import { alternativeFor } from "@/lib/copilot-alternatives";
@@ -186,7 +188,11 @@ export default function VeriComposer() {
       resetChainForMode();
       bumpRefresh();
     } catch (err) {
-      toast.error(err instanceof Error && err.message ? err.message : "Couldn't reach the construction assistant — try again");
+      // R-91: a network failure on this write may already have been saved. The composer never offers to re-send
+      // it (a re-send could double the write, and PROJEXA's write endpoints have no idempotency key). The user
+      // checks Queries to see whether it landed, then starts the query again by hand if it did not.
+      const failure = dispatchFailure(err);
+      toast.error(failure.retryable ? `${failure.message} It may already have been saved: check Queries before you try again.` : failure.message);
     } finally {
       setSending(false);
     }
@@ -221,7 +227,8 @@ export default function VeriComposer() {
       try {
         if ((await dispatchLeaf(item)) === "own_ai") ownAiCount += 1;
       } catch (err) {
-        if (!firstFailureMessage && err instanceof Error && err.message) firstFailureMessage = err.message;
+        const failure = dispatchFailure(err);
+        if (!firstFailureMessage && (err instanceof Error && err.message)) firstFailureMessage = failure.message;
         failCount += 1;
       }
     }
@@ -233,7 +240,9 @@ export default function VeriComposer() {
     // failure alongside the count, instead of only a generic "check Queries"
     // pointer -- a batch of one still reads naturally ("1 of 1 queries
     // failed: <real reason>").
-    else if (failCount > 0) toast.error(`${failCount} of ${sentCount} queries failed${firstFailureMessage ? `: ${firstFailureMessage}` : " — check Queries for details"}`);
+    // R-91: failed queries are NOT put back in the queue and there is no "Try again": a re-send could double a write
+    // that already landed. The user checks Queries and starts any missing query by hand.
+    else if (failCount > 0) toast.error(`${failCount} of ${sentCount} queries failed${firstFailureMessage ? `: ${firstFailureMessage}` : " — check Queries for details"}. Some may already have been saved: check Queries before you try again.`);
     bumpRefresh();
     setSending(false);
   }
@@ -365,7 +374,7 @@ export default function VeriComposer() {
           </div>
         )}
 
-        {!isThreadOpen && (
+        {shouldShowComposer({ isThreadOpen, treeLoading, treeLength: tree.length }) && (
           <div className="rounded-2xl border border-px-border bg-white shadow-sm px-4 pt-3 pb-2.5">
             <textarea
               ref={textareaRef}

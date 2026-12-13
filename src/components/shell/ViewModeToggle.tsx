@@ -16,7 +16,7 @@ export default function ViewModeToggle() {
     <div
       role="group"
       aria-label="View"
-      className="mr-2 inline-flex overflow-hidden rounded-md border"
+      className="mr-2 hidden overflow-hidden sm:inline-flex rounded-md border"
       style={{ borderColor: "var(--color-ct-border2)" }}
     >
       {OPTIONS.map((o, i) => {

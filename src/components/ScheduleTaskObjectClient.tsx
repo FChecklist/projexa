@@ -26,6 +26,10 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fetchJson, errorMessage } from "@/lib/fetch-json";
 import { localBaseVersion, updateTaskLocally, type TaskPatch } from "@/lib/local-first/local-writes";
+import { changedTaskFields, EDITABLE_FIELDS, norm } from "@/lib/schedule/changed-task-fields";
+// Kept exported from this screen: local-first-fb-screens.test.tsx imports it here.
+export { changedTaskFields };
+
 import { useLocalWrites } from "@/lib/local-first/use-local-writes";
 import { useDraft } from "@/lib/local-first/outbox-drafts";
 import { PendingSyncMarker } from "@/components/PendingSyncMarker";
@@ -45,28 +49,10 @@ type StatusOption = { id: string; name: string };
 const PRIORITY_OPTIONS = ["no_priority", "low", "medium", "high", "urgent"];
 
 /** The task fields a waiting local edit (the outbox op's params) can carry. */
-const EDITABLE_FIELDS = ["title", "description", "priority", "statusId", "startDate", "dueDate", "completionPercentage"] as const;
 function waitingFields(edit: Record<string, unknown>): Partial<Task> {
   const out: Record<string, unknown> = {};
   for (const key of EDITABLE_FIELDS) if (key in edit) out[key] = edit[key];
   return out as Partial<Task>;
-}
-
-/** An empty date input and a missing date are the same thing. */
-const norm = (key: (typeof EDITABLE_FIELDS)[number], v: unknown) => ((key === "startDate" || key === "dueDate" || key === "description") && (v === "" || v === undefined) ? null : v);
-
-/**
- * LOCAL-FIRST (FB data:F3): ONLY the fields the person changed since the form opened. A field they did not touch is never
- * sent -- in particular a BOQ-linked task's % complete, which the server derives and refuses as typed.
- */
-export function changedTaskFields(opened: Partial<Task>, values: Partial<Task>): TaskPatch {
-  const patch: Record<string, unknown> = {};
-  for (const key of EDITABLE_FIELDS) {
-    if (!(key in values)) continue;
-    const now = norm(key, values[key]);
-    if (now !== norm(key, opened[key])) patch[key] = now;
-  }
-  return patch as TaskPatch;
 }
 
 export default function ScheduleTaskObjectClient({
@@ -158,6 +144,15 @@ export default function ScheduleTaskObjectClient({
   const [problem, setProblem] = useState<{ ctx: GuideContext; message?: string; retry?: () => void } | null>(null);
 
   async function handleSave() {
+    // S-C2 (audit C4): a % outside 0-100 is refused on the form, not silently clamped to 100 and saved as "Task saved".
+    const pct = values.completionPercentage;
+    // S-C2 (audit C8/D2): a typed % that is not a whole number from 0 to 100 is refused. Checked only when the % itself changed,
+    // so an untouched stored decimal (a BOQ-derived %) does not block a save of another field.
+    const pctChanged = norm("completionPercentage", pct) !== norm("completionPercentage", opened.completionPercentage);
+    if (pctChanged && typeof pct === "number" && (!Number.isFinite(pct) || pct < 0 || pct > 100 || !Number.isInteger(pct))) {
+      setProblem({ ctx: contextFromFailure(fault("TASK_PERCENT_RANGE", "task-percent", "The % complete must be a whole number from 0 to 100."), { entityId: taskId, entityType: "task" }) });
+      return;
+    }
     if (values.startDate && values.dueDate && values.dueDate < values.startDate) {
       setProblem({ ctx: contextFromFailure(fault("TASK_DATES_ORDER", "task-due-date", `The due date ${values.dueDate} is before the start date ${values.startDate}. A task cannot finish before it begins.`), { entityId: taskId, entityType: "task" }) });
       return;
@@ -165,12 +160,15 @@ export default function ScheduleTaskObjectClient({
     setProblem(null);
     setSaving(true);
     let refused: string | null = null;
+    // S-C2: the form sends a whole-number % and only the fields the person changed (a legacy task's long title,
+    // an odd priority or an empty status is never re-sent when only the due date moved).
+    const checkedValues: Partial<Task> = values; // raw values: the % is rounded only in the patch (changedTaskFields)
     try {
       // LOCAL-FIRST (flag px-local-first=1, see src/lib/local-first/local-writes.ts): with this task on the laptop at a server
       // version, the edit is written to the laptop at once and sent by the outbox (the server still decides, and says if
       // somebody else changed the task meanwhile). Anything else returns null and the save below runs as it always did.
       if (task) {
-        const patch = changedTaskFields(opened, values);
+        const patch = changedTaskFields(opened, checkedValues);
         if (Object.keys(patch).length === 0) {
           toast.success("Nothing changed.");
           setMode("display");
@@ -190,13 +188,17 @@ export default function ScheduleTaskObjectClient({
         // Refused before it was stored (too long, a derived %): the form keeps the text; the online save may still take it.
         if (result && !result.queued) refused = result.refused;
       }
+      // S-C2: send only the fields that changed since the form opened (the edge refuses a legacy value re-sent unchanged).
+      const onlineChanged = changedTaskFields(opened, checkedValues);
+      if (Object.keys(onlineChanged).length === 0) {
+        toast.success("Nothing changed.");
+        setMode("display");
+        void clearDraft();
+        return;
+      }
       const res = await viaPxApi(`/api/schedule/tasks/${taskId}`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: values.title, description: values.description, priority: values.priority,
-          statusId: values.statusId, startDate: values.startDate || null, dueDate: values.dueDate || null,
-          completionPercentage: values.completionPercentage,
-        }),
+        body: JSON.stringify(onlineChanged),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw httpError(res, data, "Failed to save task", "PATCH", `/api/schedule/tasks/${taskId}`);
@@ -340,7 +342,7 @@ export default function ScheduleTaskObjectClient({
             <div className="grid grid-cols-3 gap-2">
               <div className="space-y-1.5"><Label>Start Date</Label><Input type="date" value={values.startDate ?? ""} onChange={(e) => setValues((v) => ({ ...v, startDate: e.target.value }))} /></div>
               <div className="space-y-1.5"><Label htmlFor="task-due-date">Due Date</Label><Input id="task-due-date" type="date" value={values.dueDate ?? ""} onChange={(e) => setValues((v) => ({ ...v, dueDate: e.target.value }))} /></div>
-              <div className="space-y-1.5"><Label>% Complete</Label><Input type="number" min="0" max="100" value={values.completionPercentage ?? 0} onChange={(e) => setValues((v) => ({ ...v, completionPercentage: Number(e.target.value) }))} /></div>
+              <div className="space-y-1.5"><Label>% Complete</Label><Input type="number" min="0" max="100" value={Number.isNaN(values.completionPercentage) ? "" : (values.completionPercentage ?? 0)} onChange={(e) => setValues((v) => ({ ...v, completionPercentage: e.target.value === "" ? Number.NaN : Number(e.target.value) }))} /></div>
             </div>
           </>
         ) : (

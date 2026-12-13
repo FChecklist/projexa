@@ -353,3 +353,41 @@ describe("R-92 BUG 2: a chain built on THIS screen clears any chain loaded from 
     await waitFor(() => expect(container.textContent).not.toContain("Loaded from history"));
   });
 });
+
+// PR #507 audit A major 1 (R-92): the left-rail view must FOLLOW a real navigation. Before this test, the pathname
+// sync effect (M24Shell.tsx, the leftViewForPathname call) had no test that would fail if it were removed.
+// This mounts the same real shell tree, changes the route, re-renders, and checks the active rail tab.
+describe("R-92: the left rail view follows the pathname (real M24Shell, real navigation)", () => {
+  function activeTabLabel(container: HTMLElement): string | null {
+    const selected = container.querySelector('[aria-selected="true"]');
+    return selected ? (selected.textContent ?? "").trim() : null;
+  }
+  test("arriving on /projects selects the Projects tab; leaving it for another screen moves off it", async () => {
+    CURRENT_PATHNAME = "/dashboard";
+    const { container, rerender } = renderShell();
+    await waitFor(() => expect(container.querySelector('[aria-label="Things you can do"]')).not.toBeNull());
+    // The first path does NOT run the sync (the shell boots on its default view); a real navigation does.
+    CURRENT_PATHNAME = "/projects";
+    rerender(
+      <VeriChatProvider>
+        <ShellScreenProvider>
+          <M24Shell>
+            <Probe />
+          </M24Shell>
+        </ShellScreenProvider>
+      </VeriChatProvider>
+    );
+    await waitFor(() => expect(activeTabLabel(container)).toBe("Projects"));
+    CURRENT_PATHNAME = "/work-progress";
+    rerender(
+      <VeriChatProvider>
+        <ShellScreenProvider>
+          <M24Shell>
+            <Probe />
+          </M24Shell>
+        </ShellScreenProvider>
+      </VeriChatProvider>
+    );
+    await waitFor(() => expect(activeTabLabel(container)).not.toBe("Projects"));
+  });
+});

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/supabase/auth-guard";
 import { callVeridian, VeridianApiError } from "@/lib/veridian-client";
 import { withTiming } from "@/lib/with-timing";
+import { checkCompletionPatchBody } from "@/lib/schedule/completion-patch-body";
 
 // R67 lane D22 (item D-49, rec R-125): one activity's completion provenance
 // (GET) and the explicit manual override (PATCH).
@@ -29,10 +30,14 @@ export const PATCH = withTiming("PATCH", async function PATCH(request: Request, 
   const ctx = await requireAuth();
   if (ctx.response) return ctx.response;
   const { id } = await params;
-  const body = await request.json();
+  // S-C2 (owner hold): a percentage must be a whole number 0-100 before it reaches VERIDIAN. The role gate (PM or above) is in middleware.ts.
+  // A body that is not JSON throws here, as before (the recorded contract answers 500 for it); only a JSON body is checked.
+  const raw = await request.json();
+  const checked = checkCompletionPatchBody(raw);
+  if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
   try {
     const data = await callVeridian(`/schedule/${encodeURIComponent(id)}/completion`, {
-      organizationId: ctx.organizationId!, method: "PATCH", body,
+      organizationId: ctx.organizationId!, method: "PATCH", body: checked.body,
     });
     return NextResponse.json(data);
   } catch (err) {

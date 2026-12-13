@@ -266,8 +266,13 @@ describe("the policy agrees with the requireRole() calls already in the routes",
       if (groups.length === 0) continue;
       const tier = API_WRITE_POLICY[route];
       if (!tier) continue; // GET-only route with a read gate; not this table's business
+      // S-C2 option B: this route's PM gate applies only when completionPercentage is sent (body_fields_roles in the source
+      // route table); its path tier stays FIELD for every other field. That is the one allowed difference.
+      // Owner (11 Dec): a % other than 0 on create (POST /schedule/tasks) needs PM too; a field user may create at 0%.
+      const bodyRuleRoutes: Record<string, string> = { "/schedule/tasks/[id]": "PM_OR_ABOVE", "/schedule/tasks": "PM_OR_ABOVE" };
+      const bodyRuleRoute = bodyRuleRoutes[route] ?? null;
       for (const g of new Set(groups)) {
-        if (g !== tier) mismatches.push(`${route}: route says ${g}, policy says ${tier}`);
+        if (g !== tier && g !== bodyRuleRoute) mismatches.push(`${route}: route says ${g}, policy says ${tier}`);
       }
     }
     expect(mismatches).toEqual([]);

@@ -1,5 +1,61 @@
 # Changelog — projexa
 
+## 0.3.0 - Phase 2 fixes (2026-12-09)
+
+- **What:** Milestones can rename and re-date a milestone, and a new activity can be linked to a milestone on create; the import preview shows the detected column mapping and quotes the value that failed; the chat composer hides when the capability tree fails and shows "may have been saved" on a network failure with Try again; the left rail follows the page you navigate to; Email and Teams pills no longer appear as non-controls.
+- **Tests:** TST-PRJX-20261209-001 (local, see ops-registry).
+- **Not included:** owner-decision rows (see CHK-PRJX-20261209-001).
+
+## 0.3.0 (cont.) - schedule % gate and open gaps (merged PR #507, main f6a35976, 12 Dec 2026 00:32 IST)
+
+- **What:** A percentage change on a schedule task (PATCH /api/schedule/tasks/[id], and the completion route) needs PM or above. A task created with a % other than 0 needs PM (POST /api/schedule/tasks); a 0% task stays open to field users. The % must be a whole number from 0 to 100 on create, completion and PATCH; decimals and out-of-range values are refused with a readable message ("The % complete must be 0 to 100"). The online save sends only the fields that changed, and the Gantt % save refuses non-integers.
+- **Why:** Owner decision 11 Dec 2026 (option B): only PM or above may change % complete on a scheduled task; create-at-% needs PM when non-zero.
+- **Where:** `src/lib/schedule/completion-patch-body.ts`, `src/lib/schedule/schedule-task-patch-body.ts`, `src/lib/schedule/changed-task-fields.ts`, `src/app/api/schedule/tasks/[id]/route.ts`, `src/app/api/schedule/tasks/route.ts`, `src/components/ScheduleTaskObjectClient.tsx`, `src/components/ScheduleGanttClient.tsx`, `src/lib/authz/api-write-policy.test.ts`, `src/lib/error-guide/catalogue/moms-schedule.ts`.
+- **Tests:** Projexa CI on bd654f66 all green; audits S1 and S2 PASS. Edge candidate eaa47b8e4: parity test 3996 pass, 0 fail (compliance-tracker).
+- **Open gaps (stated for this release, not fixed):**
+  1. The Supabase edge function `projexa-api` is still version 24 and has no PM gate or value checks on the schedule PATCH. It is redeployed only by the owner, with the release.
+  2. Local-first outbox: an `update_task` queued offline bypasses the web PM gate.
+  3. The compliance-tracker v1 schedule route has the same % gap.
+  4. The backend executor's role mapping (rank 3 = manager) is not verified; the owner must confirm it before any backend deploy.
+- **Accepted for later:** assigneeIds people list (NEW-2); extra fields on POST /projects (NEW-3); the AI assignee rule; the long legacy title rename.
+
+## 0.2.2 — noindex on token pages (2026-12-01)
+
+- **What:** The private-token pages under /share/, /shared/ and /invite/ now carry a robots noindex, nofollow tag. robots.txt is unchanged. No page content, sign-in rule, price or data change.
+- **Where:** `src/app/share/layout.tsx`, `src/app/shared/layout.tsx`, `src/app/invite/layout.tsx`, `src/lib/token-pages-noindex.test.ts`, `package.json`, `public/version.json`.
+- **Tests:** see the pull request.
+
+## 0.2.1 — search files (2026-12-01)
+
+- **What:** Adds /robots.txt and /sitemap.xml (both answered 404). robots.txt allows everything, as before, and names the sitemap; the sitemap lists the two public pages, / and /how-it-works. No page, sign-in rule, price or data change.
+- **Where:** `public/robots.txt`, `public/sitemap.xml`, `src/lib/search-files.test.ts`, `package.json`, `public/version.json`.
+- **Tests:** see the pull request.
+
+## 0.2.0 — UAE example on the public page (2026-12-01)
+
+- **What:** Public page example now matches the UAE market: the sample project is Villa 12, Jumeirah, with AED figures (it showed an Indian address and rupees). Wording only: no price, behaviour or data change.
+- **Why:** owner order of 1 Dec 2026: PROJEXA's target market is the UAE.
+- **Where:** `messages/en.json` (hero preview and one sentence), `package.json`, `public/version.json`.
+- **How:** six text strings replaced. The figures are an illustration of the screen, in the same proportion as before (62% earned, spend within budget).
+- **Input / output:** none changed.
+- **Tests:** see the pull request.
+
+## 0.1.0 — version numbering baseline (2026-11-21)
+Version numbering is now mandatory for every deployed change. This entry
+starts it; the older entries below carry dates, not version numbers, and are
+left as they were.
+
+- **Version chosen: 0.1.0** — the version already declared in `package.json`.
+  It was never bumped before, so it is the real current version; no new
+  number was invented.
+- Added `public/version.json` (served at `/version.json`) with the product
+  name, version, release time (UTC and IST), the commit it describes
+  (`4ffdca2`, the tip of `main` when this was written) and a `changes[]` list.
+- Added a Version section to `KNOWLEDGE-MAP.md` explaining where the file
+  lives and how to bump.
+- Docs and metadata only. No behaviour change, no deploy, no change to
+  `vercel.json`, env or deploy config.
+
 ## R80: rewrite 22 stale E2E specs, fix 3 real product bugs, split the left panel into 3 equal thirds (2026-09-08)
 Owner's "R80" work order: exhaustive wiring testing with Playwright, on
 LOCAL + SUPABASE + GITHUB (production deploy is owner-gated and was NOT

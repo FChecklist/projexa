@@ -41,7 +41,24 @@ export type PreviewRow = {
 
 export type RowIssue = { row: number; message: string; blocking: boolean };
 
+// R-72: which sheet column each field was read from, as the server's dry run detected it.
+type ColumnMapping = Partial<Record<string, string>>;
+
+const MAPPING_FIELD_LABELS: Record<string, string> = {
+  category: "Category", itemCode: "Code", description: "Description", subTask: "Sub-task", unit: "Unit",
+  quantity: "Qty", rate: "Rate", amount: "Amount", parentItemCode: "Parent Item Code", breakdownPercentage: "Breakdown %",
+};
+
+/** One entry per field the server matched to a sheet column. */
+export function mappingEntries(mapping: ColumnMapping | undefined): { field: string; column: string }[] {
+  if (!mapping) return [];
+  return Object.entries(mapping)
+    .filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== "")
+    .map(([field, column]) => ({ field: MAPPING_FIELD_LABELS[field] ?? field, column }));
+}
+
 type DryRun = {
+  mapping?: ColumnMapping;
   rows: PreviewRow[];
   issues: RowIssue[];
   summary: { totalRows: number; readyLines: number; rowsWithErrors: number };
@@ -143,7 +160,7 @@ export default function ScopeImportClient({ projectId }: { projectId: string }) 
       body.set("file", candidate);
       body.set("projectId", projectId);
       const data = await fetchJson<Partial<DryRun>>("/api/scope/import?dryRun=1", { method: "POST", body });
-      const next: DryRun = { rows: data.rows ?? [], issues: data.issues ?? [], summary: data.summary ?? { totalRows: 0, readyLines: 0, rowsWithErrors: 0 } };
+      const next: DryRun = { mapping: data.mapping, rows: data.rows ?? [], issues: data.issues ?? [], summary: data.summary ?? { totalRows: 0, readyLines: 0, rowsWithErrors: 0 } };
       setPreview(next);
       // Rows that cannot be imported, or a file with nothing in it, are told here in full, not only as red lines in the table.
       const blocking = next.issues.filter((i) => i.blocking);
@@ -292,6 +309,13 @@ export default function ScopeImportClient({ projectId }: { projectId: string }) 
             <p className="text-[13px] font-medium text-px-ink">
               {summaryLine(preview.summary.readyLines, blockingRows.size)}
             </p>
+
+            {mappingEntries(preview.mapping).length > 0 && (
+              <p className="text-[12px] text-px-muted" data-testid="import-mapping">
+                Columns read from your file:{" "}
+                {mappingEntries(preview.mapping).map((m) => `${m.field} = "${m.column}"`).join(", ")}
+              </p>
+            )}
 
             {preview.issues.length > 0 && (
               <ul className="space-y-0.5">

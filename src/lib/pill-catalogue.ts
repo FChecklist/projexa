@@ -55,9 +55,9 @@ import { MODULE_CATALOGUE } from "./module-catalogue";
  * questions with one word. A MODULE narrows the sentence and offers its verbs
  * (D-08 / C-09); a VIEW is a screen and is opened. Both used to be "route",
  * which is how "Analysis" -- a screen, not a noun -- ended up being treated as
- * a module with no verbs of its own. "platform" is new and is what lets a name
- * VERIDIAN owns stay in the list with a real destination instead of being
- * dropped or rendered permanently disabled.
+ * a module with no verbs of its own. "platform" marks a name VERIDIAN owns;
+ * R-81: such an entry is dropped by build() rather than rendered as a
+ * non-control (Email and Teams do not appear in the strip).
  */
 export type PillDestination =
   /** A module: its verbs render in band 2 (D-08 / C-09). */
@@ -68,7 +68,7 @@ export type PillDestination =
   | "rail"
   /** The composer's own textarea. */
   | "input"
-  /** Not part of PROJEXA: band 2 offers the VERIDIAN link. */
+  /** Not part of PROJEXA: build() drops these (R-81), so no rendered entry has it. */
   | "platform";
 
 export type PillEntry = AllModulesEntry & {
@@ -170,6 +170,9 @@ function build(): readonly PillEntry[] {
       entry.kind === "other" ? "input" : target ? target.kind : null;
     // A-11 / A-12: a pill with no wired destination does not render at all.
     if (!destination) continue;
+    // R-81: a "platform" destination (Email, Teams) is not a PROJEXA screen and
+    // has no control to render -- it would show as a non-control, so it is dropped.
+    if (destination === "platform") continue;
     const note = NOTES[destination];
     wired.push({
       ...entry,

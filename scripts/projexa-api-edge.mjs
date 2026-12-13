@@ -19,6 +19,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { API_WRITE_POLICY, DEFAULT_WRITE_TIER, MUTATING_METHODS } from "../src/lib/authz/api-write-policy.ts";
+import { API_READ_POLICY, DEFAULT_READ_TIER, READ_METHODS } from "../src/lib/authz/api-read-policy.ts";
 import { ROLE_GROUPS } from "../src/lib/authz/roles.ts";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
@@ -36,7 +37,7 @@ export const CT_BUILDER_RELATIVE = join("supabase", "functions", "projexa-api", 
 
 const KNOWN_KEYS = new Set(["upstream", "acting_user", "fallback", "required_query", "timeout_ms", "search_params", "body", "body_actor_email", "error_style", "forward_search", "success_status", "cache_control", "root", "roles", "body_defaults",
   // AUDIT-100 A2 batch 6: body validation / reshaping, query rebuilding, response reshaping (each one a port of a handler statement)
-  "body_required", "body_pick", "body_object_error", "invalid_body_error", "body_in_try", "body_reject_if", "body_const", "upstream_method",
+  "body_required", "body_pick", "body_object_error", "body_text_required", "body_allowed_fields", "body_fields_roles", "invalid_body_error", "body_in_try", "body_reject_if", "body_const", "upstream_method",
   "optional_query", "query_flags", "search_params_omit_empty", "forward_query_normalized", "required_query_any", "roles_also", "response_pick",
   "response_wrap",
   // AUDIT-100 A2 batch 7: per-instance TTL cache of a person-free read, a multipart upload, derived / allow-listed query parts, an answer redacted by
@@ -89,6 +90,10 @@ export function validateRoutes(spec, inventory) {
       if (m.body_required !== undefined && (!readsBody || !Array.isArray(m.body_required) || !m.body_required.every((c) => isStrArr(c.fields) && typeof c.error === "string" && Object.keys(c).length === 2))) problems.push(`${entry.route} ${method}: body_required is [{ fields, error }] on a read body`);
       if (m.body_pick !== undefined && (!readsBody || !isStrArr(m.body_pick))) problems.push(`${entry.route} ${method}: body_pick is a list of field names on a read body`);
       if (m.body_object_error !== undefined && (m.body !== "json_lenient" || typeof m.body_object_error !== "string")) problems.push(`${entry.route} ${method}: body_object_error is a message on a json_lenient body (request.json().catch(() => null))`);
+      if (m.body_allowed_fields !== undefined && (!readsBody || m.body !== "json_lenient" || !isStrArr(m.body_allowed_fields))) problems.push(`${entry.route} ${method}: body_allowed_fields is a list of field names on a json_lenient body`);
+      // S-C2 (owner option B): a role that is needed only when one of the listed body fields is sent (the % needs PM or above).
+      if (m.body_fields_roles !== undefined && (!readsBody || !isStrArr(m.body_fields_roles.fields) || typeof m.body_fields_roles.roles !== "string" || !(m.body_fields_roles.roles in ROLE_GROUPS) || Object.keys(m.body_fields_roles).some((k) => !["fields", "roles", "zero_ok"].includes(k)) || (m.body_fields_roles.zero_ok !== undefined && typeof m.body_fields_roles.zero_ok !== "boolean"))) problems.push(`${entry.route} ${method}: body_fields_roles is {fields, roles} on a readable body`);
+      if (m.body_text_required !== undefined && (!readsBody || typeof m.body_text_required.field !== "string" || typeof m.body_text_required.error !== "string" || Object.keys(m.body_text_required).length !== 2)) problems.push(`${entry.route} ${method}: body_text_required is {field, error} on a read body`);
       if (m.invalid_body_error !== undefined && (m.body !== "json" || typeof m.invalid_body_error !== "string" || m.body_in_try)) problems.push(`${entry.route} ${method}: invalid_body_error is a message on a strict json body`);
       if (m.body_in_try !== undefined && (m.body_in_try !== true || m.body !== "json")) problems.push(`${entry.route} ${method}: body_in_try is true on a strict json body`);
       if (m.body_reject_if !== undefined && (!readsBody || !Array.isArray(m.body_reject_if) || !m.body_reject_if.every((r) => r && typeof r.error === "string" && r.match && typeof r.match === "object" && Object.keys(r.match).length > 0 && Object.values(r.match).every((v) => v === null || ["string", "number", "boolean"].includes(typeof v))))) problems.push(`${entry.route} ${method}: body_reject_if is [{ match: { field: primitive }, error }] on a read body`);
@@ -164,6 +169,10 @@ export function sourceData() {
     roleGroups: Object.fromEntries(Object.entries(ROLE_GROUPS).map(([k, v]) => [k, [...v]])),
     policy: Object.entries(API_WRITE_POLICY), // ORDER MATTERS: resolveWriteTier returns the first match
     defaultTier: DEFAULT_WRITE_TIER,
+    // READ policy (static patterns before wildcard ones, the order resolveReadTier tries them in)
+    readPolicy: Object.entries(API_READ_POLICY).sort((a, b) => Number(a[0].includes("[")) - Number(b[0].includes("["))),
+    defaultReadTier: DEFAULT_READ_TIER,
+    readMethods: [...READ_METHODS].sort(),
     mutatingMethods: [...MUTATING_METHODS].sort(),
     edgeRoutes: edgeRoutes(spec),
     shadowRoutes: shadowRoutes(spec, inventory),
@@ -190,6 +199,12 @@ export function render(data = sourceData()) {
   for (const [p, t] of data.policy) lines.push(`  [${j(p)}, ${j(t)}],`);
   lines.push("]");
   lines.push(`export const DEFAULT_WRITE_TIER = ${j(data.defaultTier)}`);
+  lines.push("/** [pattern, tier] for GET/HEAD, static patterns before wildcard ones (src/lib/authz/api-read-policy.ts). */");
+  lines.push("export const API_READ_POLICY: ReadonlyArray<readonly [string, string]> = [");
+  for (const [p, t] of data.readPolicy) lines.push(`  [${j(p)}, ${j(t)}],`);
+  lines.push("]");
+  lines.push(`export const DEFAULT_READ_TIER = ${j(data.defaultReadTier)}`);
+  lines.push(`export const READ_METHODS: ReadonlySet<string> = new Set(${j(data.readMethods)})`);
   lines.push(`export const MUTATING_METHODS: ReadonlySet<string> = new Set(${j(data.mutatingMethods)})`);
   lines.push("");
   lines.push("export type EdgeMethodSpec = {");
@@ -197,7 +212,7 @@ export function render(data = sourceData()) {
   lines.push("  search_params?: string[]; body?: \"json\" | \"json_lenient\" | \"empty\" | \"multipart\"; body_actor_email?: \"always\"; error_style?: \"veridian\" | \"plain\"");
   lines.push("  forward_search?: boolean; success_status?: 200 | 201; cache_control?: string");
   lines.push("  root?: true; roles?: string; body_defaults?: Record<string, string>");
-  lines.push("  body_required?: { fields: string[]; error: string }[]; body_pick?: string[]; body_object_error?: string; invalid_body_error?: string; body_in_try?: true");
+  lines.push("  body_fields_roles?: { fields: string[]; roles: string; zero_ok?: boolean }; body_required?: { fields: string[]; error: string }[]; body_pick?: string[]; body_object_error?: string; body_text_required?: { field: string; error: string }; body_allowed_fields?: string[]; invalid_body_error?: string; body_in_try?: true");
   lines.push("  body_reject_if?: { match: Record<string, string | number | boolean | null>; error: string }[]; body_const?: Record<string, unknown>; upstream_method?: string");
   lines.push("  optional_query?: string[]; query_flags?: Record<string, string>; search_params_omit_empty?: true; forward_query_normalized?: true");
   lines.push("  required_query_any?: { params: string[]; error: string }; roles_also?: string[]; response_pick?: Record<string, unknown>");
@@ -216,7 +231,7 @@ export function render(data = sourceData()) {
   lines.push("");
   lines.push("/** The data SOURCE_SHA256 is computed over (both repos' tests recompute the hash from this). */");
   lines.push("export function sourceData() {");
-  lines.push("  return { roleGroups: ROLE_GROUPS, policy: API_WRITE_POLICY, defaultTier: DEFAULT_WRITE_TIER, mutatingMethods: [...MUTATING_METHODS], edgeRoutes: EDGE_ROUTES, shadowRoutes: SHADOW_ROUTES }");
+  lines.push("  return { roleGroups: ROLE_GROUPS, policy: API_WRITE_POLICY, defaultTier: DEFAULT_WRITE_TIER, readPolicy: API_READ_POLICY, defaultReadTier: DEFAULT_READ_TIER, readMethods: [...READ_METHODS], mutatingMethods: [...MUTATING_METHODS], edgeRoutes: EDGE_ROUTES, shadowRoutes: SHADOW_ROUTES }");
   lines.push("}");
   lines.push("");
   lines.push(PORTED_DECISION);
@@ -254,6 +269,27 @@ export function checkApiWriteAccess(method: string, pathname: string, role: stri
   const allowedRoles = ROLE_GROUPS[tier] ?? []
   if (allowedRoles.includes(role)) return { allowed: true }
   return { allowed: false, tier }
+}
+export function resolveReadTier(pathname: string): string {
+  const segments = pathname.replace(/^\\/api/, "").split("/").filter(Boolean)
+  if (segments.length === 0) return DEFAULT_READ_TIER
+  for (const [pattern, tier] of API_READ_POLICY) if (matchesPattern(pattern, segments)) return tier
+  let best: { depth: number; tier: string } | null = null
+  for (const [pattern, tier] of API_READ_POLICY) {
+    const depth = pattern.split("/").filter(Boolean).length
+    if (depth >= segments.length || !matchesPattern(pattern, segments.slice(0, depth))) continue
+    if (!best || depth > best.depth) best = { depth, tier }
+  }
+  return best?.tier ?? DEFAULT_READ_TIER
+}
+
+/** Same as checkApiReadAccess (api-read-policy.ts): PUBLIC/ANY_ROLE and a missing membership pass; otherwise the role must be in the tier's group. */
+export function checkApiReadAccess(method: string, pathname: string, role: string | null): { allowed: true } | { allowed: false; tier: string } {
+  if (!READ_METHODS.has(method.toUpperCase())) return { allowed: true }
+  const tier = resolveReadTier(pathname)
+  if (tier === "PUBLIC" || tier === "ANY_ROLE") return { allowed: true }
+  if (role == null) return { allowed: true }
+  return (ROLE_GROUPS[tier] ?? []).includes(role) ? { allowed: true } : { allowed: false, tier }
 }`;
 
 /** The hash both repos' tests recompute from a loaded generated module (canonical: same JSON as render()). */

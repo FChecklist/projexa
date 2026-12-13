@@ -575,6 +575,9 @@ export function buildCases(): ParityCase[] {
     add(`${tag} as client_viewer with a bad body`, method, path, "client_viewer", { body: {} });
     add(`${tag} as no_org with a bad body`, method, path, "no_org", { body: {} });
   }
+  // 05f639e: a project name that is a number or only spaces is refused before the upstream call (the two inputs the check exists for).
+  add("POST /api/projects with a numeric name", "POST", "/api/projects", "pm", { body: { name: 12345 } });
+  add("POST /api/projects with a whitespace-only name", "POST", "/api/projects", "pm", { body: { name: "   " } });
   add("POST /api/schedule/tasks with projectId and title but no startDate", "POST", "/api/schedule/tasks", "pm", { body: { projectId: "p-1", title: "T" } });
   add("POST /api/timesheets/review-day with a rejection reason", "POST", "/api/timesheets/review-day", "pm", { body: { designerId: "d-1", projectId: "p-1", spentOn: "2026-10-06", decision: "reject", rejectionReason: "late", extra: 1 } });
   // lenient reads (submit-day, review-day): an empty or broken body is {} and so "required"

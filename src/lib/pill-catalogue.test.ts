@@ -94,7 +94,13 @@ describe("every pill has a wired destination (A-11 / A-12 / A-17)", () => {
     }
   });
 
-  test("A-17 supersedes A-11 for the four pills with no module: they are back, with real destinations", () => {
+  test("R-81: no entry has the 'platform' destination -- Email and Teams do not render as non-controls", () => {
+    expect(PILL_CATALOGUE.filter((e) => e.destination === "platform")).toEqual([]);
+    expect(pillEntryById("platform.email")).toBeNull();
+    expect(pillEntryById("platform.teams")).toBeNull();
+  });
+
+  test("A-17 supersedes A-11 for Policies and Department: they are back, with real view destinations", () => {
     // A-11 dropped Email / Policies / Department / Teams because none of them
     // had a wired destination and four permanent non-controls in a list of
     // twenty is worse than four absences. A-17 gives all four one -- two turned
@@ -103,8 +109,6 @@ describe("every pill has a wired destination (A-11 / A-12 / A-17)", () => {
     // the same rule that now puts them back.
     expect(pillEntryById("platform.policies")?.destination).toBe("view");
     expect(pillEntryById("platform.department")?.destination).toBe("view");
-    expect(pillEntryById("platform.email")?.destination).toBe("platform");
-    expect(pillEntryById("platform.teams")?.destination).toBe("platform");
   });
 
   test("a module pill points at a module that exists", () => {

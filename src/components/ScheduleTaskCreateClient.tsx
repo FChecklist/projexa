@@ -34,6 +34,7 @@
 import { readCurrentBoqLines } from "@/lib/scope-list-reads";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { CreateScreen } from "@/components/screens/CreateScreen";
 import { createdHref } from "@/components/CreatedReceipt";
 import { fetchJson } from "@/lib/fetch-json";
@@ -55,6 +56,7 @@ import { dueDateError, dueDateFromDuration, durationFieldValue } from "@/lib/sch
 type IssueType = { id: string; name: string; isDefault?: boolean | null };
 type ScheduleTask = { id: string; number?: number; title: string };
 type BoqLine = { id: string; description?: string | null; itemCode?: string | null };
+type MilestoneOption = { id: string; name: string; targetDate?: string | null };
 type Boq = { lineItems?: BoqLine[] };
 const PRIORITY_OPTIONS = ["no_priority", "low", "medium", "high", "urgent"];
 
@@ -78,6 +80,8 @@ export default function ScheduleTaskCreateClient({ projectId }: { projectId: str
   // not draw a dependency line, and had nothing to compare against a baseline.
   const [predecessors, setPredecessors] = useState<Lookup<ScheduleTask>>(emptyLookup<ScheduleTask>());
   const [boqLines, setBoqLines] = useState<Lookup<BoqLine>>(emptyLookup<BoqLine>());
+  // R-94: the project's milestones, so a new activity can be linked to one when it is created.
+  const [milestones, setMilestones] = useState<Lookup<MilestoneOption>>(emptyLookup<MilestoneOption>());
 
   const loadPredecessors = useCallback(async () => {
     setPredecessors((prev) => ({ ...prev, loading: true, error: null }));
@@ -108,10 +112,25 @@ export default function ScheduleTaskCreateClient({ projectId }: { projectId: str
     }
   }, [projectId]);
 
+  const loadMilestones = useCallback(async () => {
+    setMilestones((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      const data = await fetchJson<{ milestones?: MilestoneOption[] }>(`/api/milestones?projectId=${encodeURIComponent(projectId)}`);
+      setMilestones({ rows: data.milestones ?? [], loading: false, error: null });
+    } catch (err) {
+      setMilestones({
+        rows: [],
+        loading: false,
+        error: err instanceof Error && err.message ? err.message : "Could not load this project's milestones",
+      });
+    }
+  }, [projectId]);
+
   useEffect(() => {
     void loadPredecessors();
     void loadBoqLines();
-  }, [loadPredecessors, loadBoqLines]);
+    void loadMilestones();
+  }, [loadPredecessors, loadBoqLines, loadMilestones]);
 
   const isMilestone = values.isMilestone === "true";
 
@@ -277,6 +296,27 @@ export default function ScheduleTaskCreateClient({ projectId }: { projectId: str
         "The scope line this activity earns its value against"
       ),
     },
+    {
+      // R-94: the activity-to-milestone link (pms_issues.milestoneId). Optional; a failed lookup says so and never blocks the save.
+      name: "milestoneId",
+      label: "Milestone",
+      kind: "select",
+      loading: milestones.loading,
+      placeholder: milestones.error ? "Milestones didn't load" : "None",
+      options: milestones.rows.map((m) => ({ value: m.id, label: m.targetDate ? `${m.name} (${m.targetDate})` : m.name })),
+      help: milestones.error ? (
+        <>
+          {milestones.error}{" "}
+          <button type="button" onClick={() => void loadMilestones()} className="font-medium underline underline-offset-2">
+            Retry
+          </button>
+        </>
+      ) : milestones.rows.length === 0 && !milestones.loading ? (
+        "No milestones on this project yet - add one on the Milestones tab"
+      ) : (
+        "The milestone this activity counts toward"
+      ),
+    },
   ];
 
   const submit = useSubmit<{ id?: unknown }>({
@@ -302,9 +342,22 @@ export default function ScheduleTaskCreateClient({ projectId }: { projectId: str
         }),
       },
     }),
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       const id = typeof data?.id === "string" ? data.id : "";
       if (!id) throw new Error("The server did not confirm a saved task");
+      // R-94: link the saved activity to the chosen milestone. The create call cannot carry it, the update call can. A failure here
+      // never un-saves the task or re-submits it (that would create a duplicate): the person is told and can link it from the task.
+      if (values.milestoneId) {
+        try {
+          await fetchJson(`/api/schedule/tasks/${encodeURIComponent(id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ milestoneId: values.milestoneId }),
+          });
+        } catch {
+          toast.error("The task was saved, but it could not be linked to the milestone. Open the task to link it.");
+        }
+      }
       draft.clear();
       router.replace(createdHref("/schedule/tasks", id, values.title));
     },

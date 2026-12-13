@@ -147,6 +147,32 @@ describe("ScopeImportClient preview (D-25 acceptance)", () => {
   });
 });
 
+describe("ScopeImportClient detected column mapping (R-72)", () => {
+  test("the mapping the server detected is kept and rendered in the preview", async () => {
+    const withMapping = {
+      ...CLEAN_DRY_RUN,
+      mapping: { description: "Item Desc", quantity: "Qty (nos)", rate: "Unit Rate" },
+    };
+    const { input, findByText } = mount(withMapping);
+    fireEvent.change(input);
+    await findByText("2 lines ready, 0 with errors");
+
+    const box = document.querySelector('[data-testid="import-mapping"]');
+    expect(box).not.toBeNull();
+    const text = box?.textContent ?? "";
+    expect(text).toContain("Item Desc");
+    expect(text).toContain("Qty (nos)");
+    expect(text).toContain("Unit Rate");
+  });
+
+  test("no mapping from the server renders no mapping box", async () => {
+    const { input, findByText } = mount(CLEAN_DRY_RUN);
+    fireEvent.change(input);
+    await findByText("2 lines ready, 0 with errors");
+    expect(document.querySelector('[data-testid="import-mapping"]')).toBeNull();
+  });
+});
+
 describe("ScopeImportClient revision choice and outcome (D-25)", () => {
   test("with an existing BOQ, the screen asks whether to import as a new BOQ or as the next revision", async () => {
     const { findByText } = mount(CLEAN_DRY_RUN, {
