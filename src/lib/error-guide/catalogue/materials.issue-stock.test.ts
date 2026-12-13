@@ -7,7 +7,7 @@ import { matchGuide } from "../match";
 describe("issue more than is in stock", () => {
   const server = { status: 400, serverMessage: "Only 10 bags on hand", apiPath: "/api/materials/issues", method: "POST", route: "/materials/issues/new", search: "" };
   test("the server's own refusal gets the stock guide", () => {
-    expect(matchGuide(server as never).id).toMatch(/^materials-issue-more-than-stock/);
+    expect(matchGuide(server as never).id).toBe("materials-issue-more-than-stock-server");
   });
   test("the form's own refusal still gets the stock guide", () => {
     expect(matchGuide({ code: "ISSUE_EXCEEDS_STOCK", field: "quantity", serverMessage: "Only 10 bags on hand, so 50 cannot be issued.", route: "/materials/issues/new", search: "" } as never).id).toBe("materials-issue-more-than-stock");
