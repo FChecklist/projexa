@@ -179,7 +179,7 @@ test("I-12 Make a project from a file: an empty file is refused", async () => {
   await expectGuidedPanel(page, { id: "doc-file-invalid-form" });
 });
 
-test("I-13 Make a project from a file as a plain member: the refusal is a guided panel that says who can do it", async ({ browser }) => {
+test("I-13 Make a project from a file as a client viewer (sending a file needs member or above): the refusal is a guided panel that says who can do it", async ({ browser }) => {
   // sending a file needs the member role or above (Sneha is a member and may), so the person told "no" is the client viewer
   const member = await openOnline(browser, "clientViewer");
   try {

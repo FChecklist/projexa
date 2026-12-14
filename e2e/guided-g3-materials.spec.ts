@@ -154,7 +154,7 @@ test.describe("guided errors G3 - materials", () => {
     await followFix(page, { path: "/materials/receipts/new", focus: "materialId" });
   });
 
-  test("M8 edit material: an empty name is explained and highlights the name box", async ({ page }) => {
+  test("M8 edit material: Save stays closed while the name is empty and says what is missing", async ({ page }) => {
     const project = await createAuditProject(page.request, "material-edit");
     const material = await addMaterial(page, project.id, `${AUDIT} Wire ${uniqueSuffix()}`);
     await page.goto(`/materials/${material.id}?projectId=${project.id}`);
