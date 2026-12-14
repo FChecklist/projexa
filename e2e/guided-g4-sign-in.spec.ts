@@ -1,4 +1,4 @@
-import { test, expect } from "../support/guarded-test";
+import { test, expect } from "./support/guarded-test";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { STUB_CODE, stubAuthOtp } from "./support/sign-in";
 

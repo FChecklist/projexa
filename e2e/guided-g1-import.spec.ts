@@ -1,4 +1,4 @@
-import { test, expect } from "../support/guarded-test";
+import { test, expect } from "./support/guarded-test";
 import { type Page } from "@playwright/test";
 import { AUDIT, expectGuidedPanel, expectHighlighted, makeAuditProject, openOnline, panel, type ProjectRef, type Session } from "./support/guided";
 

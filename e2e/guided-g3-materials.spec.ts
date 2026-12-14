@@ -1,4 +1,4 @@
-import { test, expect } from "../support/guarded-test";
+import { test, expect } from "./support/guarded-test";
 import { AUDIT, createAuditProject, expectGuide, followFix, goBack, panel, readJson, saveButton, today } from "./support/guided-g3";
 import { uniqueSuffix } from "./helpers";
 

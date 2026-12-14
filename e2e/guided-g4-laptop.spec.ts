@@ -1,4 +1,4 @@
-import { test, expect } from "../support/guarded-test";
+import { test, expect } from "./support/guarded-test";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { BOQ_ID, PROJECT_ID, goOffline, goOnline, prepareDeliveryLaptop, readOutbox, watchConsole, type ExtraProject, type Net, type Prepared } from "./support/lf-delivery-stub";
 

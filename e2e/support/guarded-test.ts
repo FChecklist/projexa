@@ -31,7 +31,7 @@ async function guardContext(context: BrowserContext, ensure: Ensure): Promise<vo
 }
 
 export const test = base.extend<{ guardedEnsure: Ensure }>({
-  guardedEnsure: async ({ page }, use, testInfo) => {
+  guardedEnsure: async ({ page }, runFixture, testInfo) => {
     const baseUrl = testInfo.project.use.baseURL as string | undefined;
     const realRequest = page.request;
     const ensure = makeEnsure(realRequest, baseUrl);
@@ -66,11 +66,11 @@ export const test = base.extend<{ guardedEnsure: Ensure }>({
       };
     }
 
-    await use(ensure);
+    await runFixture(ensure);
   },
-  page: async ({ page, guardedEnsure }, use) => {
+  page: async ({ page, guardedEnsure }, runFixture) => {
     void guardedEnsure; // the guard is installed by the fixture above; this makes the page depend on it
-    await use(page);
+    await runFixture(page);
   },
 });
 

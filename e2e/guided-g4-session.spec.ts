@@ -1,4 +1,4 @@
-import { test, expect } from "../support/guarded-test";
+import { test, expect } from "./support/guarded-test";
 import { type Page } from "@playwright/test";
 import { signInByCode, realTestCode } from "./support/sign-in";
 import { USERS } from "./users";

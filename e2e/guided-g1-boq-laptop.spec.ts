@@ -1,4 +1,4 @@
-import { test, expect } from "../support/guarded-test";
+import { test, expect } from "./support/guarded-test";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { openLaptop, openLocal, outboxOps, projectId, serverRows } from "./support/real-backend";
 import { AUDIT, expectGuidedPanel, expectHighlighted } from "./support/guided";

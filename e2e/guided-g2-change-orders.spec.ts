@@ -1,4 +1,4 @@
-import { test, expect } from "../support/guarded-test";
+import { test, expect } from "./support/guarded-test";
 import { type Page } from "@playwright/test";
 import { DEFAULT_PROJECT } from "./helpers";
 import { USERS } from "./users";

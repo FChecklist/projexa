@@ -15,7 +15,7 @@ describe("guided specs use the guarded test fixture", () => {
     test(`${f} imports test from the guarded fixture, not from @playwright/test`, () => {
       const src = readFileSync(join(E2E, f), "utf8");
       const direct = src.split("\n").some((l) => /import\s*\{[^}]*\btest\b[^}]*\}\s*from\s*["']@playwright\/test["']/.test(l));
-      const guarded = /from\s*["']\.\.\/support\/guarded-test["']/.test(src);
+      const guarded = /from\s*["']\.\/support\/guarded-test["']/.test(src);
       expect(direct, `${f} imports test from @playwright/test`).toBe(false);
       expect(guarded, `${f} does not import the guarded fixture`).toBe(true);
     });
