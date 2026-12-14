@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
+import { type Page } from "@playwright/test";
 import { AUDIT, backFromStrip, expectGuidedPanel, expectHighlighted, failOnce, mainProject, openOnline, panel, pressFix, type Session } from "./support/guided";
 
 // GUIDED ERRORS, group G1 -- New Project and the project list, through the real screens. Every fault: the panel says what happened, why and the

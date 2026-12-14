@@ -1,13 +1,13 @@
 {
   "product": "PROJEXA",
   "version": "0.3.1",
-  "releasedAt": "2026-12-11T19:02:44Z",
+  "releasedAt": "not deployed",
   "releasedAtIST": "2026-12-12T00:32:44+05:30",
-  "commit": "f6a35976",
+  "commit": "not deployed",
   "changes": [
     {
       "version": "0.3.1",
-      "releasedAt": "2026-12-14T00:00:00Z",
+      "releasedAt": "not deployed",
       "notes": "Guided errors: stock issue guide (materials-issue-more-than-stock-server) and the live rerun record. Unverified deploy: not released. See CHANGELOG 0.3.1."
     },
     {

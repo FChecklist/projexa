@@ -1,7 +1,7 @@
 // Unit test for the write guard the guided specs call before every write (e2e/support/write-guard.ts).
 // Fails closed: every refusal must throw; the right cases must pass.
 import { describe, expect, test } from "bun:test";
-import { checkWriteTarget, MERIDIAN_TEST_ORG, readUserOrg } from "../../e2e/support/write-guard";
+import { ALLOWED_WRITE_BASE_URLS, checkWriteTarget, MERIDIAN_TEST_ORG, readUserOrg, requireAudit37BaseUrl } from "../../e2e/support/write-guard";
 
 const URL_OK = "https://projexa-ai.com";
 const ORG_OK = "org-meridian-test-0001";
@@ -49,5 +49,22 @@ describe("guided-spec write guard (fail closed)", () => {
     expect(await readUserOrg(ok)).toEqual({ id: ORG_OK, name: MERIDIAN_TEST_ORG });
     const fail = { get: async () => ({ ok: () => false, json: async () => ({}) }) };
     expect(await readUserOrg(fail)).toEqual({});
+  });
+});
+
+describe("base URL allow-list and no default target", () => {
+  test("unset AUDIT37_BASE_URL is refused, with a clear message", () => {
+    expect(() => requireAudit37BaseUrl.call(null)).toThrow();
+  });
+  test("a host not on the allow-list is refused even when it equals AUDIT37_BASE_URL", () => {
+    const evil = "https://evil.example";
+    expect(() => checkWriteTarget({ ...good, baseUrl: evil, expectedBaseUrl: evil })).toThrow(/allow-list/);
+  });
+  test("right host with the wrong org is refused", () => {
+    expect(() => checkWriteTarget({ ...good, userOrgId: "org-other", userOrgName: "Other" })).toThrow(/not the Meridian test org/);
+  });
+  test("right host with the right org passes", () => {
+    expect(ALLOWED_WRITE_BASE_URLS).toContain("https://projexa-ai.com");
+    expect(() => checkWriteTarget(good)).not.toThrow();
   });
 });

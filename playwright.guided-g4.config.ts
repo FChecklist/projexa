@@ -14,7 +14,7 @@ function requireBaseUrl(): string {
 // Not part of pull-request CI: it tests a deploy, not a change.
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: [/guided-g4-(sign-in|session)\.spec\.ts/],
+  testMatch: [/guided-g4-(sign-in|session|laptop)\.spec\.ts/],
   fullyParallel: false,
   retries: 0,
   workers: 1,

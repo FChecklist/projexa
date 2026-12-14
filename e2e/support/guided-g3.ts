@@ -11,7 +11,7 @@ import { uniqueSuffix } from "../helpers";
 //   4. after the correction the save goes through and the result is PERSISTED (re-read through the API by the test)
 //
 // Test data: every project, material, worker... a test creates is labelled "AUDIT-G3 ..." and is never deleted.
-// Run against the live site with PLAYWRIGHT_BASE_URL (default https://projexa-ai.com, see playwright.config.ts).
+// Run against the live site with PLAYWRIGHT_BASE_URL (AUDIT37_BASE_URL is required; no default, see playwright.config.ts).
 
 export const AUDIT = "AUDIT-G3";
 

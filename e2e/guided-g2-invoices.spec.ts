@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
+import { type Page } from "@playwright/test";
 import { apiJson, expectCompleteGuide, guidePanel, pressFixAndExpectHighlight, stamp, AUDIT_TAG } from "./support/guided-g2";
 
 // GUIDED ERRORS, GROUP G2 -- SALES INVOICES (create, post to the ledger, record a payment). Meridian CEO; AUDIT-tagged data, never deleted (a posted

@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
+import { type Page } from "@playwright/test";
 import { AUDIT, expectGuidedPanel, expectHighlighted, makeAuditProject, openOnline, panel, type ProjectRef, type Session } from "./support/guided";
 
 // GUIDED ERRORS, group G1 -- Import BOQ from Excel (/scope/import) and Make a project from a file (/projects/from-file), through the real screens.

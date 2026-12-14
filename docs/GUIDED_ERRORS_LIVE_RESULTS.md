@@ -40,7 +40,7 @@ How: one Chromium, one spec file at a time, 30 s between files, 1 retry, after t
 | G2 exceptions/dashboard, all 4 | PASS (carried over; NOT RUN IN THIS PR) | after the guide-id and heading fixes |
 | G2 invoices (6 of 7) | PASS (carried over; NOT RUN IN THIS PR) | after the customer and URL fixes |
 | G2 invoices, recording a payment | NOT RUN | skips itself: the organisation has no revenue account to post to, and one cannot be made without changing the test organisation's books |
-| G2 progress, all 14 | PASS (carried over; NOT RUN IN THIS PR) | several only after a retry (ECONNRESET, 503, connection time-outs) |
+| G2 progress, all 14 | PASS (carried over; NOT RUN IN THIS PR) | several only after a Playwright test retry (ECONNRESET, a stub 503, connection time-outs). This is the test runner's retry (retries 1), not a helper retry |
 | G2 site instructions, all 9 | PASS (carried over; NOT RUN IN THIS PR) | "file box outlined" and "valid instruction saved" included |
 | G3 DS1, DS3, SET6, DOC1, DOC4, PRM1, L1, L4, L5, L6, M8, M9, MOM1 | PASS (carried over; NOT RUN IN THIS PR) | id and spec fixes above |
 | G3 M6 | PRODUCT BUG (fixed, needs redeploy) | see 1 above |

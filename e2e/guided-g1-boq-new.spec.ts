@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
+import { type Page } from "@playwright/test";
 import { AUDIT, backFromStrip, expectGuidedPanel, expectHighlighted, failOnce, mainProject, openOnline, panel, pressFix, type ProjectRef, type Session } from "./support/guided";
 
 // GUIDED ERRORS, group G1 -- New BOQ (online screen /scope/new), through the real UI. B-xx cases. For each fault the form can see: the panel says what

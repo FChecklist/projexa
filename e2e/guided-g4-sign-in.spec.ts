@@ -1,4 +1,5 @@
-import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { STUB_CODE, stubAuthOtp } from "./support/sign-in";
 
 // GUIDED ERRORS, group G4, part 1: THE SIGN-IN PAGE. Every way a real person can fail to get in, in Chromium, against the page of a running PROJEXA

@@ -1,13 +1,24 @@
 // Write guard for the guided specs. They write to a live backend. Before ANY write (POST, PUT, PATCH, DELETE)
 // the spec must prove all of the following. If one is unknown or wrong, the guard throws and nothing is written.
 // Fail closed. The checks are on the SIGNED-IN TEST USER's organisation (writes land in the user's org, tenant scope).
-//   1. AUDIT37_BASE_URL is set, and the base URL the spec writes to equals it.
+//   1. AUDIT37_BASE_URL is set, the base URL the spec writes to equals it, and that URL is on ALLOWED_WRITE_BASE_URLS.
 //   2. E2E_MERIDIAN_ORG_ID is set (the Meridian E2E test org id, named by the owner).
 //   3. The signed-in user's org id (GET /api/organization, read only) equals E2E_MERIDIAN_ORG_ID.
 //   4. The signed-in user's org name equals the Meridian E2E test org name (MERIDIAN_TEST_ORG).
 //   5. If a target project id is given, the same user can list it (it is in GET /api/projects).
 
 export const MERIDIAN_TEST_ORG = "Meridian Construction Group (E2E Test Org)";
+
+// The only base URLs the guided specs may write to. Any other base URL is refused, whatever AUDIT37_BASE_URL says.
+// Add a staging host here only when it is known and owned by the team.
+export const ALLOWED_WRITE_BASE_URLS = ["https://projexa-ai.com", "https://projects.projexa-ai.com"] as const;
+
+// Fails with a clear message when AUDIT37_BASE_URL is not set. There is no default target.
+export function requireAudit37BaseUrl(): string {
+  const u = process.env.AUDIT37_BASE_URL;
+  if (!u) throw new Error("AUDIT37_BASE_URL is not set. Name the base URL explicitly; the guided specs have no default target.");
+  return u;
+}
 
 export type GuardInput = {
   baseUrl: string | undefined;          // the base URL the write goes to
@@ -21,8 +32,12 @@ export type GuardInput = {
 
 export function checkWriteTarget(t: GuardInput): void {
   if (!t.expectedBaseUrl) throw new Error("write guard: AUDIT37_BASE_URL is not set. Refusing to write.");
-  if (!t.baseUrl || t.baseUrl.replace(/\/$/, "") !== t.expectedBaseUrl.replace(/\/$/, "")) {
+  const norm = (u: string) => u.replace(/\/$/, "");
+  if (!t.baseUrl || norm(t.baseUrl) !== norm(t.expectedBaseUrl)) {
     throw new Error(`write guard: base URL ${t.baseUrl ?? "(none)"} is not AUDIT37_BASE_URL. Refusing to write.`);
+  }
+  if (!(ALLOWED_WRITE_BASE_URLS as readonly string[]).includes(norm(t.baseUrl))) {
+    throw new Error(`write guard: base URL ${t.baseUrl} is not on the allow-list of writable hosts. Refusing to write.`);
   }
   if (!t.expectedOrgId) throw new Error("write guard: E2E_MERIDIAN_ORG_ID is not set. Refusing to write.");
   if (!t.userOrgId) throw new Error("write guard: the signed-in user's organisation id is unknown. Refusing to write.");

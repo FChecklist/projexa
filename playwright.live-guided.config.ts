@@ -9,7 +9,7 @@ function requireBaseUrl(): string {
 // Live run of every guided spec (g1-g3 and g4 sign-in/session) against the deployed site. Audit use only.
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: [/auth\.setup\.ts/, /guided-g[123]-.*\.spec\.ts/, /guided-g4-(sign-in|session)\.spec\.ts/],
+  testMatch: [/auth\.setup\.ts/, /guided-g[23]-.*\.spec\.ts/],
   fullyParallel: false, retries: 1, workers: 1, reporter: [["list"]], timeout: 420_000, expect: { timeout: 30_000 },
   outputDir: "C:/ct/px-guided-results",
   use: { baseURL: requireBaseUrl(), trace: "retain-on-failure", screenshot: "only-on-failure", navigationTimeout: 90_000, actionTimeout: 30_000, serviceWorkers: "allow" },

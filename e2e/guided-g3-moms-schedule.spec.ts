@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
+import { type Page } from "@playwright/test";
 import { AUDIT, createAuditProject, expectGuide, followFix, panel, readJson, saveButton, today } from "./support/guided-g3";
 import { uniqueSuffix } from "./helpers";
 

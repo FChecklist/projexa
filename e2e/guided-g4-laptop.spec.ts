@@ -1,4 +1,5 @@
-import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { BOQ_ID, PROJECT_ID, goOffline, goOnline, prepareDeliveryLaptop, readOutbox, watchConsole, type ExtraProject, type Net, type Prepared } from "./support/lf-delivery-stub";
 
 // GUIDED ERRORS, group G4, part 3: THE LAPTOP-FIRST SHELL. Offline writes that wait, a change the server turns down after it was queued ("Line budget was

@@ -1,5 +1,5 @@
 import { appendFileSync } from "node:fs";
-import { guardWrite } from "./write-guard";
+import { guardWrite, requireAudit37BaseUrl } from "./write-guard";
 import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { USERS, type UserKey } from "../users";
 import { signInByCode, realTestCode } from "./sign-in";
@@ -22,7 +22,7 @@ function dumpLine(line: string): void {
 
 export const STAMP = `${Date.now()}`.slice(-8);
 export const AUDIT = `AUDIT G1 ${STAMP}`;
-export const baseURL = process.env.AUDIT37_BASE_URL ?? "https://projexa-ai.com";
+export const baseURL = requireAudit37BaseUrl();
 
 export type Session = { context: BrowserContext; page: Page };
 

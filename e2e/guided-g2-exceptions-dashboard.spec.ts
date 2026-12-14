@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
 import { DEFAULT_PROJECT } from "./helpers";
 import { expectCompleteGuide } from "./support/guided-g2";
 

@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "../support/guarded-test";
+import { type Page } from "@playwright/test";
 import { AUDIT, backFromStrip, expectGuidedPanel, expectHighlighted, failOnce, makeAuditBoq, makeAuditProject, openOnline, panel, pressFix, type ProjectRef, type Session } from "./support/guided";
 
 // GUIDED ERRORS, group G1 -- one BOQ: submit, approve (own BOQ, role), delete/edit locks, budget % and vendor amounts, revise (scope reduction, faults),
