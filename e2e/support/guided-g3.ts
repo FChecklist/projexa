@@ -1,4 +1,5 @@
-import { expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import { guardWrite } from "./write-guard";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { uniqueSuffix } from "../helpers";
 
 // GUIDED ERRORS, GROUP G3 -- shared helpers for the e2e/guided-g3-*.spec.ts files.
@@ -100,6 +101,8 @@ export function saveButton(page: Page): Locator {
 /** A new, empty project that belongs to nobody's real data: the only way to test "nothing set up yet" faults on a shared org. Never deleted. */
 export async function createAuditProject(request: APIRequestContext, label: string): Promise<{ id: string; name: string }> {
   const name = `${AUDIT} ${label} ${uniqueSuffix()}`;
+  // refuse unless the org this project is created in is proven to be the Meridian test org (see write-guard.ts)
+  guardWrite(test.info().project.use.baseURL as string | undefined, undefined);
   // Asked once. A retry could create a second AUDIT project after a 502/503/504 where the first POST had already succeeded.
   const res = await request.post("/api/projects", { data: { name } });
   expect(res.ok(), `creating the audit project answered ${res.status()}`).toBe(true);

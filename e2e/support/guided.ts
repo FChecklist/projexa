@@ -1,4 +1,5 @@
 import { appendFileSync } from "node:fs";
+import { guardWrite } from "./write-guard";
 import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { USERS, type UserKey } from "../users";
 import { signInByCode, realTestCode } from "./sign-in";
@@ -60,12 +61,16 @@ export async function mainProject(page: Page): Promise<ProjectRef> {
   const { projects } = (await res.json()) as { projects: ProjectRef[] };
   const p = projects.find((x) => /meridian heights/i.test(x.name)) ?? projects[0];
   if (!p) throw new Error("this person has no project");
+  // every spec that writes starts here: refuse unless the target is provably the Meridian test org (see write-guard.ts)
+  guardWrite(test.info().project.use.baseURL as string | undefined, p);
   return p;
 }
 
 /** An AUDIT-labelled project of its own (so a baseline or a revision made by a spec never touches the shared demo project). */
 export async function makeAuditProject(page: Page, label: string): Promise<ProjectRef> {
   const name = `${AUDIT} ${label}`;
+  // a new project is created in the signed-in org: refuse unless that org is proven to be the Meridian test org
+  guardWrite(test.info().project.use.baseURL as string | undefined, undefined);
   // Asked once. A retry could create a second AUDIT project (the first POST may have succeeded before the 502/503/504),
   // so a failed POST fails the test with the real status instead of retrying it.
   const res = await page.request.post("/api/projects", { data: { name } });
