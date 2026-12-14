@@ -1,6 +1,6 @@
 # Guided errors, live results (https://projexa-ai.com, 2026-10-21)
 
-Run against projexa main d07a3956 and the deployed backend as the E2E Meridian test users (`playwright.live-guided.config.ts`, retries 1, one worker). Classes: FAIL(c) = environment (connection time-outs from the test laptop, 503 "data service did not respond", first-sync waits); FAIL(b?) = looks like a product fault, needs the follow-up noted below; FAIL(a?) = looks like a spec expectation that does not match the (correct) screen. NOT RUN = the file runs in serial mode and an earlier failure skipped it, so it has no verdict yet. g4-laptop and lf-lifecycle-error-report use the stub rig (local dev server) and were NOT run in this pass.
+Run against projexa main 046fcc0f and the deployed backend as the E2E Meridian test users (`playwright.live-guided.config.ts`, retries 1, one worker). Classes: FAIL(c) = environment (connection time-outs from the test laptop, 503 "data service did not respond", first-sync waits); FAIL(b?) = looks like a product fault, needs the follow-up noted below; FAIL(a?) = looks like a spec expectation that does not match the (correct) screen. NOT RUN = the file runs in serial mode and an earlier failure skipped it, so it has no verdict yet. g4-laptop and lf-lifecycle-error-report use the stub rig (local dev server) and were NOT run in this pass.
 
 **Totals (203 cases):** FAIL(a?) 13, FAIL(b?) 5, FAIL(c) 15, NOT RUN 57, PASS 113
 
@@ -260,6 +260,13 @@ Needs redeploy: the `materials-issue-more-than-stock-server` guide (M6). Until t
 | guided-g4-sign-in.spec.ts | G4 sign-in faults › signed-out redirect keeps the page AND its query:  | PASS (carried over; NOT RUN IN THIS PR) |  |
 
 ## Notes on this rerun (13 Dec 2026, PR 492)
+
+- **Base for this 13 Dec record:** projexa main d07a3956. The first-pass record above is against 046fcc0f and is kept as it was.
+- **Run commands (exact):**
+  - G1: `bunx playwright test -c playwright.guided.config.ts` (testMatch G1 only).
+  - G2 and G3: `bunx playwright test -c playwright.live-guided.config.ts` (testMatch G1 to G3 plus auth setup).
+  - G4 sign-in and session: `bunx playwright test -c playwright.guided-g4.config.ts`.
+  - No run of any of these is attached to this PR. Do not read G2 to G4 as exercised.
 
 - **Scope of the guided specs:** the default Playwright project excludes every guided-g<n> spec. playwright.guided.config.ts has testMatch for G1 only, so it runs only the G1 specs; G2 to G4 cannot be run by that config as it stands. The G2 to G4 rows in this file are carried over from an earlier record and are NOT RUN IN THIS PR.
 - **Unexplained timeout (not a known flake):** `e2e/lf-static-host.spec.ts:124` (B60) timed out twice at 240 s on workspace-prepare. Cause not known. Not recorded as an e2e server abort.
