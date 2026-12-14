@@ -122,7 +122,9 @@ test.describe("guided errors G3 - minutes of meeting", () => {
 });
 
 test.describe("guided errors G3 - schedule", () => {
-  test("SCH1 new task: a due date before the start date is explained, the title stays, the corrected task is stored", async ({ page }) => {
+  // KNOWN OPEN PRODUCT DEFECT (see docs/GUIDED_ERRORS_LIVE_RESULTS.md, SCH1, and projects/P08/BLOCKERS.md): on this form Save does nothing after the fault is shown.
+  // The assertions below are the CORRECT behaviour, so this test fails while the defect exists. It is quarantined with test.fixme and documents the defect; remove the fixme when the defect is fixed.
+  test.fixme("SCH1 new task: a due date before the start date is explained, the title stays, the corrected task is stored", async ({ page }) => {
     const project = await createAuditProject(page.request, "task-dates");
     const title = `${AUDIT} Pour slab ${uniqueSuffix()}`;
     await page.goto(`/schedule/tasks/new?projectId=${project.id}`);
@@ -131,15 +133,14 @@ test.describe("guided errors G3 - schedule", () => {
     await page.locator("#dueDate").fill(today(2));
     await saveButton(page).click();
 
-    // the screen names the fault beside the date box itself, the moment the dates are out of order, and keeps everything typed
-    await expect(page.getByText(/Due date is before the start date/)).toBeVisible();
+    await expectGuide(page, { id: "schedule-task-dates-order" });
+    await followFix(page, { path: "/schedule/tasks/new", focus: "dueDate" });
     await expect(page.locator("#title")).toHaveValue(title);
-    // KNOWN OPEN PRODUCT DEFECT (see docs/GUIDED_ERRORS_LIVE_RESULTS.md and the ops-register pointer):
-    // on this live form Save does nothing after the fault is shown. This asserts the real behaviour, not the wanted one.
     await page.locator("#dueDate").fill(today(14));
     await saveButton(page).click();
-    await expect(page).toHaveURL(/\/schedule\/tasks\/new/);
-    await expect(page.getByText(/Due date is before the start date/)).toBeVisible();
+    await page.waitForURL(/\/schedule\/tasks\/[0-9a-f-]{8,}/);
+    const list = await readJson<{ tasks: Row[] }>(page.request, `/api/schedule/tasks?projectId=${project.id}`);
+    expect(list.tasks.some((t) => t.title === title)).toBe(true);
   });
 
   test("SCH2 new task: a negative duration is explained and highlights the duration box", async ({ page }) => {

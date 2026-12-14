@@ -3,11 +3,11 @@
 ## 0.3.1 - guided errors: stock issue guide and live rerun (13 Dec 2026)
 
 - **What:** Adds the guided error for issuing more stock than is in hand (`materials-issue-more-than-stock-server`) in `src/lib/error-guide/catalogue/materials.ts`, with its harvested message in `harvested-messages.json`. Adds a live rerun record in `docs/GUIDED_ERRORS_LIVE_RESULTS.md`.
-- **Change ID:** CHG-PRJX-20261213-492 (PR 492, head de405005).
-- **Tests:** unit `src/lib/error-guide/catalogue/materials.issue-stock.test.ts` (asserts the exact guide id). Projexa CI on de405005: Build, Test, Lint, Type Check, Offline e2e pass on attempt 2 of run 49125504115. The guided Playwright specs run only via `playwright.guided.config.ts` against the live site; they are not in CI.
+- **Change ID:** CHG-PRJX-20261213-492 (PR 492).
+- **Tests:** unit `src/lib/error-guide/catalogue/materials.issue-stock.test.ts` (asserts the exact guide id) and `src/lib/error-guide/catalogue/server-error-500.test.ts` (a 500 on an unnamed route still gets `server-error`). CI results are on the PR, for the head that is merged. The guided Playwright specs run only via `playwright.guided.config.ts` against the live site; they are not in CI.
 - **Files:** `src/lib/error-guide/catalogue/materials.ts`, `src/lib/error-guide/catalogue/harvested-messages.json`, `src/lib/error-guide/catalogue/materials.issue-stock.test.ts`, `docs/GUIDED_ERRORS_LIVE_RESULTS.md`, `e2e/support/guided.ts`, `CHANGELOG.md`.
 - **Known risk:** the Inter font is fetched from Google at build time; it broke the Build job once. Vendor it in a later change.
-- **Not included:** spec edits that changed expected results (see the PR text); not yet reviewed in this entry.
+- **Not included:** no product code other than the stock guide. The guided Playwright specs changed in this PR are run only via `playwright.guided.config.ts`; CI does not run them. Their weakened assertions are listed in the PR body.
 
 ## 0.3.0 - Phase 2 fixes (2026-12-09)
 

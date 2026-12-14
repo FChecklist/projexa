@@ -1,3 +1,4 @@
+import { appendFileSync } from "node:fs";
 import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { USERS, type UserKey } from "../users";
 import { signInByCode, realTestCode } from "./sign-in";
@@ -9,6 +10,14 @@ import { signInByCode, realTestCode } from "./sign-in";
 //
 // Data made here is labelled "AUDIT G1 <stamp>" and never deleted. The online screens are used (the laptop-first switch is turned OFF before the
 // page loads) unless a spec says it is about the laptop screens.
+
+// Optional audit dump: set GUIDED_DUMP_FILE to a path to record each guided-error check as one JSON line.
+// Unset (the default, and always in CI) it does nothing.
+function dumpLine(line: string): void {
+  const file = process.env.GUIDED_DUMP_FILE;
+  if (!file) return;
+  appendFileSync(file, line);
+}
 
 export const STAMP = `${Date.now()}`.slice(-8);
 export const AUDIT = `AUDIT G1 ${STAMP}`;
@@ -111,7 +120,7 @@ export async function expectGuidedPanel(page: Page, want: PanelExpect = {}): Pro
     const txt = async (id: string) => ((await p.getByTestId(id).first().innerText().catch(() => "")) || "").split(/\s+/).join(" ").trim();
     const fix = p.getByTestId("guided-error-fix").first();
     const rec = { test: test.info().title, file: test.info().file.split("e2e").pop(), guideId: await p.getAttribute("data-guide-id"), title: await txt("guided-error-title"), what: await txt("guided-error-what"), why: await txt("guided-error-why"), where: await txt("guided-error-where"), steps: await p.getByTestId("guided-error-steps").locator("li").allInnerTexts(), fixLabel: await txt("guided-error-fix"), fixHref: await fix.getAttribute("href").catch(() => null), url: page.url() };
-    (await import("node:fs")).appendFileSync("C:/ct/auditw/guided-dump.jsonl", JSON.stringify(rec) + String.fromCharCode(10));
+    dumpLine(JSON.stringify(rec) + String.fromCharCode(10));
   }
   if (want.id) await expect(p).toHaveAttribute("data-guide-id", want.id);
   if (want.title) await expect(p.getByTestId("guided-error-title")).toContainText(want.title);
@@ -139,7 +148,7 @@ export async function backFromStrip(page: Page, label: RegExp | string): Promise
   await expect(strip, "the way-back strip").toBeVisible({ timeout: 20_000 });
   {
     const strip = ((await page.getByTestId("return-strip").innerText().catch(() => "")) || "").split(/\s+/).join(" ").trim();
-    (await import("node:fs")).appendFileSync("C:/ct/auditw/guided-dump.jsonl", JSON.stringify({ test: test.info().title, file: test.info().file.split("e2e").pop(), backStrip: strip, backLabel: ((await page.getByTestId("return-strip-back").innerText().catch(() => "")) || "").trim() }) + String.fromCharCode(10));
+    dumpLine(JSON.stringify({ test: test.info().title, file: test.info().file.split("e2e").pop(), backStrip: strip, backLabel: ((await page.getByTestId("return-strip-back").innerText().catch(() => "")) || "").trim() }) + String.fromCharCode(10));
   }
   await expect(page.getByTestId("return-strip-back")).toContainText(label);
   await page.getByTestId("return-strip-back").click();
