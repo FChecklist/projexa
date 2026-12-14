@@ -42,7 +42,7 @@ describe("guided-spec write guard (fail closed)", () => {
     expect(() => checkWriteTarget({ ...good, expectedOrgId: undefined })).toThrow(/E2E_MERIDIAN_ORG_ID is not set/);
   });
   test("a target project the user cannot list is refused", () => {
-    expect(() => checkWriteTarget({ ...good, targetProjectId: "p9", listedProjectIds: ["p1"] })).toThrow(/cannot list/);
+    expect(() => checkWriteTarget({ ...good, targetProjectId: "p9", listedProjectIds: ["p1"] })).toThrow(/can list/);
   });
   test("readUserOrg reads id and name only from the organisation GET, and returns nothing when the GET fails", async () => {
     const ok = { get: async () => ({ ok: () => true, json: async () => ({ organization: { id: ORG_OK, name: MERIDIAN_TEST_ORG } }) }) };
