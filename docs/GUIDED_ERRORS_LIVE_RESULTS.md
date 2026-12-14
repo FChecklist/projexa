@@ -8,7 +8,7 @@ Run against projexa main 046fcc0f and the deployed backend as the E2E Meridian t
 
 **Open items:** import and site-instruction "file box is outlined" checks fail (the 3 s outline had already gone, or the id is on two elements: `#import-file` resolved to 2 elements on /scope/import); g2 Exceptions/Dashboard guides expect `server-error` but the product shows `net-data-service-slow` (spec); invoices first-fault order differs (spec).
 
-## Rerun 13 Dec 2026: every FAIL / NOT RUN case of the first pass, run again
+## 13 Dec 2026: updates (no live run attached to this PR)
 
 How: one Chromium, one spec file at a time, 30 s between files, 1 retry, after the database restart (backend and frontend up to #490). Serial files were run in non-serial mode (a throw-away copy) so one failure cannot skip the rest; the laptop file and `guided-g1-boq-object` were run serially because their tests build on each other. Sign-in state was made once per test user with the first sync included (IndexedDB kept), and service workers were blocked for the online-page specs (with a worker the second visit lands on the laptop shell, which these specs do not target). Test users only; AUDIT-labelled data; nothing deleted.
 

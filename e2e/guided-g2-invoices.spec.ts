@@ -4,7 +4,7 @@ import { apiJson, expectCompleteGuide, guidePanel, pressFixAndExpectHighlight, s
 
 // GUIDED ERRORS, GROUP G2 -- SALES INVOICES (create, post to the ledger, record a payment). Meridian CEO; AUDIT-tagged data, never deleted (a posted
 // invoice is a real ledger entry on the E2E test organisation).
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g2-invoices.spec.ts
+// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 test.use({ storageState: "playwright/.auth/ceo.json" });
 test.describe.configure({ mode: "serial" });
 

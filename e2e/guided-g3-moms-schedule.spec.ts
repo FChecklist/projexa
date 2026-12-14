@@ -5,7 +5,7 @@ import { uniqueSuffix } from "./helpers";
 
 // GUIDED ERRORS, G3 -- MINUTES OF MEETING and SCHEDULE (tasks, milestones, sprints). One test per fault. Shared links that no longer open are tested
 // without a sign-in (they are public pages). All data is labelled AUDIT-G3 and never deleted.
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g3-moms-schedule.spec.ts
+// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 
 test.use({ storageState: "playwright/.auth/ceo.json" });
 

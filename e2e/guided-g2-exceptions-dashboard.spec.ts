@@ -4,7 +4,7 @@ import { expectCompleteGuide } from "./support/guided-g2";
 
 // GUIDED ERRORS, GROUP G2 -- EXCEPTIONS page and the project DASHBOARD (earned value). Read-only: failures are produced by answering the screen's own
 // read with the failure a real outage gives, then the screen is shown to explain it and to recover (Try again) without a reload. Meridian CEO.
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g2-exceptions-dashboard.spec.ts
+// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 test.use({ storageState: "playwright/.auth/ceo.json" });
 
 const P = DEFAULT_PROJECT.id;

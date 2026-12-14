@@ -5,7 +5,7 @@ import { uniqueSuffix } from "./helpers";
 // GUIDED ERRORS, G3 -- DOCUMENTS, DRAWINGS & 3D, PERMITS. The file faults (wrong type, too big, empty, no file), the date-order fault on permits,
 // the connection-down fault, and "what I typed survives a reload". A browser never lets a page restore a chosen FILE, so after a reload the screen
 // says "choose the file again" and every other value is back. All data is labelled AUDIT-G3 and never deleted.
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g3-documents-drawings-permits.spec.ts
+// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 
 test.use({ storageState: "playwright/.auth/ceo.json" });
 

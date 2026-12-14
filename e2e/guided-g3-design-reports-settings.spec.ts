@@ -7,7 +7,7 @@ import { USERS } from "./users";
 // GUIDED ERRORS, G3 -- DESIGN STUDIO (timesheets, review), REPORTS (a failed run, a failed share link) and SETTINGS (organisation, members, invites,
 // accepting an invitation). A few server faults that cannot be provoked on a healthy server (500, 403) are SIMULATED by answering that one request
 // in the browser; the test says so. All data is labelled AUDIT-G3 and never deleted.
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g3-design-reports-settings.spec.ts
+// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 
 test.use({ storageState: "playwright/.auth/ceo.json" });
 
@@ -128,6 +128,7 @@ test.describe("guided errors G3 - reports", () => {
 });
 
 test.describe("guided errors G3 - settings and invitations", () => {
+  test.skip(process.env.E2E_ALLOW_REAL_SEND !== "1", "sends real e-mail to a test address: runs only when the owner sets E2E_ALLOW_REAL_SEND=1");
   test("SET1 invite: an incomplete e-mail is explained, Fix highlights the e-mail box, the corrected invitation is stored", async ({ page }) => {
     const email = `audit-g3-${uniqueSuffix()}@meridian-construction.e2e-test.projexa-ai.com`;
     await page.goto("/settings");

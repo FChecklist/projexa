@@ -10,7 +10,7 @@ function requireBaseUrl(): string {
 export default defineConfig({
   testDir: "./e2e",
   testMatch: [/auth\.setup\.ts/, /guided-g[23]-.*\.spec\.ts/],
-  fullyParallel: false, retries: 1, workers: 1, reporter: [["list"]], timeout: 420_000, expect: { timeout: 30_000 },
+  fullyParallel: false, retries: 0, workers: 1, reporter: [["list"]], timeout: 420_000, expect: { timeout: 30_000 },
   outputDir: "C:/ct/px-guided-results",
   use: { baseURL: requireBaseUrl(), trace: "retain-on-failure", screenshot: "only-on-failure", navigationTimeout: 90_000, actionTimeout: 30_000, serviceWorkers: "allow" },
   projects: [{ name: "setup", testMatch: /auth\.setup\.ts/ }, { name: "live-guided", use: { ...devices["Desktop Chrome"] } }],
