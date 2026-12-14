@@ -1,8 +1,8 @@
 # Changelog — projexa
 
-## 0.3.1 - guided errors: stock issue guide and live rerun (13 Dec 2026)
+## 0.3.1 - guided errors: stock issue guide and record (13 Dec 2026)
 
-- **What:** Adds the guided error for issuing more stock than is in hand (`materials-issue-more-than-stock-server`) in `src/lib/error-guide/catalogue/materials.ts`, with its harvested message in `harvested-messages.json`. Adds a live rerun record in `docs/GUIDED_ERRORS_LIVE_RESULTS.md`.
+- **What:** Adds the guided error for issuing more stock than is in hand (`materials-issue-more-than-stock-server`) in `src/lib/error-guide/catalogue/materials.ts`, with its harvested message in `harvested-messages.json`. Adds a record of the guided-errors cases in `docs/GUIDED_ERRORS_LIVE_RESULTS.md` (no live run attached to this release).
 - **Change ID:** CHG-PRJX-20261213-492 (PR 492).
 - **Tests:** unit `src/lib/error-guide/catalogue/materials.issue-stock.test.ts` (asserts the exact guide id) and `src/lib/error-guide/catalogue/server-error-500.test.ts` (a 500 on an unnamed route still gets `server-error`). CI results are on the PR, for the head that is merged. The guided Playwright specs run only via `playwright.guided.config.ts` against the live site; they are not in CI.
 - **Files:** `src/lib/error-guide/catalogue/materials.ts`, `src/lib/error-guide/catalogue/harvested-messages.json`, `src/lib/error-guide/catalogue/materials.issue-stock.test.ts`, `docs/GUIDED_ERRORS_LIVE_RESULTS.md`, `e2e/support/guided.ts`, `CHANGELOG.md`.

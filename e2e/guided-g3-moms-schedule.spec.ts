@@ -88,6 +88,9 @@ test.describe("guided errors G3 - minutes of meeting", () => {
     const project = await createAuditProject(page.request, "mom-summary");
     const meeting = await addMeeting(page, project.id, "Summary");
     await page.goto(`/moms/${meeting.id}`);
+    // The client calls POST /api/moms/{id}/generate-intelligence with no check on empty minutes (MoMObjectClient.tsx:496-500),
+    // so this test must not reach the AI provider: the request is aborted here, as the G4 AI test does.
+    await page.route("**/generate-intelligence", (route) => route.abort());
     await page.getByRole("button", { name: /Generate AI Summary/ }).click();
     await expectGuide(page);
     await followFix(page, { path: `/moms/${meeting.id}`, focus: "mom-minutes" });

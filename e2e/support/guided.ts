@@ -84,6 +84,8 @@ export type LineSeed = { description: string; unit?: string; quantity?: number; 
 /** An AUDIT-labelled BOQ made through the API (a spec that tests a later step does not retype the form). */
 export async function makeAuditBoq(request: APIRequestContext, projectId: string, label: string, lines: LineSeed[] = [{ description: `${AUDIT} line`, unit: "m3", quantity: 10, rate: 5 }]): Promise<{ id: string; title: string }> {
   const title = `${AUDIT} ${label}`;
+  // the guard runs before this raw write (any caller, any base URL, the Meridian org only)
+  await guardWrite(request, test.info().project.use.baseURL as string | undefined);
   const res = await request.post("/api/scope", {
     data: { projectId, title, lineItems: lines.map((l) => ({ description: l.description, unit: l.unit ?? "m3", quantity: l.quantity ?? 1, rate: l.rate ?? 1, ...(l.itemCode ? { itemCode: l.itemCode } : {}) })) },
   });
