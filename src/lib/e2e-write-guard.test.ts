@@ -1,34 +1,53 @@
 // Unit test for the write guard the guided specs call before every write (e2e/support/write-guard.ts).
-// Fails closed: every refusal must throw; the one allowed case must pass.
+// Fails closed: every refusal must throw; the right cases must pass.
 import { describe, expect, test } from "bun:test";
-import { checkWriteTarget, orgIdOf } from "../../e2e/support/write-guard";
+import { checkWriteTarget, MERIDIAN_TEST_ORG, readUserOrg } from "../../e2e/support/write-guard";
 
 const URL_OK = "https://projexa-ai.com";
 const ORG_OK = "org-meridian-test-0001";
-const base = { baseUrl: URL_OK, expectedBaseUrl: URL_OK, targetOrgId: ORG_OK, expectedOrgId: ORG_OK };
+const good = {
+  baseUrl: URL_OK,
+  expectedBaseUrl: URL_OK,
+  expectedOrgId: ORG_OK,
+  userOrgId: ORG_OK,
+  userOrgName: MERIDIAN_TEST_ORG,
+};
 
 describe("guided-spec write guard (fail closed)", () => {
-  test("a right write passes: base URL matches, org matches the Meridian test org", () => {
-    expect(() => checkWriteTarget(base)).not.toThrow();
+  test("a right write passes: base URL, user org id and name all match", () => {
+    expect(() => checkWriteTarget(good)).not.toThrow();
+  });
+  test("a right write to a project the user can list passes", () => {
+    expect(() => checkWriteTarget({ ...good, targetProjectId: "p1", listedProjectIds: ["p1", "p2"] })).not.toThrow();
   });
   test("a wrong base URL is refused", () => {
-    expect(() => checkWriteTarget({ ...base, baseUrl: "https://elsewhere.example" })).toThrow(/is not AUDIT37_BASE_URL/);
+    expect(() => checkWriteTarget({ ...good, baseUrl: "https://elsewhere.example" })).toThrow(/is not AUDIT37_BASE_URL/);
   });
   test("a missing AUDIT37_BASE_URL is refused (no default target)", () => {
-    expect(() => checkWriteTarget({ ...base, expectedBaseUrl: undefined })).toThrow(/AUDIT37_BASE_URL is not set/);
+    expect(() => checkWriteTarget({ ...good, expectedBaseUrl: undefined })).toThrow(/AUDIT37_BASE_URL is not set/);
   });
-  test("a wrong org is refused", () => {
-    expect(() => checkWriteTarget({ ...base, targetOrgId: "org-some-real-customer" })).toThrow(/not the Meridian test org/);
+  test("a wrong user org is refused", () => {
+    expect(() => checkWriteTarget({ ...good, userOrgId: "org-some-real-customer" })).toThrow(/not the Meridian test org/);
   });
-  test("a missing target org is refused", () => {
-    expect(() => checkWriteTarget({ ...base, targetOrgId: undefined })).toThrow(/organisation of the target project is unknown/);
+  test("a missing user org id is refused", () => {
+    expect(() => checkWriteTarget({ ...good, userOrgId: undefined })).toThrow(/organisation id is unknown/);
   });
-  test("a missing expected Meridian org id is refused", () => {
-    expect(() => checkWriteTarget({ ...base, expectedOrgId: undefined })).toThrow(/E2E_MERIDIAN_ORG_ID is not set/);
+  test("a user org with the wrong name is refused even when the id matches", () => {
+    expect(() => checkWriteTarget({ ...good, userOrgName: "Some Real Customer Ltd" })).toThrow(/not the Meridian test org/);
   });
-  test("orgIdOf reads only a real org id string, never a guess", () => {
-    expect(orgIdOf({ id: "p1", name: "x" })).toBeUndefined();
-    expect(orgIdOf({ id: "p1", orgId: ORG_OK })).toBe(ORG_OK);
-    expect(orgIdOf({ id: "p1", organizationId: "" })).toBeUndefined();
+  test("a missing user org name is refused", () => {
+    expect(() => checkWriteTarget({ ...good, userOrgName: undefined })).toThrow(/organisation name is unknown/);
+  });
+  test("a missing Meridian org id is refused", () => {
+    expect(() => checkWriteTarget({ ...good, expectedOrgId: undefined })).toThrow(/E2E_MERIDIAN_ORG_ID is not set/);
+  });
+  test("a target project the user cannot list is refused", () => {
+    expect(() => checkWriteTarget({ ...good, targetProjectId: "p9", listedProjectIds: ["p1"] })).toThrow(/cannot list/);
+  });
+  test("readUserOrg reads id and name only from the organisation GET, and returns nothing when the GET fails", async () => {
+    const ok = { get: async () => ({ ok: () => true, json: async () => ({ organization: { id: ORG_OK, name: MERIDIAN_TEST_ORG } }) }) };
+    expect(await readUserOrg(ok)).toEqual({ id: ORG_OK, name: MERIDIAN_TEST_ORG });
+    const fail = { get: async () => ({ ok: () => false, json: async () => ({}) }) };
+    expect(await readUserOrg(fail)).toEqual({});
   });
 });

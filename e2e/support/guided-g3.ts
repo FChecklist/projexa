@@ -102,7 +102,7 @@ export function saveButton(page: Page): Locator {
 export async function createAuditProject(request: APIRequestContext, label: string): Promise<{ id: string; name: string }> {
   const name = `${AUDIT} ${label} ${uniqueSuffix()}`;
   // refuse unless the org this project is created in is proven to be the Meridian test org (see write-guard.ts)
-  guardWrite(test.info().project.use.baseURL as string | undefined, undefined);
+  await guardWrite(request, test.info().project.use.baseURL as string | undefined);
   // Asked once. A retry could create a second AUDIT project after a 502/503/504 where the first POST had already succeeded.
   const res = await request.post("/api/projects", { data: { name } });
   expect(res.ok(), `creating the audit project answered ${res.status()}`).toBe(true);
