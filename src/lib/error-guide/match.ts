@@ -153,7 +153,15 @@ export type ResolvedGuide = {
 
 function fill(text: string, ctx: GuideContext): string {
   const words = (ctx.serverMessage ?? "").trim();
-  return text.replace(/\{serverMessage\}/g, words || "No reason was given.").replace(/\s+/g, " ").trim();
+  // Audit round 2 (minor): when the server sentence has no final full stop and more text follows it in the template
+  // ("{serverMessage} Nothing was saved."), add the stop so the two sentences do not run together. A sentence that
+  // already ends in . ! or ? is left as it is, so no double stop is made.
+  const sentence = words && !/[.!?]$/.test(words) ? words + "." : words;
+  return text
+    .replace(/\{serverMessage\}(?=\s+\S)/g, sentence || "No reason was given.")
+    .replace(/\{serverMessage\}/g, words || "No reason was given.")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** The guide with its placeholders filled and its link worked out for this failure. */

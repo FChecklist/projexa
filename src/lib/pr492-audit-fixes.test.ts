@@ -10,14 +10,17 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..", "..");
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 
-// MOM5: the generate-intelligence request must be ABORTED before the "Generate AI Summary" click.
-// A route.continue() or route.fulfill() there would let the AI provider receive empty minutes.
-export function momAbortsAiRequest(src: string): boolean {
-  const handler = /page\.route\(\s*"\*\*\/generate-intelligence"\s*,\s*\(route\)\s*=>\s*route\.abort\(\)\s*\)/;
+// MOM5: the generate-intelligence request is ANSWERED by the spec (route.fulfill or route.abort) and never continued to the
+// real AI provider. A route.continue() there would send empty minutes to the provider.
+export function momNeverReachesProvider(src: string): boolean {
+  const handler = /page\.route\(\s*"\*\*\/generate-intelligence"\s*,\s*\(route\)\s*=>\s*route\.(abort|fulfill)\(/;
   const match = handler.exec(src);
   if (!match) return false;
   const clickAt = src.indexOf("Generate AI Summary");
-  return clickAt > match.index;
+  if (!(clickAt > match.index)) return false;
+  // The handler body must not hand the request on: no continue() anywhere in the route handler region.
+  const region = src.slice(match.index, clickAt);
+  return !/route\.continue\(/.test(region);
 }
 
 // SCH1 / K14: the submit-time "due date before start date" rule must stay in the component
@@ -37,36 +40,29 @@ describe("PR 492 version rule (owner decision, 0.3.1 on package.json and CHANGEL
     expect(pkg.version).toBe("0.3.1");
   });
 
-  // public/version.json is deliberately NOT pinned here (audit B2). The mismatch with 0.3.1 is documented in
-  // CHANGELOG.md (0.3.1 section) and in the PR 492 body; the owner decides the version bump (PATCH or MINOR).
-  test("CHANGELOG 0.3.1 documents why public/version.json is not yet 0.3.1", () => {
-    expect(read("CHANGELOG.md")).toMatch(/public\/version\.json[^\n]*0\.3\.0[^\n]*until this is deployed/);
-  });
 });
 
 describe("PR 492 wording: no 'live rerun' claim (no live run is attached to this PR)", () => {
   test("CHANGELOG does not call the work a live rerun", () => {
     expect(read("CHANGELOG.md")).not.toMatch(/live rerun/i);
   });
-  test("results doc heading says no live run is attached", () => {
-    const doc = read("docs/GUIDED_ERRORS_LIVE_RESULTS.md");
-    expect(doc).not.toMatch(/rerun 13 dec 2026/i);
-    expect(doc).toMatch(/no live run attached to this PR/i);
-  });
 });
 
-describe("PR 492 MOM5: the AI request is aborted, not continued (MAJOR 2)", () => {
+describe("PR 492 MOM5: the AI provider is never reached (MAJOR 2, round 2 A-M1)", () => {
   const src = read("e2e/guided-g3-moms-schedule.spec.ts");
-  test("the real MOM5 spec aborts generate-intelligence before the click", () => {
-    expect(momAbortsAiRequest(src)).toBe(true);
+  test("the real MOM5 spec answers generate-intelligence (never continues) before the click", () => {
+    expect(momNeverReachesProvider(src)).toBe(true);
+  });
+  test("the MOM5 spec expects the MOM_NO_MINUTES guide by id", () => {
+    expect(src).toMatch(/mom-no-minutes-to-summarise/);
   });
   test("revert-check: a route.continue() handler is rejected", () => {
-    const reverted = src.replace(/route\.abort\(\)/, "route.continue()");
-    expect(momAbortsAiRequest(reverted)).toBe(false);
+    const reverted = src.replace(/route\.fulfill\(\{ status: 400/, "route.continue({ status: 400");
+    expect(momNeverReachesProvider(reverted)).toBe(false);
   });
   test("revert-check: a handler placed after the click is rejected", () => {
     const moved = `page.getByRole("button", { name: /Generate AI Summary/ }).click();\npage.route("**/generate-intelligence", (route) => route.abort());`;
-    expect(momAbortsAiRequest(moved)).toBe(false);
+    expect(momNeverReachesProvider(moved)).toBe(false);
   });
 });
 

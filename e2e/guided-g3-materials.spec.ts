@@ -163,7 +163,7 @@ test.describe("guided errors G3 - materials", () => {
     // the screen no longer lets an empty name be sent: Save closes and its own words name what is missing (the same design as M10 on the new-material form)
     const save = page.getByRole("button", { name: /^Save/ }).first();
     await expect(save).toBeDisabled();
-    await expect(save).toContainText(/Name/);
+    await expect(save).toContainText("Name and unit are required"); // the disabled reason is written into the button text: KitObjectScreen.tsx:306 "Save (<reason>)"
     await page.locator("#material-name").fill(`${AUDIT} Wire renamed`);
     await expect(save).toBeEnabled();
   });

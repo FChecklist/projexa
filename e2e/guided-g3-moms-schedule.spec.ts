@@ -89,10 +89,15 @@ test.describe("guided errors G3 - minutes of meeting", () => {
     const meeting = await addMeeting(page, project.id, "Summary");
     await page.goto(`/moms/${meeting.id}`);
     // The client calls POST /api/moms/{id}/generate-intelligence with no check on empty minutes (MoMObjectClient.tsx:496-500),
-    // so this test must not reach the AI provider: the request is aborted here, as the G4 AI test does.
-    await page.route("**/generate-intelligence", (route) => route.abort());
+    // and the route has no minutes check either (route.ts:9-19), so the refusal comes from upstream. This test must not reach the
+    // AI provider, so the request is ANSWERED here (route.fulfill, never route.continue) with the upstream sentence the screen maps
+    // to MOM_NO_MINUTES (guided-form.ts SERVER_MESSAGE_CODES). This checks the guide mapping and the Fix target only. It does NOT
+    // prove that Veridian sends this sentence for an empty meeting: that is open gap K16 in docs/KNOWN_ISSUES.md.
+    await page.route("**/generate-intelligence", (route) =>
+      route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "Meeting has no minutes to analyze" }) }),
+    );
     await page.getByRole("button", { name: /Generate AI Summary/ }).click();
-    await expectGuide(page);
+    await expectGuide(page, { id: "mom-no-minutes-to-summarise" });
     await followFix(page, { path: `/moms/${meeting.id}`, focus: "mom-minutes" });
   });
 
