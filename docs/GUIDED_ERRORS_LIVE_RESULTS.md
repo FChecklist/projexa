@@ -4,6 +4,8 @@ Run against projexa main 046fcc0f and the deployed backend as the E2E Meridian t
 
 **Totals (203 cases):** FAIL(a?) 13, FAIL(b?) 5, FAIL(c) 15, NOT RUN 57, PASS 113
 
+**PASS counts are upper bounds for PR 492 (audit B m2).** The PASS counts in this document include (a) rows marked "carried over; NOT RUN IN THIS PR", which were run on an earlier head and are not evidence for PR 492, and (b) cases whose assertions were loosened in this PR (PR body items 1, 2, 4, 5, 10, 16, 17 and 21: L-03, I-10, P-06, P-07, the G2 progress number box, M6 over-issue id prefix, M8, and the G4 real wait). Those loosened cases are NOT full passes. This document does not record a per-case split, so the counts are not split here; treat them as upper bounds until a live run restores the assertions.
+
 **Fixed in this branch:** product - project-create-failed no longer says "Nothing was saved" for a 500/503 (it may have been saved; test `project.timeout-wording.test.ts` failed first); spec - P-01 regex ("most that can be saved is 200"), P-04 text, O-15 guide id (si-fault-file-type).
 
 **Open items:** import and site-instruction "file box is outlined" checks fail (the 3 s outline had already gone, or the id is on two elements: `#import-file` resolved to 2 elements on /scope/import); g2 Exceptions/Dashboard guides expect `server-error` but the product shows `net-data-service-slow` (spec); invoices first-fault order differs (spec).
