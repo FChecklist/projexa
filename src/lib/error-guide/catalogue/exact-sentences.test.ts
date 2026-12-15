@@ -62,3 +62,22 @@ describe("a colon-ending server sentence gets a full stop, not a colon and a sto
     ).toBe("Only 10 bags on hand. Nothing was saved.");
   });
 });
+
+// Round 5 (m3): server text is inserted as a literal. String.replace would expand "$&", "$'" and "$1" in a replacement string.
+describe("server text is inserted literally (round 5 m3)", () => {
+  test("'$&' in the server sentence comes out as typed", () => {
+    expect(
+      render("materials-issue-more-than-stock-server", {
+        status: 400,
+        apiPath: "/api/materials/issues",
+        serverMessage: "Only 10 bags $& on hand",
+        route: "/materials/issues/new",
+      }),
+    ).toBe("Only 10 bags $& on hand. Nothing was saved.");
+  });
+  test("'$1' and \"$'\" in a mid-sentence placeholder come out as typed", () => {
+    expect(render("g4-login-code-not-arrived", { status: 400, code: "LOGIN_CODE_NOT_ARRIVED", serverMessage: "a$1$'@example.com" })).toBe(
+      "A code was sent to a$1$'@example.com more than a minute ago. It can take a few minutes.",
+    );
+  });
+});

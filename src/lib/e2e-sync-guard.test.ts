@@ -5,7 +5,8 @@
 import { describe, expect, test } from "bun:test";
 import { CONFIRMED_SYNC_REFS_IN_CODE, requireSyncTargetConfirmed, SYNC_CONFIRMED_ENV, syncRefOf } from "../../e2e/support/write-guard";
 
-const SYNC = "https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/projexa-sync";
+// A clearly fake ref: this file tests the MECHANISM, it must not read as the owner confirming any real project (round 5 m2).
+const SYNC = "https://fakeprojectref000.supabase.co/functions/v1/projexa-sync";
 
 describe("sync target guard (K17: owner confirmation pending)", () => {
   test("the in-code allow-list of sync refs is EMPTY", () => {
@@ -21,13 +22,13 @@ describe("sync target guard (K17: owner confirmation pending)", () => {
     expect(() => requireSyncTargetConfirmed(SYNC, { [SYNC_CONFIRMED_ENV]: "abcdefghijklmnop" })).toThrow(/is not the owner-confirmed ref/);
   });
   test("the ref the owner names is accepted", () => {
-    expect(requireSyncTargetConfirmed(SYNC, { [SYNC_CONFIRMED_ENV]: "pcrjmlpuqsbocqfwoxod" })).toBe("pcrjmlpuqsbocqfwoxod");
+    expect(requireSyncTargetConfirmed(SYNC, { [SYNC_CONFIRMED_ENV]: "fakeprojectref000" })).toBe("fakeprojectref000");
   });
   test("a URL that is not a Supabase function URL is refused even when a ref is named", () => {
     expect(() => requireSyncTargetConfirmed("https://evil.example/functions/v1/projexa-sync", { [SYNC_CONFIRMED_ENV]: "x" })).toThrow(/not a projexa-sync/);
     expect(syncRefOf("https://evil.example/functions/v1/projexa-sync")).toBeNull();
   });
   test("revert-check: the ref is read from the URL, not taken from the env alone", () => {
-    expect(syncRefOf(SYNC)).toBe("pcrjmlpuqsbocqfwoxod");
+    expect(syncRefOf(SYNC)).toBe("fakeprojectref000");
   });
 });

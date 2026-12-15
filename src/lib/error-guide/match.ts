@@ -159,8 +159,9 @@ function fill(text: string, ctx: GuideContext): string {
   // A trailing colon, semicolon or comma is not a sentence end, so it is replaced by a full stop as well.
   const sentence = words && !/[.!?]$/.test(words) ? words.replace(/[:;,]$/, "") + "." : words;
   return text
-    .replace(/\{serverSentence\}/g, sentence || "No reason was given.")
-    .replace(/\{serverMessage\}/g, words || "No reason was given.")
+    // Replacer FUNCTIONS, not strings: a server sentence containing "$&" or "$1" must come out literally (round 5 item m3).
+    .replace(/\{serverSentence\}/g, () => sentence || "No reason was given.")
+    .replace(/\{serverMessage\}/g, () => words || "No reason was given.")
     .replace(/\s+/g, " ")
     .trim();
 }
