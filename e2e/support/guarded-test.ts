@@ -1,9 +1,18 @@
-// The only `test` the guided specs may import. It puts the write guard on every WRITE path the spec can reach:
-//  - API writes through page.request (post, put, patch, delete): wrapped, the guard runs first.
-//  - UI writes: every non-GET /api/ request the browser makes, in every context the spec opens (including contexts
-//    made with browser.newContext), is paused until the guard has passed.
-// The guard runs LAZILY, on the first write, because a spec may sign in during its own body (there is no write before that).
-// The guard runs at most once per test. A refusal aborts the write and fails the test closed.
+// The only `test` the guided specs may import. What it guards, and what it does NOT (round 4 correction):
+//  GUARDED, during each test:
+//   - page.request on the test's own `page` fixture: POST, PUT, PATCH and DELETE go through the guard first.
+//   - UI writes: every non-GET /api/ request made in the test's own page context, and in any context the test opens with
+//     browser.newContext WHILE the test runs (the browser is shared per worker; the wrapper is installed once and reads the
+//     current test's guard, and it is cleared after each test).
+//  NOT GUARDED by this file (each needs its own check or is an open gap):
+//   - contexts and pages made in beforeAll (for example the G1 laptop: its guard is the explicit call in that spec).
+//   - page.request of any page object other than the test's `page` fixture (for example a second person's page in a spec,
+//     such as the PM page at guided-g1-boq-object.spec.ts:270). Writes that go through a helper are covered only if the helper
+//     calls guardWrite (makeAuditBoq does; guided.ts and guided-g3.ts helpers do).
+//   - the outbox and sync function (a different host, not /api/**; see the sync check in write-guard.ts, K17).
+//   - server actions and any write path outside /api/**.
+// The guard runs LAZILY, on the first write, because a spec may sign in during its own body. It runs at most once per test.
+// A refusal aborts the write and fails the test closed.
 import { test as base, expect, type BrowserContext } from "@playwright/test";
 import { guardWrite } from "./write-guard";
 

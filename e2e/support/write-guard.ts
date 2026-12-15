@@ -81,3 +81,31 @@ export async function guardWrite(
     listedProjectIds: target?.listedProjectIds,
   });
 }
+
+// PR 492 round 4 (audit A M1). The OUTBOX writes do not go to the site. They go to the sync function (projexa-sync), which is
+// a different Supabase host (SYNC_BASE in e2e/support/real-backend.ts, the same URL the app ships as SYNC_BASE_URL in
+// src/lib/local-first/sync-client.ts). The owner has NOT confirmed which Supabase project that is (KNOWN_ISSUES K17; the
+// registry lists the ref as the compliance-tracker database). So no sync ref is allowed by default: the list below is EMPTY.
+// The only way to allow one is for the owner to name the confirmed ref in AUDIT37_SYNC_CONFIRMED_REF in their own shell.
+// The owner's decision is NOT made here.
+export const CONFIRMED_SYNC_REFS_IN_CODE: readonly string[] = [];
+export const SYNC_CONFIRMED_ENV = "AUDIT37_SYNC_CONFIRMED_REF";
+
+// The Supabase project ref of a projexa-sync URL, e.g. pcrjmlpuqsbocqfwoxod from https://pcrjmlpuqsbocqfwoxod.supabase.co/functions/v1/...
+export function syncRefOf(syncBase: string): string | null {
+  const m = /^https:\/\/([a-z0-9]+)\.supabase\.co\//.exec(syncBase);
+  return m ? m[1] : null;
+}
+
+// Refuses a sync target unless the owner has named its ref in the env var (the confirmation). CONFIRMED_SYNC_REFS_IN_CODE stays
+// empty: a ref is added there only in a reviewed change. Fails closed.
+export function requireSyncTargetConfirmed(syncBase: string, env: Record<string, string | undefined> = process.env): string {
+  const ref = syncRefOf(syncBase);
+  if (!ref) throw new Error(`sync target ${syncBase} is not a projexa-sync function URL on a Supabase host; refusing to write.`);
+  const confirmed = env[SYNC_CONFIRMED_ENV]?.trim();
+  if (!confirmed) {
+    throw new Error(`sync target not owner-confirmed, see K17 (docs/KNOWN_ISSUES.md). The laptop specs write to ${ref} through the outbox. Set ${SYNC_CONFIRMED_ENV} to that ref only after the owner confirms it.`);
+  }
+  if (confirmed !== ref) throw new Error(`sync target ${ref} is not the owner-confirmed ref named in ${SYNC_CONFIRMED_ENV}; refusing to write. See K17.`);
+  return ref;
+}

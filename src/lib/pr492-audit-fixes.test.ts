@@ -10,22 +10,28 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..", "..");
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 
-// MOM5: the generate-intelligence request is ANSWERED by the spec (route.fulfill or route.abort) and never continued to the
-// real AI provider. A route.continue() there would send empty minutes to the provider.
-export function momNeverReachesProvider(src: string): boolean {
-  // EVERY generate-intelligence handler in the file is checked (round 3): a route.continue() registered anywhere, including after
-  // the click, fails. Each handler must be placed before the click and must answer (fulfill or abort), never continue.
+// Round 4: comments are removed before any check, so a commented-out line cannot satisfy it. A "//" counts as a comment only
+// when it starts a line or follows whitespace, so "https://" inside a string is left alone.
+export function stripComments(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/[^\n]*/g, "$1");
+}
+
+// MOM5: every route handler for generate-intelligence (page.route or context.route; a string, glob or regex pattern) must ANSWER
+// the request (route.fulfill or route.abort), placed before the Generate AI Summary click, and must never route.continue() it.
+// Comments are removed first. A route handler is a match of ".route(" whose pattern text mentions generate-intelligence; its
+// handler body is read up to the next ".route(" or the end of the file.
+export function momNeverReachesProvider(raw: string): boolean {
+  const src = stripComments(raw);
   const clickAt = src.indexOf("Generate AI Summary");
-  const handlers = [...src.matchAll(/page\.route\(\s*"\*\*\/generate-intelligence"/g)].map((m) => m.index ?? -1);
-  if (handlers.length === 0) return false;
-  return handlers.every((at) => {
-    const window = src.slice(at, at + 400);
-    return clickAt > at && /route\.(abort|fulfill)\(/.test(window) && !/route\.continue\(/.test(window);
+  const starts = [...src.matchAll(/\.route\(\s*(?:"[^"]*generate-intelligence[^"]*"|'[^']*generate-intelligence[^']*'|\/[^/\n]*generate-intelligence[^/\n]*\/|\x60[^\x60]*generate-intelligence[^\x60]*\x60)/g)].map((m) => m.index ?? -1);
+  if (starts.length === 0) return false;
+  return starts.every((at) => {
+    const next = src.indexOf(".route(", at + 1);
+    const body = src.slice(at, next === -1 ? src.length : next);
+    return clickAt > at && /route\.(abort|fulfill)\(/.test(body) && !/route\.continue\(/.test(body);
   });
 }
 
-// SCH1 / K14: the submit-time "due date before start date" rule must stay in the component
-// (ScheduleTaskCreateClient.tsx, the checked submit block). Removing the block fails this check.
 export function hasDueBeforeStartSubmitGuard(src: string): boolean {
   const block = /useCheckedSubmit\(\s*submit\s*,\s*\(\)\s*=>\s*\{([\s\S]*?)\n\s*\}\);/.exec(src);
   if (!block) return false;
@@ -109,19 +115,40 @@ describe("PR 492 guarded fixture: no nested newContext wrappers, guard cleared a
 
 // PR 492 round 3 (audit B1): the G1 laptop spec writes through the outbox, which the /api/** route guard never sees, so it must
 // call guardWrite itself, after sign-in and before the first write. Revert-check: removing that call makes this test fail.
-describe("PR 492 G1 laptop spec: guardWrite runs before any outbox write", () => {
+describe("PR 492 G1 laptop spec: the sync target and the site guard run before any outbox write", () => {
   const spec = read("e2e/guided-g1-boq-laptop.spec.ts");
-  const guardedBeforeWrite = (src: string) => {
-    const guardAt = src.indexOf("await guardWrite(A.context.request, requireAudit37BaseUrl());");
-    const openAt = src.indexOf("A = await openLaptop(browser");
-    const firstWriteAt = src.indexOf("test(\"L-01");
-    return guardAt > openAt && guardAt > 0 && guardAt < firstWriteAt;
+  // Positions in the comment-free source: the sync check, then openLaptop, then the site guard, then the first test.
+  const order = (src: string) => {
+    const code = stripComments(src);
+    const syncAt = code.indexOf("requireSyncTargetConfirmed(SYNC_BASE);");
+    const openAt = code.indexOf("A = await openLaptop(browser");
+    const siteAt = code.indexOf("await guardWrite(A.context.request, requireAudit37BaseUrl());");
+    const firstWriteAt = code.indexOf('test("L-01');
+    return syncAt > 0 && openAt > syncAt && siteAt > openAt && firstWriteAt > siteAt;
   };
-  test("the laptop spec calls guardWrite after openLaptop and before its first test", () => {
-    expect(guardedBeforeWrite(spec)).toBe(true);
+  test("the laptop spec checks the sync target, opens the laptop, then runs the site guard, all before the first test", () => {
+    expect(order(spec)).toBe(true);
   });
-  test("revert-check: without the guardWrite call the check is false", () => {
-    const reverted = spec.replace("await guardWrite(A.context.request, requireAudit37BaseUrl());", "");
-    expect(guardedBeforeWrite(reverted)).toBe(false);
+  test("revert-check: without the sync call the order check is false", () => {
+    expect(order(spec.replace("requireSyncTargetConfirmed(SYNC_BASE);", ""))).toBe(false);
+  });
+  test("revert-check: a commented-out site guard does not count (comments are stripped)", () => {
+    const commented = spec.replace("await guardWrite(A.context.request, requireAudit37BaseUrl());", "// await guardWrite(A.context.request, requireAudit37BaseUrl());");
+    expect(order(commented)).toBe(false);
+  });
+});
+
+// Round 4: the MOM5 check also covers context.route, glob and regex patterns, and ignores commented-out code.
+describe("PR 492 MOM5 widened (round 4): every route form on generate-intelligence", () => {
+  const src = read("e2e/guided-g3-moms-schedule.spec.ts");
+  test("a context.route continue() AFTER the click is rejected", () => {
+    expect(momNeverReachesProvider(src + `\ncontext.route("**/generate-intelligence", (route) => route.continue());`)).toBe(false);
+  });
+  test("a regex-pattern continue() after the click is rejected", () => {
+    expect(momNeverReachesProvider(src + `\npage.route(/generate-intelligence/, (route) => route.continue());`)).toBe(false);
+  });
+  test("a commented-out abort handler does not satisfy the check", () => {
+    const onlyComment = src.replace(/page\.route\(\s*"\*\*\/generate-intelligence"[\s\S]*?\);/, "// page.route(\"**/generate-intelligence\", (route) => route.abort());");
+    expect(momNeverReachesProvider(onlyComment)).toBe(false);
   });
 });
