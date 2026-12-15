@@ -4,7 +4,7 @@ import { DEFAULT_PROJECT } from "./helpers";
 import { apiJson, expectCompleteGuide, guidePanel, pressFixAndExpectHighlight, stamp, AUDIT_TAG } from "./support/guided-g2";
 
 // GUIDED ERRORS, GROUP G2 -- SITE INSTRUCTIONS (list, new, detail, "Add file").
-// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
+// Run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 test.use({ storageState: "playwright/.auth/ceo.json" });
 test.describe.configure({ mode: "serial" });
 

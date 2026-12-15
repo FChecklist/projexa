@@ -6,7 +6,7 @@ import { uniqueSuffix } from "./helpers";
 // UI, checks the complete description (title / what / why / numbered steps), the Fix button's address and the highlighted element, the way back with
 // the typed values intact, and that the corrected save was PERSISTED (re-read through the API). All data is labelled AUDIT-G3 and never deleted.
 //
-// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
+// Run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 
 test.use({ storageState: "playwright/.auth/ceo.json" });
 

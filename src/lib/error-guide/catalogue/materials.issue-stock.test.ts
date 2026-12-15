@@ -26,3 +26,13 @@ describe("the stock guide sentence has its full stop", () => {
     expect(resolveGuide(matchGuide(ctx as never), ctx as never).what).toBe("Only 10 bags on hand. Nothing was saved.");
   });
 });
+
+// PR 492 round 3 (audit B minor): the stock guide must NOT match a generic 400 from the issues route. Without this, the
+// messageRegex on materials-issue-more-than-stock-server could be removed and every test here would stay green.
+describe("the stock guide matches only the stock refusal", () => {
+  test("a generic 400 from /api/materials/issues does not get a stock guide", () => {
+    const id = matchGuide({ status: 400, serverMessage: "Quantity is required", apiPath: "/api/materials/issues", method: "POST", route: "/materials/issues/new", search: "" } as never).id;
+    expect(id).not.toBe("materials-issue-more-than-stock-server");
+    expect(id).not.toBe("materials-issue-more-than-stock");
+  });
+});

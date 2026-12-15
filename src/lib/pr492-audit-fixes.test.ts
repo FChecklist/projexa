@@ -106,3 +106,22 @@ describe("PR 492 guarded fixture: no nested newContext wrappers, guard cleared a
     expect(/finally \{\s*currentEnsure = null;\s*\}/.test(reverted)).toBe(false);
   });
 });
+
+// PR 492 round 3 (audit B1): the G1 laptop spec writes through the outbox, which the /api/** route guard never sees, so it must
+// call guardWrite itself, after sign-in and before the first write. Revert-check: removing that call makes this test fail.
+describe("PR 492 G1 laptop spec: guardWrite runs before any outbox write", () => {
+  const spec = read("e2e/guided-g1-boq-laptop.spec.ts");
+  const guardedBeforeWrite = (src: string) => {
+    const guardAt = src.indexOf("await guardWrite(A.context.request, requireAudit37BaseUrl());");
+    const openAt = src.indexOf("A = await openLaptop(browser");
+    const firstWriteAt = src.indexOf("test(\"L-01");
+    return guardAt > openAt && guardAt > 0 && guardAt < firstWriteAt;
+  };
+  test("the laptop spec calls guardWrite after openLaptop and before its first test", () => {
+    expect(guardedBeforeWrite(spec)).toBe(true);
+  });
+  test("revert-check: without the guardWrite call the check is false", () => {
+    const reverted = spec.replace("await guardWrite(A.context.request, requireAudit37BaseUrl());", "");
+    expect(guardedBeforeWrite(reverted)).toBe(false);
+  });
+});

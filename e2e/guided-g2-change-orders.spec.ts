@@ -5,7 +5,7 @@ import { USERS } from "./users";
 import { apiJson, expectCompleteGuide, guidePanel, pressFixAndExpectHighlight, stamp, AUDIT_TAG } from "./support/guided-g2";
 
 // GUIDED ERRORS, GROUP G2 -- CHANGE ORDERS (create, send for e-signature). One test per way a real person can get the screens wrong.
-// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
+// Run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 // Records are AUDIT-tagged and never deleted. A change order is approved ONLY by its signer completing the e-signature link (there is no approve button
 // and no BOQ-comparison / evidence-document field in this app), so "approve" and "approve your own work" cannot be done from these screens: see the report.
 test.use({ storageState: "playwright/.auth/ceo.json" });

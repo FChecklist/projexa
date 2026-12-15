@@ -156,7 +156,8 @@ function fill(text: string, ctx: GuideContext): string {
   // {serverSentence} is an OPT-IN placeholder for a server sentence that is followed by more text in the same guide
   // (audit round 3). It adds a full stop when the server sentence has none. {serverMessage} is unchanged everywhere else,
   // because several guides put it MID-sentence ("About {serverMessage} are left."), where a stop would break the sentence.
-  const sentence = words && !/[.!?]$/.test(words) ? words + "." : words;
+  // A trailing colon, semicolon or comma is not a sentence end, so it is replaced by a full stop as well.
+  const sentence = words && !/[.!?]$/.test(words) ? words.replace(/[:;,]$/, "") + "." : words;
   return text
     .replace(/\{serverSentence\}/g, sentence || "No reason was given.")
     .replace(/\{serverMessage\}/g, words || "No reason was given.")

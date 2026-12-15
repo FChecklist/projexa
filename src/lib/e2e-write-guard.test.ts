@@ -54,7 +54,15 @@ describe("guided-spec write guard (fail closed)", () => {
 
 describe("base URL allow-list and no default target", () => {
   test("unset AUDIT37_BASE_URL is refused, with a clear message", () => {
-    expect(() => requireAudit37BaseUrl.call(null)).toThrow();
+    // Isolated (PR 492 round 3): the variable is removed for this check only and restored afterwards, so an exported AUDIT37_BASE_URL in the runner cannot make it pass.
+    const saved = process.env.AUDIT37_BASE_URL;
+    delete process.env.AUDIT37_BASE_URL;
+    try {
+      expect(() => requireAudit37BaseUrl()).toThrow();
+    } finally {
+      if (saved === undefined) delete process.env.AUDIT37_BASE_URL;
+      else process.env.AUDIT37_BASE_URL = saved;
+    }
   });
   test("a host not on the allow-list is refused even when it equals AUDIT37_BASE_URL", () => {
     const evil = "https://evil.example";

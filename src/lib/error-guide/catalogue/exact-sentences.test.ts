@@ -49,3 +49,16 @@ describe("exact guide sentences (round 3)", () => {
     ).toBe("Only 10 bags on hand. Nothing was saved.");
   });
 });
+
+describe("a colon-ending server sentence gets a full stop, not a colon and a stop (round 3 B minor)", () => {
+  test("materials stock guide: 'Only 10 bags on hand:' renders as one sentence", () => {
+    expect(
+      render("materials-issue-more-than-stock-server", {
+        status: 400,
+        apiPath: "/api/materials/issues",
+        serverMessage: "Only 10 bags on hand:",
+        route: "/materials/issues/new",
+      }),
+    ).toBe("Only 10 bags on hand. Nothing was saved.");
+  });
+});

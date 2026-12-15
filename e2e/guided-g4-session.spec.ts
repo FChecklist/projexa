@@ -5,7 +5,7 @@ import { USERS } from "./users";
 import { baseURL } from "./support/real-backend";
 
 // GUIDED ERRORS, group G4, part 2: SESSIONS, ORGANISATION SET-UP, INVITATIONS, PAGES THAT ARE NOT THERE / NOT ALLOWED, AI UNAVAILABLE.
-// Real Chromium, real PROJEXA (baseURL = AUDIT37_BASE_URL, default https://projexa-ai.com), the documented E2E test users (e2e/users.ts). The sign-in code
+// Real Chromium, real PROJEXA (baseURL = AUDIT37_BASE_URL; if unset, real-backend.ts falls back to localhost:3100, so there is NO production default), the documented E2E test users (e2e/users.ts). The sign-in code
 // comes from the Supabase admin API for TEST users only (SUPABASE_SERVICE_ROLE_KEY of the PROJEXA project in the environment; nothing is e-mailed).
 // Nothing is deleted and no real person's data is touched: the only thing written is a form value that is never saved.
 //   AUDIT37_BASE_URL=https://projexa-ai.com SUPABASE_SERVICE_ROLE_KEY=... bunx playwright test -c playwright.guided-g4.config.ts guided-g4-session

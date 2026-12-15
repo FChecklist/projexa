@@ -7,7 +7,7 @@ import { USERS } from "./users";
 // GUIDED ERRORS, G3 -- DESIGN STUDIO (timesheets, review), REPORTS (a failed run, a failed share link) and SETTINGS (organisation, members, invites,
 // accepting an invitation). A few server faults that cannot be provoked on a healthy server (500, 403) are SIMULATED by answering that one request
 // in the browser; the test says so. All data is labelled AUDIT-G3 and never deleted.
-// Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
+// Run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 
 test.use({ storageState: "playwright/.auth/ceo.json" });
 
