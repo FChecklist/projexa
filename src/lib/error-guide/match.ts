@@ -153,12 +153,12 @@ export type ResolvedGuide = {
 
 function fill(text: string, ctx: GuideContext): string {
   const words = (ctx.serverMessage ?? "").trim();
-  // Audit round 2 (minor): when the server sentence has no final full stop and more text follows it in the template
-  // ("{serverMessage} Nothing was saved."), add the stop so the two sentences do not run together. A sentence that
-  // already ends in . ! or ? is left as it is, so no double stop is made.
+  // {serverSentence} is an OPT-IN placeholder for a server sentence that is followed by more text in the same guide
+  // (audit round 3). It adds a full stop when the server sentence has none. {serverMessage} is unchanged everywhere else,
+  // because several guides put it MID-sentence ("About {serverMessage} are left."), where a stop would break the sentence.
   const sentence = words && !/[.!?]$/.test(words) ? words + "." : words;
   return text
-    .replace(/\{serverMessage\}(?=\s+\S)/g, sentence || "No reason was given.")
+    .replace(/\{serverSentence\}/g, sentence || "No reason was given.")
     .replace(/\{serverMessage\}/g, words || "No reason was given.")
     .replace(/\s+/g, " ")
     .trim();

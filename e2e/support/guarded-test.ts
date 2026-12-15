@@ -30,6 +30,23 @@ async function guardContext(context: BrowserContext, ensure: Ensure): Promise<vo
   });
 }
 
+// The browser is shared by every test in a worker, so newContext is patched ONCE per browser (round 3). Each test sets the
+// guard for ITS OWN run in currentEnsure and clears it after the test. The patched method reads currentEnsure at call time,
+// so wrappers never nest and a refusal memoised by an earlier test cannot reach a later test.
+let currentEnsure: Ensure | null = null;
+const patchedBrowsers = new WeakSet<object>();
+
+function installNewContextGuard(browser: { newContext: (...args: never[]) => Promise<BrowserContext> }): void {
+  if (patchedBrowsers.has(browser)) return;
+  patchedBrowsers.add(browser);
+  const realNewContext = browser.newContext.bind(browser);
+  browser.newContext = (async (...args: never[]) => {
+    const c = await realNewContext(...args);
+    if (currentEnsure) await guardContext(c, currentEnsure);
+    return c;
+  }) as typeof browser.newContext;
+}
+
 export const test = base.extend<{ guardedEnsure: Ensure }>({
   // auto: runs for every test before its body, so no spec can skip it
   guardedEnsure: [async ({ page }, runFixture, testInfo) => {
@@ -56,18 +73,15 @@ export const test = base.extend<{ guardedEnsure: Ensure }>({
     // UI writes in the default context
     await guardContext(page.context(), ensure);
 
-    // contexts a spec opens itself (browser.newContext) get the same guard
+    // contexts a spec opens itself (browser.newContext) get the same guard, for the length of this test only
     const browser = page.context().browser();
-    if (browser) {
-      const realNewContext = browser.newContext.bind(browser);
-      (browser as unknown as { newContext: typeof browser.newContext }).newContext = async (...args) => {
-        const c = await realNewContext(...args);
-        await guardContext(c, ensure);
-        return c;
-      };
+    if (browser) installNewContextGuard(browser as never);
+    currentEnsure = ensure;
+    try {
+      await runFixture(ensure);
+    } finally {
+      currentEnsure = null;
     }
-
-    await runFixture(ensure);
   }, { auto: true }],
 });
 

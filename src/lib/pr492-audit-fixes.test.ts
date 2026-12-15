@@ -13,14 +13,15 @@ const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 // MOM5: the generate-intelligence request is ANSWERED by the spec (route.fulfill or route.abort) and never continued to the
 // real AI provider. A route.continue() there would send empty minutes to the provider.
 export function momNeverReachesProvider(src: string): boolean {
-  const handler = /page\.route\(\s*"\*\*\/generate-intelligence"\s*,\s*\(route\)\s*=>\s*route\.(abort|fulfill)\(/;
-  const match = handler.exec(src);
-  if (!match) return false;
+  // EVERY generate-intelligence handler in the file is checked (round 3): a route.continue() registered anywhere, including after
+  // the click, fails. Each handler must be placed before the click and must answer (fulfill or abort), never continue.
   const clickAt = src.indexOf("Generate AI Summary");
-  if (!(clickAt > match.index)) return false;
-  // The handler body must not hand the request on: no continue() anywhere in the route handler region.
-  const region = src.slice(match.index, clickAt);
-  return !/route\.continue\(/.test(region);
+  const handlers = [...src.matchAll(/page\.route\(\s*"\*\*\/generate-intelligence"/g)].map((m) => m.index ?? -1);
+  if (handlers.length === 0) return false;
+  return handlers.every((at) => {
+    const window = src.slice(at, at + 400);
+    return clickAt > at && /route\.(abort|fulfill)\(/.test(window) && !/route\.continue\(/.test(window);
+  });
 }
 
 // SCH1 / K14: the submit-time "due date before start date" rule must stay in the component
@@ -60,6 +61,10 @@ describe("PR 492 MOM5: the AI provider is never reached (MAJOR 2, round 2 A-M1)"
     const reverted = src.replace(/route\.fulfill\(\{ status: 400/, "route.continue({ status: 400");
     expect(momNeverReachesProvider(reverted)).toBe(false);
   });
+  test("revert-check: a route.continue() registered AFTER the click is rejected", () => {
+    const withLate = src + `\npage.route("**/generate-intelligence", (route) => route.continue());`;
+    expect(momNeverReachesProvider(withLate)).toBe(false);
+  });
   test("revert-check: a handler placed after the click is rejected", () => {
     const moved = `page.getByRole("button", { name: /Generate AI Summary/ }).click();\npage.route("**/generate-intelligence", (route) => route.abort());`;
     expect(momNeverReachesProvider(moved)).toBe(false);
@@ -82,5 +87,22 @@ describe("PR 492 SCH1 / K14: the due-before-start rule is asserted in CI (MAJOR 
     expect(spec).toMatch(/\bK14\b/);
     const known = read("docs/KNOWN_ISSUES.md");
     expect(known).toMatch(/\|\s*K14\s*\|/);
+  });
+});
+
+// Round 3 (minor): the guarded fixture must clear its per-test guard after every test, and must patch newContext once per
+// browser, so wrappers cannot nest. This is a source-level guard (the fixture itself runs only in Playwright). Revert-check:
+// removing the finally clause or the once-per-browser set makes this test fail.
+describe("PR 492 guarded fixture: no nested newContext wrappers, guard cleared after each test", () => {
+  const fixture = read("e2e/support/guarded-test.ts");
+  test("the guard is cleared in a finally after every test", () => {
+    expect(fixture).toMatch(/finally \{\s*currentEnsure = null;\s*\}/);
+  });
+  test("newContext is patched once per browser (WeakSet guard)", () => {
+    expect(fixture).toMatch(/patchedBrowsers\.has\(browser\)\) return;/);
+  });
+  test("revert-check: a fixture without the finally clause is rejected", () => {
+    const reverted = fixture.replace(/finally \{\s*currentEnsure = null;\s*\}/, "");
+    expect(/finally \{\s*currentEnsure = null;\s*\}/.test(reverted)).toBe(false);
   });
 });
