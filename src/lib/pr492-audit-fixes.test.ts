@@ -37,10 +37,10 @@ describe("PR 492 version rule (owner decision, 0.3.1 on package.json and CHANGEL
     expect(pkg.version).toBe("0.3.1");
   });
 
-  test("served public/version.json stays at the live release (0.3.0) until release", () => {
-    const vj = JSON.parse(read("public/version.json")) as { version: string; changes: { version: string }[] };
-    expect(vj.version).toBe("0.3.0");
-    expect(vj.changes.some((c) => c.version === "0.3.1")).toBe(false);
+  // public/version.json is deliberately NOT pinned here (audit B2). The mismatch with 0.3.1 is documented in
+  // CHANGELOG.md (0.3.1 section) and in the PR 492 body; the owner decides the version bump (PATCH or MINOR).
+  test("CHANGELOG 0.3.1 documents why public/version.json is not yet 0.3.1", () => {
+    expect(read("CHANGELOG.md")).toMatch(/public\/version\.json[^\n]*0\.3\.0[^\n]*until this is deployed/);
   });
 });
 
