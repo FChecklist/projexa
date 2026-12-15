@@ -126,7 +126,7 @@ test.describe("guided errors G3 - minutes of meeting", () => {
 });
 
 test.describe("guided errors G3 - schedule", () => {
-  // KNOWN OPEN PRODUCT DEFECT (defect text: on the live moms-schedule new-task form, when the due date is before the start date, the inline sentence "Due date is before the start date" shows and Save does nothing; see docs/GUIDED_ERRORS_LIVE_RESULTS.md, SCH1): on this form Save does nothing after the fault is shown.
+  // KNOWN OPEN PRODUCT DEFECT, recorded as K14 in docs/KNOWN_ISSUES.md (defect text:on the live moms-schedule new-task form, when the due date is before the start date, the inline sentence "Due date is before the start date" shows and Save does nothing; see docs/GUIDED_ERRORS_LIVE_RESULTS.md, SCH1): on this form Save does nothing after the fault is shown.
   // The assertions below are the CORRECT behaviour, so this test fails while the defect exists. It is quarantined with test.fixme and documents the defect; remove the fixme when the defect is fixed.
   test.fixme("SCH1 new task: a due date before the start date is explained, the title stays, the corrected task is stored", async ({ page }) => {
     const project = await createAuditProject(page.request, "task-dates");

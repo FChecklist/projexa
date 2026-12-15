@@ -15,3 +15,4 @@
 | K9 | Owner-only Sumeet rows R-A1, R-A2, R-A3, R-A5, R-A7 | BLOCKERS | Owner | Owner-only |
 | K10 | Live database app_versions table is missing in the Projexa database | ops-register BLOCKERS 3 | Owner (table creation is a live write) | Owner-only |
 | K11 | CI test job failing on PR 509 (earlier keyboard test timeout) | projects/P08/CURRENT_STATUS.md | Builder | Open, state UNKNOWN |
+| K14 | SCH1: on the new-task form, a due date before the start date shows the inline sentence, and Save does nothing (the title stays; nothing is saved). The submit-time check at ScheduleTaskCreateClient.tsx (checked submit block) is present and asserted in CI by src/lib/pr492-audit-fixes.test.ts. The e2e spec is quarantined as test.fixme in e2e/guided-g3-moms-schedule.spec.ts (SCH1). | docs/GUIDED_ERRORS_LIVE_RESULTS.md (SCH1, 13 Dec 2026); PR 492 | Builder (product fix, then remove the test.fixme) | Open |

@@ -149,7 +149,7 @@ test("I-09 the server is down at the moment of import: the panel and Try again; 
   expect((list.boqs ?? []).filter((b) => b.title === title)).toHaveLength(1);
 });
 
-test("I-10 Make a project from a file: a PDF is refused beside the box and in the panel; Read the file stays off", async () => {
+test("I-10 Make a project from a file: a ZIP is refused beside the box and in the panel (the input is a zip, not a PDF; no PDF case); Read the file stays off", async () => {
   const page = S.page;
   await page.goto("/projects/from-file");
   await expect(page.getByTestId("doc-file")).toBeVisible({ timeout: 60_000 });

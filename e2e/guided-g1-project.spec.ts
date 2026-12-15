@@ -127,7 +127,7 @@ test("P-05 Fix-it trip and the way back: 'Check the project list' leaves the for
   await expect.poll(async () => (await projectNames(page)).includes(name), { timeout: 60_000 }).toBe(true);
 });
 
-test("P-06 signed out while typing: 'Sign in again' goes to the sign-in page carrying the New Project address, and the form comes back with the values kept", async () => {
+test("P-06 signed out while typing: the 'Sign in again' link href carries the New Project address (href only; the redirect after the click is NOT followed), and the form comes back with the values kept", async () => {
   const page = S.page;
   await openNew(page);
   const name = `${AUDIT} signed out`;
