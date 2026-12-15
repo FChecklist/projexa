@@ -39,7 +39,7 @@ export function hasDueBeforeStartSubmitGuard(src: string): boolean {
   return /!isMilestone\s*&&\s*due\s*&&\s*start\s*&&\s*due\s*<\s*start/.test(body) && /fault\(\s*"TASK_DATES_ORDER"/.test(body);
 }
 
-describe("PR 492 version rule (owner decision, 0.3.1 on package.json and CHANGELOG only)", () => {
+describe("PR 492 version rule (0.3.1 is a placeholder on package.json and CHANGELOG; the owner has NOT decided PATCH or MINOR)", () => {
   test("package.json version matches the top CHANGELOG heading (0.3.1)", () => {
     const pkg = JSON.parse(read("package.json")) as { version: string };
     const top = /^## (\d+\.\d+\.\d+)\b/m.exec(read("CHANGELOG.md"));
