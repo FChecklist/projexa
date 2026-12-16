@@ -81,3 +81,17 @@ describe("server text is inserted literally (round 5 m3)", () => {
     );
   });
 });
+
+// Round 6 (item 4): one pass over the template. Server text that contains a placeholder name is not filled a second time.
+describe("the fill is a single pass (round 6 item 4)", () => {
+  test("a server sentence containing '{serverMessage}' comes out literally", () => {
+    expect(
+      render("materials-issue-more-than-stock-server", {
+        status: 400,
+        apiPath: "/api/materials/issues",
+        serverMessage: "Only {serverMessage} on hand",
+        route: "/materials/issues/new",
+      }),
+    ).toBe("Only {serverMessage} on hand. Nothing was saved.");
+  });
+});

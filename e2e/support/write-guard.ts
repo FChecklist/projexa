@@ -109,3 +109,21 @@ export function requireSyncTargetConfirmed(syncBase: string, env: Record<string,
   if (confirmed !== ref) throw new Error(`sync target ${ref} is not the owner-confirmed ref named in ${SYNC_CONFIRMED_ENV}; refusing to write. See K17.`);
   return ref;
 }
+
+// PR 492 round 6 (audit A final-2 M1). The real-network specs (audit37-real-*, ai-link-mint, r41 and r82 env1) write to, or read from,
+// Supabase projects directly. Each names the project refs it touches, and each ref must be listed by the owner in AUDIT37_CONFIRMED_REFS
+// (comma separated). Unset = refused. This is the spec-level refusal; the sync host also has its own check above (K17).
+export const CONFIRMED_REFS_ENV = "AUDIT37_CONFIRMED_REFS";
+export const PROJECT_REFS = {
+  PCRJML_SYNC_AND_VERIDIAN: "pcrjmlpuqsbocqfwoxod", // the sync host (K17); the registry lists it as the compliance-tracker (CMPL) database
+  PROJEXA_AUTH: "evpckeuxgvahguwsaeul", // the PROJEXA auth and tenant project (PROJECTS.json:23)
+} as const;
+
+export function requireConfirmedRefs(refs: readonly string[], env: Record<string, string | undefined> = process.env): readonly string[] {
+  const listed = (env[CONFIRMED_REFS_ENV] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const missing = refs.filter((r) => !listed.includes(r));
+  if (missing.length > 0) {
+    throw new Error(`project ref(s) ${missing.join(", ")} not owner-confirmed, see K17 (docs/KNOWN_ISSUES.md). Set ${CONFIRMED_REFS_ENV} to the confirmed refs only after the owner confirms them. Refusing to run.`);
+  }
+  return refs;
+}
