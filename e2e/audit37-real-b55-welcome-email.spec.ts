@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { signInByCode, realTestCodeFor } from "./support/sign-in";
 import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { PROJECT_REFS, requireConfirmedRefs } from "./support/write-guard";
+// PR 492 round 6: the refs this spec writes to or reads from must be owner-confirmed (K17). Refused at load otherwise.
+requireConfirmedRefs([PROJECT_REFS.PCRJML_SYNC_AND_VERIDIAN, PROJECT_REFS.PROJEXA_AUTH]);
 
 // AUDIT-100 B55 ("the invite e-mail carries a personalised AI prompt"), END TO END against the REAL backend (playwright.audit37-real.config.ts):
 // a production build of PROJEXA served by `next start`, the real PROJEXA Supabase project (Auth, public.accept_org_invite), the real

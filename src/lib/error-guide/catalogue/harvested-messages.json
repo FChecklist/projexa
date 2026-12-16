@@ -6475,5 +6475,12 @@
   "where": [
    "projexa:src/lib/supabase/auth-guard.ts"
   ]
+ },
+ {
+  "message": "Only 10 bags on hand",
+  "status": 400,
+  "where": [
+   "upstream stock service (the message text is produced there, not in this repo); projexa:src/app/api/materials/issues/route.ts:18 only passes a 400 through verbatim and documents the wording"
+  ]
  }
 ]

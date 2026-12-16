@@ -1,4 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
+import { PROJECT_REFS, requireConfirmedRefs } from "./support/write-guard";
+// PR 492 round 6: the refs this spec writes to or reads from must be owner-confirmed (K17). Refused at load otherwise.
+requireConfirmedRefs([PROJECT_REFS.PCRJML_SYNC_AND_VERIDIAN]);
 
 // SUPERSEDED 2026-09-11 (PM ruling, this session): e2e/r80-r81-r82-copilot-
 // pill-chain-env1.spec.ts (W-ROUTER-authored, on main; renamed 2026-09-12

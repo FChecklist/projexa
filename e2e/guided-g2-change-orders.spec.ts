@@ -1,10 +1,11 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "./support/guarded-test";
+import { type Page } from "@playwright/test";
 import { DEFAULT_PROJECT } from "./helpers";
 import { USERS } from "./users";
 import { apiJson, expectCompleteGuide, guidePanel, pressFixAndExpectHighlight, stamp, AUDIT_TAG } from "./support/guided-g2";
 
 // GUIDED ERRORS, GROUP G2 -- CHANGE ORDERS (create, send for e-signature). One test per way a real person can get the screens wrong.
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g2-change-orders.spec.ts   (signs in as the seeded Meridian CEO)
+// Run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 // Records are AUDIT-tagged and never deleted. A change order is approved ONLY by its signer completing the e-signature link (there is no approve button
 // and no BOQ-comparison / evidence-document field in this app), so "approve" and "approve your own work" cannot be done from these screens: see the report.
 test.use({ storageState: "playwright/.auth/ceo.json" });
@@ -130,7 +131,7 @@ test("the signer typed in the send box survives leaving the screen", async ({ pa
   await expect(page.locator("#co-signer-email")).toHaveValue("not-finished");
 });
 
-test("sending twice (second window still shows a draft): the server's refusal is explained, the status is pending approval exactly once", async ({ page, context }) => {
+(process.env.E2E_ALLOW_REAL_SEND === "1" ? test : test.skip)("sending twice (second window still shows a draft): the server's refusal is explained, the status is pending approval exactly once", async ({ page, context }) => {
   test.skip(!createdId, "needs the change order created above");
   const other = await context.newPage();
   await page.goto(`/change-orders/${createdId}`);
@@ -157,7 +158,7 @@ test("the list says so when change orders cannot be read (server down), with Try
   const listUrl = /\/api\/change-orders\?/;
   await page.route(listUrl, (route) => route.request().method() === "GET" ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "The construction data service did not respond in time." }) }) : route.continue());
   await page.goto(`/change-orders?projectId=${P}`);
-  await expectCompleteGuide(page, { id: "server-error" });
+  await expectCompleteGuide(page, { id: "net-data-service-slow" });
   await expect(page.getByTestId("guided-error-retry")).toBeVisible();
   await page.unroute(listUrl);
   await page.getByTestId("guided-error-retry").click();

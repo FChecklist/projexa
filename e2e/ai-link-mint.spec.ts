@@ -1,6 +1,9 @@
 import { test, expect, type BrowserContext, type Page, type Route } from "@playwright/test";
 import { buildProjectFixture } from "./support/boq-fixture";
 import { APP_ORIGIN, signInLocally, stubAppApis } from "./support/boq-local";
+import { PROJECT_REFS, requireConfirmedRefs } from "./support/write-guard";
+// PR 492 round 6: the refs this spec writes to or reads from must be owner-confirmed (K17). Refused at load otherwise.
+requireConfirmedRefs([PROJECT_REFS.PCRJML_SYNC_AND_VERIDIAN, PROJECT_REFS.PROJEXA_AUTH]);
 
 // PROJEXA-BUILD-002 WP-08, register row AW-405: a signed-in user opens a project, clicks "AI work link for this project", and it mints
 // immediately with the safe defaults (level 0, 7 days) and copies the link to the clipboard -- no dialog. "Change access or expiry" opens

@@ -1,6 +1,9 @@
-import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect } from "./support/guarded-test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { openLaptop, openLocal, outboxOps, projectId, serverRows } from "./support/real-backend";
 import { AUDIT, expectGuidedPanel, expectHighlighted } from "./support/guided";
+import { guardWrite, requireAudit37BaseUrl, requireSyncTargetConfirmed } from "./support/write-guard";
+import { SYNC_BASE } from "./support/real-backend";
 
 // GUIDED ERRORS, group G1 -- the laptop screens (the default for a signed-in person): New BOQ, New Revision, Line budgets and New Site Instruction in the
 // offline shell. L-xx cases. The laptop's number boxes are plain text boxes, so letters and commas CAN be typed here. Every fault: the panel, the box
@@ -13,7 +16,14 @@ let A: { context: BrowserContext; page: Page };
 let P = "";
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(1_800_000);
+  // PR 492 round 4 (audit A M1). First, before anything is opened: the laptop's outbox writes go to the sync function at SYNC_BASE
+  // (real-backend.ts; the same URL as the app's SYNC_BASE_URL in src/lib/local-first/sync-client.ts). That project is NOT
+  // owner-confirmed (KNOWN_ISSUES K17), so this refuses unless the owner names the ref in AUDIT37_SYNC_CONFIRMED_REF.
+  requireSyncTargetConfirmed(SYNC_BASE);
   A = await openLaptop(browser, "finance");
+  // Then the SITE checks, after sign-in (they need the user's org): the base URL, the allow-list host and the org (a read-only GET).
+  // This guard does NOT check the sync host; that is the check above. The route guard in guarded-test.ts sees only /api/** requests.
+  await guardWrite(A.context.request, requireAudit37BaseUrl());
   P = await projectId(A.context);
 });
 test.afterAll(async () => {
@@ -27,7 +37,7 @@ async function fill(page: Page, testId: string, text: string) {
   await box.fill(text);
 }
 async function openNew(page: Page) {
-  await openLocal(page, `/local/scope/new?projectId=${P}`, "scope-new");
+  await openLocal(page, `/local/scope/new?projectId=${P}`, "scope-new-screen", "ready"); // the New BOQ screen is data-state=ready (the list screens are "local")
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
   await expect(page.getByTestId("scope-new-screen")).toBeVisible({ timeout: 120_000 });
@@ -90,8 +100,10 @@ test("L-03 duplicate item code, unknown parent and a share over 100 on the lapto
   await fill(page, "scope-new-1-parentItemCode", "NOPE");
   await fill(page, "scope-new-1-breakdownPercentage", "180");
   await page.getByTestId("scope-new-save").click();
-  const p = await expectGuidedPanel(page, { id: "boq-code-duplicate-form" });
-  await expect(p.getByTestId("guided-error-what")).toContainText(/already used on line 1/);
+  // three faults at once: the panel leads with the sub-task's share (line 2) and says how many others are marked; the duplicate code is told in full beside its own box
+  const p = await expectGuidedPanel(page, { id: "boq-breakdown-range" });
+  await expect(p.getByTestId("guided-error-what")).toContainText(/2 other problems are marked/);
+  await expect(page.getByText(/already used on line 1/).first()).toBeVisible();
   await expect(page.locator(id(1, "itemCode"))).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator(id(1, "parentItemCode"))).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator(id(1, "breakdownPercentage"))).toHaveAttribute("aria-invalid", "true");

@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "./support/guarded-test";
+import { type Page } from "@playwright/test";
 import { AUDIT, backFromStrip, expectGuidedPanel, expectHighlighted, failOnce, makeAuditBoq, makeAuditProject, openOnline, panel, pressFix, type ProjectRef, type Session } from "./support/guided";
 
 // GUIDED ERRORS, group G1 -- one BOQ: submit, approve (own BOQ, role), delete/edit locks, budget % and vendor amounts, revise (scope reduction, faults),
@@ -241,7 +242,7 @@ test("O-15 site instruction from a BOQ: the link carries the BOQ; a .txt file is
   await page.locator("#file").setInputFiles({ name: "instruction.pdf", mimeType: "application/pdf", buffer: pdf });
   await expect(page.getByTestId("guided-error")).toHaveCount(0);
   await btn(page, /^Save/).click();
-  await expect(page).toHaveURL(/\/site-instructions\/[0-9a-f-]{8,}/, { timeout: 90_000 });
+  await expect(page).toHaveURL(/\/site-instructions\/[0-9a-z-]{16,}/, { timeout: 90_000 });
   const list = await page.request.get(`/api/site-instructions?projectId=${proj.id}`);
   const { siteInstructions } = (await list.json()) as { siteInstructions: { boqId: string | null; description: string }[] };
   expect(siteInstructions.find((s) => s.description === `${AUDIT} instruction`)?.boqId, "the instruction is linked to the BOQ").toBe(boq.id);

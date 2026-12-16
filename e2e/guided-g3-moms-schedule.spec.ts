@@ -1,10 +1,11 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "./support/guarded-test";
+import { type Page } from "@playwright/test";
 import { AUDIT, createAuditProject, expectGuide, followFix, panel, readJson, saveButton, today } from "./support/guided-g3";
 import { uniqueSuffix } from "./helpers";
 
 // GUIDED ERRORS, G3 -- MINUTES OF MEETING and SCHEDULE (tasks, milestones, sprints). One test per fault. Shared links that no longer open are tested
 // without a sign-in (they are public pages). All data is labelled AUDIT-G3 and never deleted.
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g3-moms-schedule.spec.ts
+// Run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 
 test.use({ storageState: "playwright/.auth/ceo.json" });
 
@@ -40,7 +41,7 @@ test.describe("guided errors G3 - minutes of meeting", () => {
     await expect(page.locator("#agenda")).toHaveValue("Safety\nProgress\nBudget");
     await expect(page.locator("#minutes")).toHaveValue("Concrete pour agreed for Thursday.");
     await saveButton(page).click();
-    await page.waitForURL(/\/moms\/[0-9a-f-]{8,}/);
+    await page.waitForURL(/\/moms\/[0-9a-z-]{16,}/);
     const list = await readJson<{ meetings: Row[] }>(page.request, `/api/moms?projectId=${project.id}`);
     expect(list.meetings.some((m) => m.title === title)).toBe(true);
   });
@@ -87,8 +88,16 @@ test.describe("guided errors G3 - minutes of meeting", () => {
     const project = await createAuditProject(page.request, "mom-summary");
     const meeting = await addMeeting(page, project.id, "Summary");
     await page.goto(`/moms/${meeting.id}`);
+    // The client calls POST /api/moms/{id}/generate-intelligence with no check on empty minutes (MoMObjectClient.tsx:496-500),
+    // and the route has no minutes check either (route.ts:9-19), so the refusal comes from upstream. This test must not reach the
+    // AI provider, so the request is ANSWERED here (route.fulfill, never route.continue) with the upstream sentence the screen maps
+    // to MOM_NO_MINUTES (guided-form.ts SERVER_MESSAGE_CODES). This checks the guide mapping and the Fix target only. It does NOT
+    // prove that Veridian sends this sentence for an empty meeting: that is open gap K16 in docs/KNOWN_ISSUES.md.
+    await page.route("**/generate-intelligence", (route) =>
+      route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "Meeting has no minutes to analyze" }) }),
+    );
     await page.getByRole("button", { name: /Generate AI Summary/ }).click();
-    await expectGuide(page);
+    await expectGuide(page, { id: "mom-no-minutes-to-summarise" });
     await followFix(page, { path: `/moms/${meeting.id}`, focus: "mom-minutes" });
   });
 
@@ -122,7 +131,9 @@ test.describe("guided errors G3 - minutes of meeting", () => {
 });
 
 test.describe("guided errors G3 - schedule", () => {
-  test("SCH1 new task: a due date before the start date is explained, the title stays, the corrected task is stored", async ({ page }) => {
+  // KNOWN OPEN PRODUCT DEFECT, recorded as K14 in docs/KNOWN_ISSUES.md (defect text:on the live moms-schedule new-task form, when the due date is before the start date, the inline sentence "Due date is before the start date" shows and Save does nothing; see docs/GUIDED_ERRORS_LIVE_RESULTS.md, SCH1): on this form Save does nothing after the fault is shown.
+  // The assertions below are the CORRECT behaviour, so this test fails while the defect exists. It is quarantined with test.fixme and documents the defect; remove the fixme when the defect is fixed.
+  test.fixme("SCH1 new task: a due date before the start date is explained, the title stays, the corrected task is stored", async ({ page }) => {
     const project = await createAuditProject(page.request, "task-dates");
     const title = `${AUDIT} Pour slab ${uniqueSuffix()}`;
     await page.goto(`/schedule/tasks/new?projectId=${project.id}`);

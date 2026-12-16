@@ -1,9 +1,10 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "./support/guarded-test";
+import { type Page } from "@playwright/test";
 import { DEFAULT_PROJECT } from "./helpers";
 import { apiJson, expectCompleteGuide, guidePanel, pressFixAndExpectHighlight, stamp, AUDIT_TAG } from "./support/guided-g2";
 
 // GUIDED ERRORS, GROUP G2 -- SITE INSTRUCTIONS (list, new, detail, "Add file").
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g2-site-instructions.spec.ts   (Meridian CEO; AUDIT-tagged data, never deleted)
+// Run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 test.use({ storageState: "playwright/.auth/ceo.json" });
 test.describe.configure({ mode: "serial" });
 
@@ -82,7 +83,7 @@ test("a valid instruction is saved and lands on its page; the values persisted",
   await page.locator("#toContractor").fill(to);
   await page.locator("#description").fill("created by the G2 guided-errors spec");
   await save(page).click();
-  await page.waitForURL(/\/site-instructions\/[0-9a-z-]+/, { timeout: 60_000 });
+  await page.waitForURL(/\/site-instructions\/(?!new)[0-9a-z-]+/, { timeout: 60_000 }); // not "/site-instructions/new" itself
   createdId = page.url().split("/site-instructions/")[1]!.split("?")[0]!;
   const found = (await rows(page)).find((r) => r.id === createdId);
   expect(found?.toContractor).toBe(to);

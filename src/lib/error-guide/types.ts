@@ -50,7 +50,7 @@ export type Guide = {
   };
   /** Plain words, 8 or fewer. */
   title: string;
-  /** What happened, one sentence. May contain {serverMessage}. */
+  /** What happened, one sentence. May contain {serverMessage} (mid-sentence safe) or {serverSentence} (the server sentence followed by more text: a full stop is added if it has none). */
   what: string;
   why: string;
   /** 1-4 numbered, imperative steps. */

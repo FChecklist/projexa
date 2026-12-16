@@ -1,4 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
+import { PROJECT_REFS, requireConfirmedRefs } from "./support/write-guard";
+// PR 492 round 6: the refs this spec writes to or reads from must be owner-confirmed (K17). Refused at load otherwise.
+requireConfirmedRefs([PROJECT_REFS.PCRJML_SYNC_AND_VERIDIAN]);
 
 // R-41 "Previous % / Current % / Total % columns"
 // R-42 "Previous Qty / Current Qty / Total Qty columns"

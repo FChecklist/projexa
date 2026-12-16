@@ -1,4 +1,5 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
+import { requireConfirmedRefs } from "./write-guard";
 
 // P1 (2026-10-08): the ONE way the specs sign in now that /login is "e-mail, then the 6-digit code from the e-mail" (no password, no passcode).
 //
@@ -62,6 +63,8 @@ export function realTestCodeFor(allow: string[] = []): (email: string) => Promis
     }
     const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://evpckeuxgvahguwsaeul.supabase.co";
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+    // PR 492 round 6: this call ISSUES a sign-in code in the auth store of the project named by base. Refused unless the owner confirmed that ref.
+    requireConfirmedRefs([/https:\/\/([a-z0-9]+)\.supabase\.co/.exec(base)?.[1] ?? "unknown"]);
     if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY (the PROJEXA project) is required to get a test sign-in code");
     const res = await fetch(`${base}/auth/v1/admin/generate_link`, {
       method: "POST",

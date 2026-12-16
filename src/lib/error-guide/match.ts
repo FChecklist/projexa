@@ -153,7 +153,18 @@ export type ResolvedGuide = {
 
 function fill(text: string, ctx: GuideContext): string {
   const words = (ctx.serverMessage ?? "").trim();
-  return text.replace(/\{serverMessage\}/g, words || "No reason was given.").replace(/\s+/g, " ").trim();
+  // {serverSentence} is an OPT-IN placeholder for a server sentence that is followed by more text in the same guide
+  // (audit round 3). It adds a full stop when the server sentence has none. {serverMessage} is unchanged everywhere else,
+  // because several guides put it MID-sentence ("About {serverMessage} are left."), where a stop would break the sentence.
+  // A trailing colon, semicolon or comma is not a sentence end, so it is replaced by a full stop as well.
+  const sentence = words && !/[.!?]$/.test(words) ? words.replace(/[:;,]$/, "") + "." : words;
+  // ONE pass over the template (round 6 item 4): a placeholder's value is never scanned again, so server text that itself contains
+  // "{serverMessage}" comes out literally. Replacer FUNCTIONS keep "$&" and "$1" literal (round 5 item m3).
+  return text
+    .replace(/\{(serverSentence|serverMessage)\}/g, (_m, name: string) =>
+      name === "serverSentence" ? sentence || "No reason was given." : words || "No reason was given.")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** The guide with its placeholders filled and its link worked out for this failure. */

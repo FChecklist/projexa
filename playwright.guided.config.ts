@@ -1,5 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Fail closed: the guided specs write to a live backend. There is no default base URL; the caller must name it.
+function requireBaseUrl(): string {
+  const u = process.env.AUDIT37_BASE_URL;
+  if (!u) throw new Error("Set AUDIT37_BASE_URL explicitly. The guided specs write to a live backend and have no default.");
+  return u;
+}
+
 // GUIDED ERRORS, group G1 (projects, Scope of Work / BOQ, import, baseline, budget): the specs e2e/guided-g1-*.spec.ts, run through the REAL screens as
 // the E2E Meridian test users. Against the live site (no local build, no local server):
 //   AUDIT37_BASE_URL=https://projexa-ai.com SUPABASE_SERVICE_ROLE_KEY=... bunx playwright test -c playwright.guided.config.ts [spec]
@@ -15,7 +22,7 @@ export default defineConfig({
   timeout: 300_000,
   expect: { timeout: 20_000 },
   use: {
-    baseURL: process.env.AUDIT37_BASE_URL ?? "https://projexa-ai.com",
+    baseURL: requireBaseUrl(),
     trace: "retain-on-failure",
     navigationTimeout: 90_000,
     actionTimeout: 30_000,

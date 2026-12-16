@@ -1,9 +1,10 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "./support/guarded-test";
+import { type Page } from "@playwright/test";
 import { AUDIT, createAuditProject, expectGuide, followFix, goBack, readJson, saveButton, today } from "./support/guided-g3";
 import { uniqueSuffix } from "./helpers";
 
 // GUIDED ERRORS, G3 -- LABOUR / MANPOWER. One test per fault on the roster, the single attendance form and the daily attendance sheet.
-// All data is labelled AUDIT-G3 and never deleted. Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g3-labour.spec.ts
+// All data is labelled AUDIT-G3 and never deleted. Run: // run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 
 test.use({ storageState: "playwright/.auth/ceo.json" });
 
@@ -33,7 +34,7 @@ test.describe("guided errors G3 - labour", () => {
 
     await page.locator("#dailyRate").fill("180");
     await saveButton(page).click();
-    await page.waitForURL(/\/labour\/[0-9a-f-]{8,}/);
+    await page.waitForURL(/\/labour\/[0-9a-z-]{16,}/);
     const roster = await readJson<{ roster: Worker[] }>(page.request, `/api/labour-roster?projectId=${project.id}`);
     const saved = roster.roster.find((w) => w.name === name);
     expect(saved, "the corrected worker is stored").toBeTruthy();
@@ -81,7 +82,7 @@ test.describe("guided errors G3 - labour", () => {
     await page.locator("#trade").fill("Carpenter");
     await page.locator("#dailyRate").fill("150");
     await saveButton(page).click();
-    await page.waitForURL(/\/labour\/[0-9a-f-]{8,}/);
+    await page.waitForURL(/\/labour\/[0-9a-z-]{16,}/);
     await goBack(page, "/labour/attendance/new");
     // the roster now has one person, who is chosen already; the form is usable
     await saveButton(page).click();

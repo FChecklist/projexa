@@ -1,6 +1,7 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { USERS, type UserKey } from "./../users";
 import { signInByCode, realTestCode } from "./sign-in";
+import { requireSyncTargetConfirmed } from "./write-guard";
 
 // AUDIT-100 (B7, B8, B13, B17, B18, B20, B28): shared helpers for the specs that run against the REAL backend (production build of PROJEXA on
 // :3100 + the real projexa-sync service and the real PROJEXA Supabase project). Nothing here is stubbed. Accounts are the documented E2E test org
@@ -62,6 +63,8 @@ export async function accessToken(context: BrowserContext): Promise<string> {
 
 /** One real call to the real sync service as this person (reads the SERVER, not the laptop's copy). */
 export async function serverCall<T = any>(context: BrowserContext, method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+  // PR 492 round 5 (audit A M1): the direct fetch below goes to SYNC_BASE (K17). Refused unless the owner confirms the ref.
+  requireSyncTargetConfirmed(SYNC_BASE);
   const token = await accessToken(context);
   let res: Response | undefined;
   // a flaky link (connect timeouts, resets) must not fail a row: only a transport error is retried, never an answer from the service
@@ -88,6 +91,9 @@ type Row = { id: string; version?: number; data: any; deleted?: boolean };
 
 /** Opens a fresh browser profile = one more laptop, signs the given person in and waits for the first copy of their data. */
 export async function openLaptop(browser: import("@playwright/test").Browser, who: UserKey): Promise<{ context: BrowserContext; page: Page }> {
+  // PR 492 round 5 (audit A M1): every path to the sync host is checked, not only the G1 laptop spec. Refused unless the owner names the
+  // confirmed ref in AUDIT37_SYNC_CONFIRMED_REF (K17). The laptop writes through this sync host.
+  requireSyncTargetConfirmed(SYNC_BASE);
   const context = await browser.newContext({ serviceWorkers: "allow", baseURL });
   const page = await context.newPage();
   await loginAndPrepare(page, who);
@@ -156,13 +162,13 @@ export async function projectId(context: BrowserContext): Promise<string> {
 }
 
 /** Opens a screen of the offline shell and waits until the laptop has this project's data (the first copy takes a few minutes: "not_synced" until then). */
-export async function openLocal(page: Page, path: string, testId: string): Promise<void> {
+export async function openLocal(page: Page, path: string, testId: string, wantedState = "local"): Promise<void> {
   const deadline = Date.now() + 600_000;
   for (;;) {
     await page.goto(path);
     const state = await page.getByTestId(testId).getAttribute("data-state", { timeout: 30_000 }).catch(() => null);
-    if (state === "local") return;
-    if (Date.now() > deadline) throw new Error(`${path}: the screen never reached data-state=local (last: ${state})`);
+    if (state === wantedState) return;
+    if (Date.now() > deadline) throw new Error(`${path}: the screen never reached data-state=${wantedState} (last: ${state})`);
     await page.waitForTimeout(10_000);
   }
 }

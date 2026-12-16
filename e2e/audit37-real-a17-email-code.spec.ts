@@ -1,5 +1,8 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { signInByCode, realTestCodeFor } from "./support/sign-in";
+import { PROJECT_REFS, requireConfirmedRefs } from "./support/write-guard";
+// PR 492 round 6: the refs this spec writes to or reads from must be owner-confirmed (K17). Refused at load otherwise.
+requireConfirmedRefs([PROJECT_REFS.PROJEXA_AUTH]);
 
 // AUDIT-100 A17/A18 (P1, 2026-10-08), replacing the old "forgot passcode" spec: there is no password or passcode to forget any more, so "forgot" is the
 // same e-mailed 6-digit code as every other sign-in. Against the REAL backend (see playwright.audit37-real.config.ts): a production build of PROJEXA

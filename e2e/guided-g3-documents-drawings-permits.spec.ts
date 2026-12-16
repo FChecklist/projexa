@@ -1,11 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/guarded-test";
 import { AUDIT, createAuditProject, expectGuide, followFix, panel, pdfBuffer, readJson, saveButton, today } from "./support/guided-g3";
 import { uniqueSuffix } from "./helpers";
 
 // GUIDED ERRORS, G3 -- DOCUMENTS, DRAWINGS & 3D, PERMITS. The file faults (wrong type, too big, empty, no file), the date-order fault on permits,
 // the connection-down fault, and "what I typed survives a reload". A browser never lets a page restore a chosen FILE, so after a reload the screen
 // says "choose the file again" and every other value is back. All data is labelled AUDIT-G3 and never deleted.
-// Run: PLAYWRIGHT_BASE_URL=https://projexa-ai.com bunx playwright test e2e/guided-g3-documents-drawings-permits.spec.ts
+// Run: AUDIT37_BASE_URL=https://projexa-ai.com E2E_MERIDIAN_ORG_ID=<meridian org id> SUPABASE_SERVICE_ROLE_KEY=<by name only> bunx playwright test -c playwright.live-guided.config.ts (see the PR body)
 
 test.use({ storageState: "playwright/.auth/ceo.json" });
 
@@ -28,7 +28,7 @@ test.describe("guided errors G3 - documents", () => {
     await page.locator("#document-file").setInputFiles({ name: "site-note.pdf", mimeType: "application/pdf", buffer: pdfBuffer() });
     await page.locator("#document-name").fill(name);
     await page.getByRole("button", { name: /^Save/ }).first().click();
-    await page.waitForURL(/\/documents\/[0-9a-f-]{8,}/);
+    await page.waitForURL(/\/documents\/[0-9a-z-]{16,}/);
     const list = await readJson<unknown>(page.request, `/api/documents?projectScopeId=${project.id}`);
     expect(rows(list, "documents").some((d) => d.name === name)).toBe(true);
   });
@@ -63,7 +63,7 @@ test.describe("guided errors G3 - documents", () => {
     await expect(page.locator("#document-name")).toHaveValue(name);
     await context.setOffline(false);
     await panel(page).getByTestId("guided-error-retry").click();
-    await page.waitForURL(/\/documents\/[0-9a-f-]{8,}/);
+    await page.waitForURL(/\/documents\/[0-9a-z-]{16,}/);
     const list = await readJson<unknown>(page.request, `/api/documents?projectScopeId=${project.id}`);
     expect(rows(list, "documents").some((d) => d.name === name)).toBe(true);
   });
@@ -149,7 +149,7 @@ test.describe("guided errors G3 - permits", () => {
 
     await page.locator("#endDate").fill(today(365));
     await page.getByRole("button", { name: /^Save/ }).first().click();
-    await page.waitForURL(/\/permits\/[0-9a-f-]{8,}/);
+    await page.waitForURL(/\/permits\/[0-9a-z-]{16,}/);
     const list = await readJson<unknown>(page.request, `/api/permits?projectId=${project.id}&all=true`);
     expect(rows(list, "permits").some((p) => p.name === name)).toBe(true);
   });

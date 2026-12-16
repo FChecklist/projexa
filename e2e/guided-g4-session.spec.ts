@@ -1,10 +1,11 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "./support/guarded-test";
+import { type Page } from "@playwright/test";
 import { signInByCode, realTestCode } from "./support/sign-in";
 import { USERS } from "./users";
 import { baseURL } from "./support/real-backend";
 
 // GUIDED ERRORS, group G4, part 2: SESSIONS, ORGANISATION SET-UP, INVITATIONS, PAGES THAT ARE NOT THERE / NOT ALLOWED, AI UNAVAILABLE.
-// Real Chromium, real PROJEXA (baseURL = AUDIT37_BASE_URL, default https://projexa-ai.com), the documented E2E test users (e2e/users.ts). The sign-in code
+// Real Chromium, real PROJEXA (baseURL = AUDIT37_BASE_URL; if unset, real-backend.ts falls back to localhost:3100, so there is NO production default), the documented E2E test users (e2e/users.ts). The sign-in code
 // comes from the Supabase admin API for TEST users only (SUPABASE_SERVICE_ROLE_KEY of the PROJEXA project in the environment; nothing is e-mailed).
 // Nothing is deleted and no real person's data is touched: the only thing written is a form value that is never saved.
 //   AUDIT37_BASE_URL=https://projexa-ai.com SUPABASE_SERVICE_ROLE_KEY=... bunx playwright test -c playwright.guided-g4.config.ts guided-g4-session
@@ -44,9 +45,10 @@ test.describe("G4 sessions", () => {
     await expect(field).toBeVisible({ timeout: 60_000 });
     const typed = `G4 typed before the session ended ${Date.now()}`;
     await field.fill(typed);
+    await page.locator("main textarea").first().fill("G4 question typed before the session ended"); // Save stays closed until the subject and the question are both there
 
     await context.clearCookies(); // the sign-in ends (expired, or signed out in another tab: the cookie is shared by every tab)
-    await page.locator('button[type="submit"]').first().click();
+    await page.getByRole("button", { name: /^Save/ }).first().click();
 
     const panel = page.getByTestId("guided-error").first();
     await expect(panel.getByTestId("guided-error-title")).toContainText("You were signed out", { timeout: 60_000 });

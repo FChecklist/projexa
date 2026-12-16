@@ -1,3 +1,5 @@
+import { appendFileSync } from "node:fs";
+import { guardWrite, requireAudit37BaseUrl } from "./write-guard";
 import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { USERS, type UserKey } from "../users";
 import { signInByCode, realTestCode } from "./sign-in";
@@ -10,9 +12,17 @@ import { signInByCode, realTestCode } from "./sign-in";
 // Data made here is labelled "AUDIT G1 <stamp>" and never deleted. The online screens are used (the laptop-first switch is turned OFF before the
 // page loads) unless a spec says it is about the laptop screens.
 
+// Optional audit dump: set GUIDED_DUMP_FILE to a path to record each guided-error check as one JSON line.
+// Unset (the default, and always in CI) it does nothing.
+function dumpLine(line: string): void {
+  const file = process.env.GUIDED_DUMP_FILE;
+  if (!file) return;
+  appendFileSync(file, line);
+}
+
 export const STAMP = `${Date.now()}`.slice(-8);
 export const AUDIT = `AUDIT G1 ${STAMP}`;
-export const baseURL = process.env.AUDIT37_BASE_URL ?? "https://projexa-ai.com";
+export const baseURL = requireAudit37BaseUrl();
 
 export type Session = { context: BrowserContext; page: Page };
 
@@ -51,12 +61,18 @@ export async function mainProject(page: Page): Promise<ProjectRef> {
   const { projects } = (await res.json()) as { projects: ProjectRef[] };
   const p = projects.find((x) => /meridian heights/i.test(x.name)) ?? projects[0];
   if (!p) throw new Error("this person has no project");
+  // every spec that writes starts here: refuse unless the target is provably the Meridian test org (see write-guard.ts)
+  await guardWrite(page.request, test.info().project.use.baseURL as string | undefined, { projectId: p.id, listedProjectIds: projects.map((x) => x.id) });
   return p;
 }
 
 /** An AUDIT-labelled project of its own (so a baseline or a revision made by a spec never touches the shared demo project). */
 export async function makeAuditProject(page: Page, label: string): Promise<ProjectRef> {
   const name = `${AUDIT} ${label}`;
+  // a new project is created in the signed-in org: refuse unless that org is proven to be the Meridian test org
+  await guardWrite(page.request, test.info().project.use.baseURL as string | undefined);
+  // Asked once. A retry could create a second AUDIT project (the first POST may have succeeded before the 502/503/504),
+  // so a failed POST fails the test with the real status instead of retrying it.
   const res = await page.request.post("/api/projects", { data: { name } });
   expect(res.status(), `POST /api/projects ${await res.text()}`).toBe(201);
   const body = (await res.json()) as { id: string };
@@ -68,6 +84,8 @@ export type LineSeed = { description: string; unit?: string; quantity?: number; 
 /** An AUDIT-labelled BOQ made through the API (a spec that tests a later step does not retype the form). */
 export async function makeAuditBoq(request: APIRequestContext, projectId: string, label: string, lines: LineSeed[] = [{ description: `${AUDIT} line`, unit: "m3", quantity: 10, rate: 5 }]): Promise<{ id: string; title: string }> {
   const title = `${AUDIT} ${label}`;
+  // the guard runs before this raw write (any caller, any base URL, the Meridian org only)
+  await guardWrite(request, test.info().project.use.baseURL as string | undefined);
   const res = await request.post("/api/scope", {
     data: { projectId, title, lineItems: lines.map((l) => ({ description: l.description, unit: l.unit ?? "m3", quantity: l.quantity ?? 1, rate: l.rate ?? 1, ...(l.itemCode ? { itemCode: l.itemCode } : {}) })) },
   });
@@ -109,7 +127,7 @@ export async function expectGuidedPanel(page: Page, want: PanelExpect = {}): Pro
     const txt = async (id: string) => ((await p.getByTestId(id).first().innerText().catch(() => "")) || "").split(/\s+/).join(" ").trim();
     const fix = p.getByTestId("guided-error-fix").first();
     const rec = { test: test.info().title, file: test.info().file.split("e2e").pop(), guideId: await p.getAttribute("data-guide-id"), title: await txt("guided-error-title"), what: await txt("guided-error-what"), why: await txt("guided-error-why"), where: await txt("guided-error-where"), steps: await p.getByTestId("guided-error-steps").locator("li").allInnerTexts(), fixLabel: await txt("guided-error-fix"), fixHref: await fix.getAttribute("href").catch(() => null), url: page.url() };
-    (await import("node:fs")).appendFileSync("C:/ct/auditw/guided-dump.jsonl", JSON.stringify(rec) + String.fromCharCode(10));
+    dumpLine(JSON.stringify(rec) + String.fromCharCode(10));
   }
   if (want.id) await expect(p).toHaveAttribute("data-guide-id", want.id);
   if (want.title) await expect(p.getByTestId("guided-error-title")).toContainText(want.title);
@@ -137,7 +155,7 @@ export async function backFromStrip(page: Page, label: RegExp | string): Promise
   await expect(strip, "the way-back strip").toBeVisible({ timeout: 20_000 });
   {
     const strip = ((await page.getByTestId("return-strip").innerText().catch(() => "")) || "").split(/\s+/).join(" ").trim();
-    (await import("node:fs")).appendFileSync("C:/ct/auditw/guided-dump.jsonl", JSON.stringify({ test: test.info().title, file: test.info().file.split("e2e").pop(), backStrip: strip, backLabel: ((await page.getByTestId("return-strip-back").innerText().catch(() => "")) || "").trim() }) + String.fromCharCode(10));
+    dumpLine(JSON.stringify({ test: test.info().title, file: test.info().file.split("e2e").pop(), backStrip: strip, backLabel: ((await page.getByTestId("return-strip-back").innerText().catch(() => "")) || "").trim() }) + String.fromCharCode(10));
   }
   await expect(page.getByTestId("return-strip-back")).toContainText(label);
   await page.getByTestId("return-strip-back").click();
