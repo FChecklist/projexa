@@ -56,10 +56,10 @@ const ONE_CONFLICT = {
   ],
 };
 
-function mount(revisionResponse: () => Response) {
+function mount(revisionResponse: (init?: RequestInit) => Response) {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input.toString();
-    if (url.includes("/revisions")) return revisionResponse();
+    if (url.includes("/revisions")) return revisionResponse(init);
     if (url.includes("/api/site-instructions")) return jsonRes({ siteInstruction: { id: "si-1", siNumber: 14 }, fileName: "SI-2026-014.pdf" }, 201);
     // The org's editable list, in the row shape lane I's route really returns.
     if (url.includes("/api/scope/categories")) return jsonRes({ categories: [{ id: "cat-1", name: "Civil", isActive: true }] });
@@ -158,5 +158,25 @@ describe("ScopeReviseClient site instruction (D-27)", () => {
     fireEvent.click(getByRole("button", { name: "Save" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/scope/boq-2"));
     expect(urls.some((u) => u.includes("site-instructions"))).toBe(false);
+  });
+
+  // R-98 (PRJX, change CHG-PRJX-20261217-R98, 2026-12-17, test-only): the BOQ's
+  // current lines must travel with the revision, so a scope change is recorded
+  // against the real BOQ lines. Plain-English: the screen sends the lines the
+  // person sees (item code, quantity, rate). Writing the new BOQ version is done
+  // by the VERIDIAN service behind /revisions; this test checks what the screen
+  // sends, not that service's own write.
+  test("R-98: saving a revision sends the BOQ's current lines to /revisions, so the change is recorded against them", async () => {
+    push.mockClear();
+    const bodies: Array<{ lineItems?: Array<{ itemCode?: string; quantity: number; rate: number }> }> = [];
+    const { findByText, getByRole } = mount((init) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return jsonRes({ id: "boq-2", projectId: "proj-1" }, 201);
+    });
+    await findByText(/New Revision — from/);
+    fireEvent.click(getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/scope/boq-2"));
+    expect(bodies.length).toBe(1);
+    expect(bodies[0].lineItems).toEqual(expect.arrayContaining([expect.objectContaining({ itemCode: "R60SK-A", quantity: 20, rate: 10 })]));
   });
 });
