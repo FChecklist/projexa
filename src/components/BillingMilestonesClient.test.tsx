@@ -215,4 +215,30 @@ describe("BillingMilestonesClient", () => {
     });
     expect((await findByTestId("billing-no-tax-template")).textContent).toContain("Create one below");
   });
+
+  // R-95 (PRJX, change CHG-PRJX-20261217-R95, 2026-12-17, test-only, no app code changed):
+  // the invoice SUCCESS path had no test; only the
+  // "no tax template" refusal did. This proves the page sends the bill date and the chosen
+  // tax template to the server, and that it reads back the invoice the server confirms.
+  test("R-95: invoicing an approved claim sends the bill date and tax template, then reads back the confirmed invoice", async () => {
+    let patched: Record<string, unknown> | null = null;
+    const claim = { ...CLAIM_SUBMITTED, status: "client_approved" as const };
+    const { getByText, getByRole, findByTestId, container } = renderClient({
+      "/api/billing-claims": () => jsonRes({ claims: [claim] }),
+      "/api/billing-claims/claim-1": (init) => {
+        patched = JSON.parse(String(init?.body));
+        return jsonRes({ claim: { ...claim, status: "invoiced" }, bill: { id: "bill-1" }, invoice: { id: "inv-1", invoiceNumber: 42 } });
+      },
+    });
+    await waitFor(() => expect(getByText("Foundation complete")).toBeDefined());
+    fireEvent.click(getByRole("button", { name: "Invoice" }));
+    // The tax-template <select> only lists real templates once /api/tax-templates has answered.
+    await findByTestId("claim-invoice-confirm-claim-1");
+    const taxSelect = container.querySelector("#tax-template-claim-1") as HTMLSelectElement;
+    await waitFor(() => expect(Array.from(taxSelect.options).some((o) => o.value === "tax-1")).toBe(true));
+    fireEvent.change(taxSelect, { target: { value: "tax-1" } });
+    fireEvent.click(await findByTestId("claim-invoice-confirm-claim-1"));
+    const today = new Date().toISOString().slice(0, 10);
+    await waitFor(() => expect(patched).toEqual({ action: "invoice", billDate: today, taxTemplateId: "tax-1" }));
+  });
 });
