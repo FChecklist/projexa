@@ -11,6 +11,14 @@ import type { ReactNode } from "react";
 /** The element id of the terms section on the landing page. */
 export const TERMS_ANCHOR_ID = "terms";
 
+/**
+ * OWNER GATE: the link is off while the draft terms section is hidden
+ * (SHOW_DRAFT_TERMS in LandingPage.tsx is false). Without this, "these terms"
+ * would link to an id that is not on the page. Set this to true in the same
+ * change that makes the terms section visible.
+ */
+export const TERMS_LINK_ENABLED = false;
+
 /** The exact words inside the approved refund sentence that become the link. */
 export const TERMS_LINK_PHRASE = "these terms";
 
@@ -21,7 +29,7 @@ export const TERMS_LINK_PHRASE = "these terms";
  */
 export function withTermsLink(text: string): ReactNode {
   const at = text.indexOf(TERMS_LINK_PHRASE);
-  if (at === -1) return text;
+  if (!TERMS_LINK_ENABLED || at === -1) return text;
   return (
     <>
       {text.slice(0, at)}

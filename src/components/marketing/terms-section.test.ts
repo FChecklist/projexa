@@ -10,7 +10,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
-import { TERMS_ANCHOR_ID, TERMS_LINK_PHRASE, withTermsLink } from "./terms-link";
+import { TERMS_ANCHOR_ID, TERMS_LINK_ENABLED, TERMS_LINK_PHRASE, withTermsLink } from "./terms-link";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
 const en = JSON.parse(readFileSync(join(ROOT, "messages", "en.json"), "utf8")) as {
@@ -63,7 +63,8 @@ describe("the terms section the refund sentence points to", () => {
 
   test("support part uses the single placeholder and invents no address", () => {
     expect(terms.supportBody).toContain("zara@projexa-ai.com");
-    expect(JSON.stringify(terms)).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    const emails = JSON.stringify(terms).match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? [];
+    expect(new Set(emails)).toEqual(new Set(["zara@projexa-ai.com"]));
   });
 
   test("uses no 'we' or 'our'", () => {
@@ -86,7 +87,14 @@ describe("the approved refund sentence and its link", () => {
     expect(en.Marketing.proof.price.guaranteeTitle).toBe(APPROVED);
   });
 
-  test("'these terms' becomes a link to the terms section, words unchanged", () => {
+  test("while the terms section is hidden, 'these terms' stays plain text (no dead link)", () => {
+    expect(TERMS_LINK_ENABLED).toBe(false);
+    for (const text of SENTENCE_HOLDERS.filter(Boolean)) {
+      expect(withTermsLink(text)).toBe(text);
+    }
+  });
+
+  (TERMS_LINK_ENABLED ? test : test.skip)("'these terms' becomes a link to the terms section, words unchanged", () => {
     for (const text of SENTENCE_HOLDERS.filter(Boolean)) {
       const anchors = collectAnchors(withTermsLink(text));
       expect(anchors.length).toBe(1);
