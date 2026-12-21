@@ -568,6 +568,18 @@
         "cta": "Start the 30-day proof"
       }
     },
+    "terms": {
+      "draftBadge": "DRAFT, pending owner approval",
+      "heading": "Terms of service (DRAFT)",
+      "scopeTitle": "Scope",
+      "scopeBody": "These terms cover the PROJEXA service for construction and interior-design project management, as ordered by the account holder for a project.",
+      "paymentTitle": "Payment",
+      "paymentBody": "The first 30 days are the proof, with no card taken. Paid use starts on Day 31, at the price shown in the pricing section, billed quarterly in advance.",
+      "refundsTitle": "Refunds",
+      "refundsBody": "A payment is non-refundable once it is confirmed. Where a payment is taken but the service is not delivered, the account holder contacts support with the order reference, and the payment is resolved.",
+      "supportTitle": "Contact support",
+      "supportBody": "Contact support at [PROJEXA-SUPPORT-ADDRESS], quoting the order reference."
+    },
     "finalCta": {
       "heading": "PROJEXA makes work complete.",
       "body": "Every RFI answered. Every schedule slip caught early. Every change order on record. From first drawing to final handover — nothing falls through.",

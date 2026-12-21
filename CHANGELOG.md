@@ -1,5 +1,9 @@
 # Changelog — projexa
 
+## Unreleased - DRAFT terms section for the refund sentence (21 Dec 2026)
+
+- **What:** Adds a DRAFT terms section (id `terms`, heading "Terms of service (DRAFT)") to the landing page, covering scope, payment, refunds (non-refundable once confirmed) and contact support. "these terms" in the approved refund sentence now links to it; the sentence's words are unchanged. Support address is the placeholder `[PROJEXA-SUPPORT-ADDRESS]`: the owner must replace it, and approve or edit the draft, before publication. No version bump (docs/copy draft on PR 526; 0.3.1 stays the documented placeholder). Change ID: CHG-PRJX-20261221-526. Files: `messages/en.json`, `src/components/marketing/TermsSection.tsx`, `src/components/marketing/terms-link.tsx`, `src/components/marketing/Hero.tsx`, `src/components/marketing/ProofAndPricingSection.tsx`, `src/components/marketing/LandingPage.tsx`, `src/components/marketing/terms-section.test.ts`.
+
 ## 0.3.1 - guided errors: stock issue guide and record (13 Dec 2026)
 
 - **What:** Adds the guided error for issuing more stock than is in hand (`materials-issue-more-than-stock-server`) in `src/lib/error-guide/catalogue/materials.ts`, with its harvested message in `harvested-messages.json`. Adds a record of the guided-errors cases in `docs/GUIDED_ERRORS_LIVE_RESULTS.md` (no live run attached to this release).
