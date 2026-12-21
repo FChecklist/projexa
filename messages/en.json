@@ -143,7 +143,7 @@
         }
       },
       "ctaProof": "Start the 30-Day Proof",
-      "ctaSub": "No card today. Paid from Day 31. Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and we will resolve it as set out in these terms."
+      "ctaSub": "No card today. Paid from Day 31. Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms."
     },
     "problem": {
       "eyebrow": "The real cost",
@@ -550,7 +550,7 @@
         "day60": {
           "label": "Day 60",
           "title": "Payments are non-refundable once confirmed.",
-          "body": "If a payment is taken but the service is not delivered, contact support with your order reference, and we will resolve it as set out in these terms."
+          "body": "If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms."
         }
       },
       "price": {
@@ -563,7 +563,7 @@
           "Closed or paused projects: free",
           "Cancel any quarter, full data export"
         ],
-        "guaranteeTitle": "Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and we will resolve it as set out in these terms.",
+        "guaranteeTitle": "Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms.",
         "guaranteeBody": "One rule: 15 minutes a day, per project, measured the same way for every account.",
         "cta": "Start the 30-day proof"
       }
