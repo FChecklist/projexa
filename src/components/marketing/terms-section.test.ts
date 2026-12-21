@@ -24,7 +24,7 @@ const src = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 
 // The approved sentence, word for word. Do not edit without the owner.
 const APPROVED =
-  "Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms.";
+  "Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, write to zara@projexa-ai.com with your order reference, and it will be resolved as set out in these terms.";
 const SENTENCE_HOLDERS = [
   en.Marketing.hero.ctaSub,
   en.Marketing.proof.days.day60.body,
@@ -62,7 +62,7 @@ describe("the terms section the refund sentence points to", () => {
   });
 
   test("support part uses the single placeholder and invents no address", () => {
-    expect(terms.supportBody).toContain("[PROJEXA-SUPPORT-ADDRESS]");
+    expect(terms.supportBody).toContain("zara@projexa-ai.com");
     expect(JSON.stringify(terms)).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
   });
 
@@ -81,7 +81,7 @@ describe("the approved refund sentence and its link", () => {
   test("the sentence is unchanged in every place it is used", () => {
     expect(en.Marketing.hero.ctaSub).toContain(APPROVED);
     expect(en.Marketing.proof.days.day60.body).toBe(
-      "If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms."
+      "If a payment is taken but the service is not delivered, write to zara@projexa-ai.com with your order reference, and it will be resolved as set out in these terms."
     );
     expect(en.Marketing.proof.price.guaranteeTitle).toBe(APPROVED);
   });

@@ -143,7 +143,7 @@
         }
       },
       "ctaProof": "Start the 30-Day Proof",
-      "ctaSub": "No card today. Paid from Day 31. Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms."
+      "ctaSub": "No card today. Paid from Day 31. Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, write to zara@projexa-ai.com with your order reference, and it will be resolved as set out in these terms."
     },
     "problem": {
       "eyebrow": "The real cost",
@@ -550,7 +550,7 @@
         "day60": {
           "label": "Day 60",
           "title": "Payments are non-refundable once confirmed.",
-          "body": "If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms."
+          "body": "If a payment is taken but the service is not delivered, write to zara@projexa-ai.com with your order reference, and it will be resolved as set out in these terms."
         }
       },
       "price": {
@@ -563,7 +563,7 @@
           "Closed or paused projects: free",
           "Cancel any quarter, full data export"
         ],
-        "guaranteeTitle": "Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms.",
+        "guaranteeTitle": "Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, write to zara@projexa-ai.com with your order reference, and it will be resolved as set out in these terms.",
         "guaranteeBody": "One rule: 15 minutes a day, per project, measured the same way for every account.",
         "cta": "Start the 30-day proof"
       }
@@ -577,8 +577,8 @@
       "paymentBody": "The first 30 days are the proof, with no card taken. Paid use starts on Day 31, at the price shown in the pricing section, billed quarterly in advance.",
       "refundsTitle": "Refunds",
       "refundsBody": "A payment is non-refundable once it is confirmed. Where a payment is taken but the service is not delivered, the account holder contacts support with the order reference, and the payment is resolved.",
-      "supportTitle": "Contact support",
-      "supportBody": "Contact support at [PROJEXA-SUPPORT-ADDRESS], quoting the order reference."
+      "supportTitle": "Refund contact",
+      "supportBody": "Write to zara@projexa-ai.com, quoting the order reference."
     },
     "finalCta": {
       "heading": "PROJEXA makes work complete.",

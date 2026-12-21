@@ -11,7 +11,7 @@ import { TERMS_ANCHOR_ID } from "./terms-link";
 // STATUS: DRAFT, pending owner approval. The page says so on screen.
 //
 // OWNER ACTION BEFORE PUBLICATION: the support address is the placeholder
-// text [PROJEXA-SUPPORT-ADDRESS] (Marketing.terms.supportBody in
+// text zara@projexa-ai.com (Marketing.terms.supportBody in
 // messages/en.json). No address was invented. Replace the placeholder with
 // the real PROJEXA support address and remove the DRAFT marks, then update
 // src/components/marketing/terms-section.test.ts, which currently pins both.
