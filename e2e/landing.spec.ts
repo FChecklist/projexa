@@ -62,7 +62,7 @@ test.describe("landing page (English) -- v4 content merge + lead capture", () =>
     await expect(page.getByText("Customised, free")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Payments are non-refundable once confirmed.", exact: true })).toBeVisible();
     await expect(page.getByText("USD 100")).toBeVisible();
-    await expect(page.getByText("Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and we will resolve it as set out in these terms.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Payments are non-refundable once confirmed. If a payment is taken but the service is not delivered, contact support with your order reference, and it will be resolved as set out in these terms.", { exact: true })).toBeVisible();
 
     // No claim CLAIMS_RESOLUTION.md marked MISSING ships as literal copy.
     await expect(page.getByText("WhatsApp groups needed", { exact: false })).toHaveCount(0);
