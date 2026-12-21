@@ -123,7 +123,8 @@ describe("attaching a file", () => {
     await act(async () => void fireEvent.click(screen.getByTestId("doc-create")));
     await waitFor(() => expect(screen.getByTestId("doc-created")).toBeTruthy());
     expect(client.submits[1]).toMatchObject({ mode: "create", acknowledgeQuestions: false });
-    expect(screen.getByTestId("region").textContent).toContain("Project created from boq.xlsx [Open the project /dashboard/project?projectId=proj-5]");
+    // the shell message is posted by an effect just after the created panel shows, so wait for it instead of reading it at once
+    await waitFor(() => expect(screen.getByTestId("region").textContent).toContain("Project created from boq.xlsx [Open the project /dashboard/project?projectId=proj-5]"));
     expect(document.querySelector('[data-kind="saved"]')).toBeTruthy();
   });
 
