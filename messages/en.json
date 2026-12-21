@@ -576,7 +576,7 @@
       "paymentTitle": "Payment",
       "paymentBody": "The first 30 days are the proof, with no card taken. Paid use starts on Day 31, at the price shown in the pricing section, billed quarterly in advance.",
       "refundsTitle": "Refunds",
-      "refundsBody": "A payment is non-refundable once it is confirmed. Where a payment is taken but the service is not delivered, the account holder contacts support with the order reference, and the payment is resolved.",
+      "refundsBody": "A payment is non-refundable once it is confirmed. Where a payment is taken but the service is not delivered, the account holder writes to zara@projexa-ai.com with the order reference, and the payment is resolved.",
       "supportTitle": "Refund contact",
       "supportBody": "Write to zara@projexa-ai.com, quoting the order reference."
     },
