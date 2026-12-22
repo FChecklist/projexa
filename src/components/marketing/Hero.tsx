@@ -3,6 +3,7 @@ import { ArrowRight, GanttChartSquare, Wallet, MessageCircleQuestion, ShieldAler
 import { getTranslations } from "next-intl/server";
 import type { MarketingLocaleProps } from "./marketing-locale";
 import { Button } from "@/components/ui/button";
+import { withTermsLink } from "./terms-link";
 
 const STAT_CHIP_KEYS = ["coordination", "productivity", "savings"] as const;
 
@@ -99,7 +100,7 @@ export async function Hero({ locale }: MarketingLocaleProps) {
                 <Link href="#contact">{t("ctaTalk")}</Link>
               </Button>
             </div>
-            <p className="mt-3 font-mono text-[11px] text-px-ink3">{t("ctaSub")}</p>
+            <p className="mt-3 font-mono text-[11px] text-px-ink3">{withTermsLink(t("ctaSub"))}</p>
           </div>
 
           {/* Right: dashboard preview mockup -- a paper statement, gold-framed, on the page */}

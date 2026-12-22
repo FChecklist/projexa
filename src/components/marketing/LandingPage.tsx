@@ -8,6 +8,11 @@ import { ValueSection } from "./ValueSection";
 import { ROISection } from "./ROISection";
 import { SelfCoordinationSection } from "./SelfCoordinationSection";
 import { ProofAndPricingSection } from "./ProofAndPricingSection";
+import { TermsSection } from "./TermsSection";
+
+// OWNER GATE: the draft terms text has not been approved by the owner, so it stays hidden.
+// Set this to true only after the owner approves the text and the support mailbox is live.
+const SHOW_DRAFT_TERMS = false;
 import { FounderSection } from "./FounderSection";
 import { FinalCTA } from "./FinalCTA";
 import { MarketingFooter } from "./MarketingFooter";
@@ -38,6 +43,7 @@ export function LandingPage({ locale }: MarketingLocaleProps) {
       <ROISection locale={locale} />
       <SelfCoordinationSection locale={locale} />
       <ProofAndPricingSection locale={locale} />
+      {SHOW_DRAFT_TERMS && <TermsSection locale={locale} />}
       <FounderSection locale={locale} />
       <FinalCTA locale={locale} sourcePage="home" />
       <MarketingFooter locale={locale} />

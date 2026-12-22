@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { MarketingLocaleProps } from "./marketing-locale";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "./Reveal";
+import { withTermsLink } from "./terms-link";
 
 // New section, merged from the v4 standalone preview
 // (website/projexa-ai-com-v4/index.html, S12.A.A3/A4): the 30-day proof
@@ -42,7 +43,7 @@ export async function ProofAndPricingSection({ locale }: MarketingLocaleProps) {
               <div className="h-full rounded-2xl border border-border bg-card p-6 shadow-card">
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary">{t(`days.${day}.label`)}</p>
                 <h3 className="mt-2 font-heading text-lg font-semibold text-foreground">{t(`days.${day}.title`)}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`days.${day}.body`)}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{withTermsLink(t(`days.${day}.body`))}</p>
               </div>
             </Reveal>
           ))}
@@ -64,7 +65,7 @@ export async function ProofAndPricingSection({ locale }: MarketingLocaleProps) {
             ))}
           </ul>
           <div className="border-l-2 border-primary pl-4">
-            <p className="font-heading text-sm font-semibold text-foreground">{t("price.guaranteeTitle")}</p>
+            <p className="font-heading text-sm font-semibold text-foreground">{withTermsLink(t("price.guaranteeTitle"))}</p>
             <p className="mt-1 text-sm text-muted-foreground">{t("price.guaranteeBody")}</p>
           </div>
         </Reveal>
