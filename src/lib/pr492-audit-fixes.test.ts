@@ -39,12 +39,17 @@ export function hasDueBeforeStartSubmitGuard(src: string): boolean {
   return /!isMilestone\s*&&\s*due\s*&&\s*start\s*&&\s*due\s*<\s*start/.test(body) && /fault\(\s*"TASK_DATES_ORDER"/.test(body);
 }
 
-describe("PR 492 version rule (0.3.1 is a placeholder on package.json and CHANGELOG; the owner has NOT decided PATCH or MINOR)", () => {
-  test("package.json version matches the top CHANGELOG heading (0.3.1)", () => {
+// OD-11 (CHG-PRJX-20261223-OD11, 23 Dec 2026): the next release on top of 0.3.1 is the
+// minor bump 0.4.0 (a new feature: master-list dropdowns). The rule this test guards is
+// unchanged -- package.json must match the top CHANGELOG heading -- only the number moved,
+// and the 0.3.1 entry is still in CHANGELOG.md below it (asserted).
+describe("PR 492 version rule (package.json matches the top CHANGELOG heading; 0.3.1 stays recorded below 0.4.0)", () => {
+  test("package.json version matches the top CHANGELOG heading (0.4.0)", () => {
     const pkg = JSON.parse(read("package.json")) as { version: string };
     const top = /^## (\d+\.\d+\.\d+)\b/m.exec(read("CHANGELOG.md"));
-    expect(top?.[1]).toBe("0.3.1");
-    expect(pkg.version).toBe("0.3.1");
+    expect(top?.[1]).toBe("0.4.0");
+    expect(pkg.version).toBe("0.4.0");
+    expect(read("CHANGELOG.md")).toMatch(/^## 0\.3\.1 /m);
   });
 
 });
