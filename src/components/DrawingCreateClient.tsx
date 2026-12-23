@@ -19,6 +19,10 @@
 // the same "Save (Name, File)" form /labour/new uses, and the file field
 // filters what can be chosen by Kind instead of accepting anything and failing
 // server-side.
+//
+// Project Code: PRJX | Version: 0.4.0 (documented, not deployed) | Change ID: CHG-PRJX-20261223-OD11 | Date: 2026-12-23
+// OD-11 (owner UX standard row J1, rule R2): Discipline is a dropdown fed from a short master
+// list (src/lib/master-lists.ts) with "+ Add new…", instead of a typed box.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GuidedError, GuidedSubmitFailure } from "@/components/GuidedError";
@@ -29,6 +33,8 @@ import { ObjectScreen, type FieldMessage } from "@fchecklist/veridian-ui-kit/scr
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import MasterListField from "@/components/MasterListField";
+import { useDisciplineOptions } from "@/hooks/use-master-lists";
 import Link from "next/link";
 import { PROJECT_LIST_UNAVAILABLE_REASON, projectListFailureBanner } from "@/lib/project-selection-banners";
 import { setScreenMessage } from "@/lib/screen-message";
@@ -224,6 +230,8 @@ export default function DrawingCreateClient({
   const [resolvedName, setResolvedName] = useState<string | undefined>(projectName);
   const [loadError, setLoadError] = useState<string | null>(projectError ?? null);
   const [retrying, setRetrying] = useState(false);
+  // OD-11: the Discipline list for the project this drawing lands on.
+  const disciplines = useDisciplineOptions(resolvedId);
 
   // R67 D-72 (lane D0, folded in). This screen's own handler called fetch()
   // with NO signal, so a hung upstream left Save spinning forever and a
@@ -465,7 +473,11 @@ export default function DrawingCreateClient({
             Choosing Current supersedes the drawing with the same Drawing No. that people are building from today.
           </p>
         </div>
-        <div className="space-y-1.5"><Label htmlFor="discipline">Discipline (optional)</Label><Input id="discipline" value={discipline} onChange={(e) => setDiscipline(e.target.value)} placeholder="Architectural, Structural, MEP..." /></div>
+        {/* OD-11 (CHG-PRJX-20261223-OD11, row J1, rule R2): was a typed box with the
+            placeholder "Architectural, Structural, MEP...". Now a dropdown of the usual
+            disciplines plus every discipline already used on this project, with "+ Add new…".
+            The value sent is the same plain text as before. */}
+        <MasterListField id="discipline" label="Discipline (optional)" value={discipline} onChange={setDiscipline} options={disciplines} addPlaceholder="Type the new discipline" />
         {/* R67 D-09: was an underlined text button reading "Use an external
             link instead" -- a toggle whose current state you had to infer
             from the label of the thing it would do next. Two labelled

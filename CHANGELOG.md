@@ -1,5 +1,15 @@
 # Changelog — projexa
 
+## 0.4.0 - OD-11: vendor Type, vendor Trade and drawing Discipline are dropdowns (23 Dec 2026, not deployed)
+
+- **What:** Vendor Type and Trade (New Vendor and the vendor's Edit) and drawing Discipline (New Drawing and the drawing's Edit) were typed boxes. Each is now a dropdown: "Not set", a short list of usual answers, every answer the company has already saved, and "+ Add new…" for a new one (then a typed box, with "Choose from the list" to go back). The dropdown is 44 px high.
+- **Why:** Owner decision OD-11, option A (23 Dec 2026), from the UX review (row J1, rule R2: a choice instead of typing).
+- **Stored data keeps its shape:** the same plain text in the same field (`vendorType`, `trade`, `discipline`). An old typed value is offered as an entry in the list, and a record holding a value that is not in the list still shows it, selected, when Edit opens. No database change and no migration: the list is the starter list in `src/lib/master-lists.ts` plus the values already on the company's vendors (GET /api/vendors) or the project's drawings (GET /api/drawings?projectId=). A per-company list table is an owner decision (results file, OD-11 A/B).
+- **Change ID:** CHG-PRJX-20261223-OD11.
+- **Files:** `src/lib/master-lists.ts` (new), `src/hooks/use-master-lists.ts` (new), `src/components/MasterListField.tsx` (new), `src/components/VendorCreateClient.tsx`, `src/components/VendorObjectClient.tsx`, `src/components/DrawingCreateClient.tsx`, `src/components/DrawingObjectClient.tsx`, `e2e/04-vendors.spec.ts` (chooses Type and Trade instead of typing them), `package.json`, `public/version.json`, `KNOWLEDGE-MAP.md`, `CHANGELOG.md`.
+- **Tests:** `src/lib/master-lists.test.ts` (new), `src/components/MasterListField.test.tsx` (new), `src/components/VendorCreateClient.test.tsx` (new), `src/components/DrawingCreateClient.test.tsx` and `src/components/DrawingObjectClient.test.tsx` (OD-11 cases added), `src/lib/pr492-audit-fixes.test.ts` (version pin moved from 0.3.1 to 0.4.0; same rule).
+- **Version:** 0.4.0 is a minor bump on top of the 0.3.1 placeholder. Documented, not deployed.
+
 ## Unreleased - DRAFT terms section for the refund sentence (21 Dec 2026)
 
 - **What:** Adds a DRAFT terms section (id `terms`, heading "Terms of service (DRAFT)") to the landing page, covering scope, payment, refunds (non-refundable once confirmed) and contact support. "these terms" in the approved refund sentence now links to it; the sentence's words are unchanged. Support address is the placeholder `zara@projexa-ai.com`: the owner must replace it, and approve or edit the draft, before publication. No version bump (docs/copy draft on PR 526; 0.3.1 stays the documented placeholder). Change ID: CHG-PRJX-20261221-526. Files: `messages/en.json`, `src/components/marketing/TermsSection.tsx`, `src/components/marketing/terms-link.tsx`, `src/components/marketing/Hero.tsx`, `src/components/marketing/ProofAndPricingSection.tsx`, `src/components/marketing/LandingPage.tsx`, `src/components/marketing/terms-section.test.ts`.

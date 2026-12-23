@@ -10,7 +10,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 if (typeof globalThis.document === "undefined") GlobalRegistrator.register();
 
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, waitFor } from "@testing-library/react";
 
 const push = mock((_: string) => {});
 // R67 lane A merge: the real module is spread in rather than replaced. Lane A
@@ -220,6 +220,42 @@ describe("DrawingCreateClient's create form", () => {
     // Kind defaults to DWG, which has exactly one source: a file.
     expect(view.queryByLabelText("External link")).toBeNull();
     expect(view.queryByLabelText("Upload a file")).toBeNull();
+  });
+});
+
+// ─── OD-11 (CHG-PRJX-20261223-OD11, row J1, rule R2): Discipline is a choice ──
+// Fails on the old screen, where Discipline was an <input> with the placeholder
+// "Architectural, Structural, MEP...".
+describe("OD-11 DrawingCreateClient Discipline", () => {
+  test("is a dropdown of the usual disciplines with + Add new…, starting on Not set", () => {
+    const view = render(<DrawingCreateClient projectId="proj-1" projectName="Cedar Heights" projectError={null} />);
+    const field = view.getByLabelText("Discipline (optional)") as HTMLSelectElement;
+    expect(field.tagName).toBe("SELECT");
+    const texts = Array.from(field.options).map((o) => o.textContent);
+    expect(texts[0]).toBe("Not set");
+    expect(texts).toContain("Architectural");
+    expect(texts).toContain("Structural");
+    expect(texts).toContain("MEP");
+    expect(texts.at(-1)).toBe("+ Add new…");
+    expect(field.value).toBe("");
+  });
+
+  test("a discipline already used on the project's drawings is offered as an entry", async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      if (String(input).includes("/api/drawings")) {
+        return new Response(JSON.stringify({ drawings: [{ discipline: "Facade" }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Promise(() => {});
+    }) as unknown as typeof fetch;
+    const view = render(<DrawingCreateClient projectId="proj-1" projectName="Cedar Heights" projectError={null} />);
+    await waitFor(() =>
+      expect(
+        Array.from((view.getByLabelText("Discipline (optional)") as HTMLSelectElement).options).map((o) => o.textContent)
+      ).toContain("Facade")
+    );
   });
 });
 

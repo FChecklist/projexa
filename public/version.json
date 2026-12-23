@@ -1,10 +1,15 @@
 {
   "product": "PROJEXA",
-  "version": "0.3.0",
-  "releasedAt": "2026-12-11T19:02:44Z",
-  "releasedAtIST": "2026-12-12T00:32:44+05:30",
-  "commit": "f6a35976",
+  "version": "0.4.0",
+  "releasedAt": "2026-12-23T00:00:00Z",
+  "releasedAtIST": "2026-12-23T05:30:00+05:30",
+  "commit": "60423e99",
   "changes": [
+    {
+      "version": "0.4.0",
+      "releasedAt": "2026-12-23T00:00:00Z",
+      "notes": "Documented 23 Dec 2026, not deployed (set the real release time at deploy). OD-11: vendor Type, vendor Trade and drawing Discipline are dropdowns (usual answers plus the company's own saved answers, with + Add new), on the create screens and in Edit. Stored values keep their shape; old typed values stay selectable. No database change. Change CHG-PRJX-20261223-OD11. Details in CHANGELOG.md 0.4.0."
+    },
     {
       "version": "0.3.0",
       "releasedAt": "2026-12-11T19:02:44Z",
