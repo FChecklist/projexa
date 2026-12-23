@@ -38,6 +38,8 @@ import { ObjectContext } from "@/components/shell/shell-screen-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import MasterListField from "@/components/MasterListField";
+import { useDisciplineOptions } from "@/hooks/use-master-lists";
 import { fetchJson, errorMessage } from "@/lib/fetch-json";
 import { formatDate } from "@/lib/format-date";
 import { setScreenMessage, takeScreenMessage } from "@/lib/screen-message";
@@ -148,6 +150,8 @@ export default function DrawingObjectClient({ drawingId, projectId }: { drawingI
   const [mode, setMode] = useState<"display" | "edit">("display");
   const [name, setName] = useState("");
   const [discipline, setDiscipline] = useState("");
+  // OD-11: the project's Discipline list, for the edit mode.
+  const disciplines = useDisciplineOptions(d?.projectId ?? projectId);
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [acting, setActing] = useState(false);
@@ -378,15 +382,17 @@ export default function DrawingObjectClient({ drawingId, projectId }: { drawingI
               <Label htmlFor="drawing-name">Name</Label>
               <Input id="drawing-name" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="drawing-discipline">Discipline (optional)</Label>
-              <Input
-                id="drawing-discipline"
-                value={discipline}
-                onChange={(e) => setDiscipline(e.target.value)}
-                placeholder="Architectural, Structural, MEP..."
-              />
-            </div>
+            {/* OD-11 (CHG-PRJX-20261223-OD11, row J1, rule R2): the same Discipline dropdown
+                as the create screen. The drawing's own saved discipline always shows, even
+                when it is not in the list, so opening Edit never clears it. */}
+            <MasterListField
+              id="drawing-discipline"
+              label="Discipline (optional)"
+              value={discipline}
+              onChange={setDiscipline}
+              options={disciplines}
+              addPlaceholder="Type the new discipline"
+            />
           </div>
         ) : d.documentUrl && !d.isDisposed ? (
           <a href={d.documentUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] underline underline-offset-2">

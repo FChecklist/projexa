@@ -30,7 +30,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Ban } from "lucide-react";
+import MasterListField from "@/components/MasterListField";
 import { useOrgRole } from "@/hooks/use-org-role";
+import { useVendorMasterLists } from "@/hooks/use-master-lists";
 import { fetchJson, errorMessage } from "@/lib/fetch-json";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 
@@ -48,6 +50,8 @@ type PortalLink = { id: string; token: string; expiresAt: string; revokedAt: str
 export default function VendorObjectClient({ vendorId }: { vendorId: string }) {
   const router = useRouter();
   const { isIndiaOrg } = useOrgRole();
+  // OD-11 (CHG-PRJX-20261223-OD11): the company's Type and Trade lists for the edit mode.
+  const masterLists = useVendorMasterLists();
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [reviews, setReviews] = useState<QualificationReview[]>([]);
   const [checks, setChecks] = useState<SanctionCheck[]>([]);
@@ -319,8 +323,10 @@ export default function VendorObjectClient({ vendorId }: { vendorId: string }) {
         <div className="space-y-3 px-4 py-3">
           <div className="space-y-1.5"><Label>Vendor Name</Label><Input value={draft.vendorName} onChange={(e) => setDraft((d) => ({ ...d, vendorName: e.target.value }))} /></div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1.5"><Label>Type</Label><Input value={draft.vendorType} onChange={(e) => setDraft((d) => ({ ...d, vendorType: e.target.value }))} placeholder="e.g. Subcontractor" /></div>
-            <div className="space-y-1.5"><Label>Trade</Label><Input value={draft.trade} onChange={(e) => setDraft((d) => ({ ...d, trade: e.target.value }))} placeholder="e.g. Electrical" /></div>
+            {/* OD-11 (row J1, rule R2): the same dropdown as the create screen. The vendor's
+                own saved Type and Trade always show, even if they are not in the list. */}
+            <MasterListField id="vendor-edit-type" label="Type" value={draft.vendorType} onChange={(v) => setDraft((d) => ({ ...d, vendorType: v }))} options={masterLists.types} addPlaceholder="Type the new vendor type" />
+            <MasterListField id="vendor-edit-trade" label="Trade" value={draft.trade} onChange={(v) => setDraft((d) => ({ ...d, trade: v }))} options={masterLists.trades} addPlaceholder="Type the new trade" />
           </div>
           <div className="grid grid-cols-2 gap-2">
             {isIndiaOrg && <div className="space-y-1.5"><Label>GST</Label><Input value={draft.gst} onChange={(e) => setDraft((d) => ({ ...d, gst: e.target.value }))} /></div>}

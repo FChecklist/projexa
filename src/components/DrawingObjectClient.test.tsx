@@ -11,7 +11,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 if (typeof globalThis.document === "undefined") GlobalRegistrator.register();
 
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 
 const push = mock((_: string) => {});
 // R67 lane A merge: the real module is spread in rather than replaced. Lane A
@@ -156,6 +156,21 @@ describe("DrawingObjectClient", () => {
     expect(dispose.textContent).toContain("Kept under the retention policy");
     // The old wording, straight out of the schema, is gone.
     expect(document.body.textContent).not.toContain("No retention policy set");
+  });
+
+  // OD-11 (CHG-PRJX-20261223-OD11): Edit shows Discipline as a dropdown, and a drawing whose
+  // discipline was typed in the old free-text box keeps it, selected, when Edit opens.
+  test("OD-11: Edit shows Discipline as a dropdown that keeps an old typed value", async () => {
+    stubDrawing({ ...FRESH, discipline: "Facade works (old)" });
+    const view = render(<DrawingObjectClient drawingId="d1" projectId="p1" />);
+    await waitFor(() => expect(view.getByRole("heading", { name: "AR-101 Ground floor plan" })).toBeTruthy());
+    fireEvent.click(view.getByRole("button", { name: "Edit" }));
+    const field = (await waitFor(() => view.getByLabelText("Discipline (optional)"))) as HTMLSelectElement;
+    expect(field.tagName).toBe("SELECT");
+    expect(field.value).toBe("Facade works (old)");
+    const texts = Array.from(field.options).map((o) => o.textContent);
+    expect(texts).toContain("Architectural");
+    expect(texts.at(-1)).toBe("+ Add new…");
   });
 
   test("a failed load says so with the backend's own words and offers a Retry", async () => {

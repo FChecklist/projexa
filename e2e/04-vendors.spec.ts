@@ -50,8 +50,11 @@ test.describe("vendors", () => {
     await expect(page).toHaveURL(/\/vendors\/new$/);
     await expect(page.getByRole("heading", { level: 1, name: "New Vendor" })).toBeVisible();
     await fieldInput(page, "Vendor Name").fill(vendorName);
-    await fieldInput(page, "Type (optional)").fill("Subcontractor");
-    await fieldInput(page, "Trade (optional)").fill("Electrical");
+    // OD-11 (CHG-PRJX-20261223-OD11): Type and Trade are dropdowns now (they were typed
+    // boxes), so the same two values are CHOSEN from the list instead of typed. The stored
+    // values asserted below are unchanged.
+    await fieldInput(page, "Type (optional)").selectOption("Subcontractor");
+    await fieldInput(page, "Trade (optional)").selectOption("Electrical");
     await fieldInput(page, "GST (optional)").fill("29ABCDE1234F1Z5");
     await fieldInput(page, "Credit Limit (optional)").fill("500000");
 
