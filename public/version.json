@@ -1,10 +1,15 @@
 {
   "product": "PROJEXA",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "releasedAt": "2026-12-23T00:00:00Z",
   "releasedAtIST": "2026-12-23T05:30:00+05:30",
-  "commit": "60423e99",
+  "commit": "91388aa",
   "changes": [
+    {
+      "version": "0.4.1",
+      "releasedAt": "2026-12-23T00:00:00Z",
+      "notes": "Documented 23 Dec 2026, not deployed. AUD-PRJ-04: a reply to the digest e-mail now changes an item only if the sender's role may make the same change on screen; a read-only client is offered no reply action and no one-click link. No database change. Change CHG-PRJX-20261223-WO45."
+    },
     {
       "version": "0.4.0",
       "releasedAt": "2026-12-23T00:00:00Z",
