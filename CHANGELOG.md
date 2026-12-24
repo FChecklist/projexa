@@ -1,5 +1,14 @@
 # Changelog — projexa
 
+## 0.4.1 - e-mail replies obey roles (23 Dec 2026, not deployed)
+
+- **What:** A reply to the digest e-mail changes an item only if the sender's role may make the same change on screen, checked at reply time. A digest sent to a read-only client offers no reply action and no one-click link. A blocked line is logged as `role_not_permitted`, the item is not used up, and the line is kept as a note.
+- **Why:** Audit finding PRJ-04 (21 Dec 2026). Row AUD-PRJ-04, decision D-02 A.
+- **Not covered:** the sender is still matched by the From header plus the secret reply address; one-click links already sent are not re-checked by role. AUD-PRJ-03 (terms, privacy, consent wording) is not changed: it needs the owner's words.
+- **Change ID:** CHG-PRJX-20261223-WO45.
+- **Files:** `src/lib/email/digest-verb-access.ts` (new), `src/lib/email/digest.ts`, `src/app/api/email/inbound/route.ts`, `package.json`, `public/version.json`, `KNOWLEDGE-MAP.md`, `CHANGELOG.md`.
+- **Tests:** `src/lib/email/digest-verb-access.test.ts` (new), `src/app/api/email/inbound/route.test.ts`, `src/lib/email/digest-cadence.test.ts`, `src/lib/pr492-audit-fixes.test.ts` (version pin moved to 0.4.1).
+
 ## 0.4.0 - OD-11: vendor Type, vendor Trade and drawing Discipline are dropdowns (23 Dec 2026, not deployed)
 
 - **What:** Vendor Type and Trade (New Vendor and the vendor's Edit) and drawing Discipline (New Drawing and the drawing's Edit) were typed boxes. Each is now a dropdown: "Not set", a short list of usual answers, every answer the company has already saved, and "+ Add new…" for a new one (then a typed box, with "Choose from the list" to go back). The dropdown is 44 px high.
