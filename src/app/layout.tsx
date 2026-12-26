@@ -101,6 +101,11 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className={`${inter.variable} ${veridianHeadingFont.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+        {/* The small numerals mark at the top centre of every page (rule M139-ALL).
+            It sits in the root layout so no page can miss it; styles are in globals.css. */}
+        <div className="mark139" lang="hi" translate="no" aria-hidden="true">
+          <span>१३९</span>
+        </div>
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
             {children}
