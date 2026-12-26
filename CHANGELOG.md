@@ -1,5 +1,11 @@
 # Changelog — projexa
 
+## Unreleased - small mark at the top centre of every page (26 Dec 2026, not deployed)
+
+- **What:** the small numerals mark is now at the top centre of every page, placed once in the root layout.
+- **Why:** rule M139-ALL (Phase 1 point P1-139-MARK).
+- **Files:** `src/app/layout.tsx`, `src/app/globals.css`.
+
 ## 0.4.0 - OD-11: vendor Type, vendor Trade and drawing Discipline are dropdowns (23 Dec 2026, not deployed)
 
 - **What:** Vendor Type and Trade (New Vendor and the vendor's Edit) and drawing Discipline (New Drawing and the drawing's Edit) were typed boxes. Each is now a dropdown: "Not set", a short list of usual answers, every answer the company has already saved, and "+ Add new…" for a new one (then a typed box, with "Choose from the list" to go back). The dropdown is 44 px high.
