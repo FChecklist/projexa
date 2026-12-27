@@ -9,7 +9,7 @@
 // the branching, which is the part with a wrong answer in each direction, is
 // testable without a database.
 import { describe, expect, test } from "bun:test";
-import { resolveHierarchyCompanies, type CompanyMembership, type OrganizationSummary } from "./company-scope";
+import { companyReadAllowed, resolveHierarchyCompanies, type CompanyMembership, type OrganizationSummary } from "./company-scope";
 
 const MEMBERSHIP: CompanyMembership = {
   id: "org_demo",
@@ -67,5 +67,12 @@ describe("resolveHierarchyCompanies", () => {
   test("a synthesised company defaults to 'member' when the caller has no role on file", () => {
     const result = resolveHierarchyCompanies([], ORGANISATION, "org_demo", null);
     expect(result.companies[0].role).toBe("member");
+  });
+});
+
+describe("companyReadAllowed", () => {
+  test("the role in the company being read decides", () => {
+    for (const role of ["owner", "admin", "pm"]) expect(companyReadAllowed(role)).toBe(true);
+    for (const role of ["client_viewer", "site_engineer", "member"]) expect(companyReadAllowed(role)).toBe(false);
   });
 });
