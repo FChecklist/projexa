@@ -1,5 +1,16 @@
 # Changelog — projexa
 
+## Unreleased - top centre numerals mark removed (27 Dec 2026)
+
+- **What:** removes the small numerals mark added by PR 529 from every page. By owner order, PROJEXA is exempt from rule M139-ALL.
+- **Files:** `src/app/layout.tsx`, `src/app/globals.css`.
+
+## Unreleased - small mark at the top centre of every page (26 Dec 2026, not deployed)
+
+- **What:** the small numerals mark is now at the top centre of every page, placed once in the root layout.
+- **Why:** rule M139-ALL (Phase 1 point P1-139-MARK).
+- **Files:** `src/app/layout.tsx`, `src/app/globals.css`.
+
 ## 0.4.1 - e-mail replies obey roles (23 Dec 2026, not deployed)
 
 - **What:** A reply to the digest e-mail changes an item only if the sender's role may make the same change on screen, checked at reply time. A digest sent to a read-only client offers no reply action and no one-click link. A blocked line is logged as `role_not_permitted`, the item is not used up, and the line is kept as a note.
