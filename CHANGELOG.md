@@ -1,5 +1,10 @@
 # Changelog — projexa
 
+## Unreleased - top centre numerals mark removed (27 Dec 2026)
+
+- **What:** removes the small numerals mark added by PR 529 from every page. By owner order, PROJEXA is exempt from rule M139-ALL.
+- **Files:** `src/app/layout.tsx`, `src/app/globals.css`.
+
 ## Unreleased - small mark at the top centre of every page (26 Dec 2026, not deployed)
 
 - **What:** the small numerals mark is now at the top centre of every page, placed once in the root layout.
