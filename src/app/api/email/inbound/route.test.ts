@@ -3,7 +3,7 @@ import { describe, test, expect, mock } from "bun:test";
 
 const AUTH_HEADER = "Basic " + Buffer.from("wh_user:wh_pass").toString("base64");
 
-let membershipRow: { id: string; userId: string; organizationId: string } | null;
+let membershipRow: { id: string; userId: string; organizationId: string; role: string } | null;
 let profileRow: { id: string; email: string } | null;
 let deliveryRow: { id: string; organizationId: string; membershipId: string; replyToken: string } | null;
 let digestItems: Array<{ id: string; refCode: number; entityType: string; entityId: string; allowedVerbs: string[]; consumedAt: Date | null }>;
@@ -75,7 +75,7 @@ mock.module("@/lib/email/send", () => ({
 const { POST } = await import("./route");
 
 function reset() {
-  membershipRow = { id: "m1", userId: "u1", organizationId: "org1" };
+  membershipRow = { id: "m1", userId: "u1", organizationId: "org1", role: "site_engineer" };
   profileRow = { id: "u1", email: "site@example.com" };
   deliveryRow = { id: "delivery1", organizationId: "org1", membershipId: "m1", replyToken: "abc123" };
   digestItems = [
@@ -179,5 +179,32 @@ describe("POST /api/email/inbound", () => {
     const body = await res.json();
     expect(body.noted).toBe(true);
     expect(reportNoteRows).toEqual([{ organizationId: "org1", membershipId: "m1", deliveryId: "delivery1", rawText: "Also starting electrical tomorrow." }]);
+  });
+
+  test("a client_viewer's reply changes nothing and uses no item up; the text is kept as a note (AUD-PRJ-04)", async () => {
+    reset();
+    membershipRow!.role = "client_viewer";
+    const res = await POST(request({ To: "d-abc123@reply.projexa-ai.com", From: "site@example.com", TextBody: "1 done\n2 answer: yes" }));
+    const body = await res.json();
+    expect(body.applied).toBe(0);
+    expect(consumeCalls).toEqual([]);
+    expect(applyCalls).toEqual([]);
+    expect(auditLogRows.filter((r) => r.metadata.reason === "role_not_permitted")).toHaveLength(2);
+    expect(reportNoteRows).toHaveLength(1);
+  });
+
+  test("a member cannot submit a billing claim or review a submittal by reply, but can finish a to-do (AUD-PRJ-04)", async () => {
+    reset();
+    membershipRow!.role = "member";
+    digestItems = [
+      { id: "item1", refCode: 1, entityType: "todo", entityId: "todo-uuid-1", allowedVerbs: ["done", "note"], consumedAt: null },
+      { id: "item3", refCode: 3, entityType: "billing_milestone", entityId: "claim-3", allowedVerbs: ["submit"], consumedAt: null },
+      { id: "item4", refCode: 4, entityType: "submittal", entityId: "sub-4", allowedVerbs: ["approved"], consumedAt: null },
+    ];
+    const res = await POST(request({ To: "d-abc123@reply.projexa-ai.com", From: "site@example.com", TextBody: "1 done\n3 submit\n4 approved" }));
+    const body = await res.json();
+    expect(body.applied).toBe(1);
+    expect(applyCalls.map((c) => c.entityType)).toEqual(["todo"]);
+    expect(consumeCalls).toEqual([{ itemId: "item1", verb: "done" }]);
   });
 });
