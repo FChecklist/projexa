@@ -62,6 +62,10 @@ export function ConnectAuthorizeClient({ payload }: { payload: string }) {
             <li>It sees only what your own role allows, never more.</li>
             <li>It works for {LINK_DAYS} days. You can switch it off any time from your AI link settings.</li>
           </ul>
+          <p className="text-sm" data-testid="connect-return">
+            After you allow, you are sent to <strong className="break-all">{new URL(request.redirectUri).host}</strong>. The name above is chosen by the
+            tool itself, so allow only if you started this connection yourself and know this address.
+          </p>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" checked={direct} onChange={(e) => setDirect(e.target.checked)} disabled={phase === "working"} data-testid="connect-direct" />
             <span>Also let it make changes directly, without asking me each time (add, edit and delete, within my role).</span>

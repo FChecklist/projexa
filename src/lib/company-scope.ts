@@ -1,3 +1,4 @@
+import { checkApiReadAccess } from "@/lib/authz/api-read-policy";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -36,6 +37,11 @@ export type CompanyScopeContext =
 // call, since that id also selects which org's VERIDIAN API key is used
 // (see veridian-client.ts's resolveApiKey()). Without this check, a caller
 // could pass any org's UUID and read that org's construction data.
+/** Whether a company role may read that company's dashboard figures (same tier as the /dashboard-hierarchy read policy). */
+export function companyReadAllowed(role: string | null): boolean {
+  return checkApiReadAccess("GET", "/api/dashboard-hierarchy/companies", role).allowed;
+}
+
 export async function requireCompanyScope(companyId: string | null): Promise<CompanyScopeContext> {
   const ctx = await requireAuth();
   if (ctx.response || !ctx.user) {
@@ -53,6 +59,12 @@ export async function requireCompanyScope(companyId: string | null): Promise<Com
 
   if (!membership) {
     return { userId: null, companyId: null, role: null, response: NextResponse.json({ error: "Not a member of this company" }, { status: 403 }) };
+  }
+
+  // The person's role in THIS company decides, not the role in their own
+  // organisation (which the middleware read gate looks at).
+  if (!companyReadAllowed(membership.role)) {
+    return { userId: null, companyId: null, role: null, response: NextResponse.json({ error: "Forbidden: your role does not permit this action" }, { status: 403 }) };
   }
 
   return { userId: ctx.user.id, companyId, role: membership.role, response: null };
