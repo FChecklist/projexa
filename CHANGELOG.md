@@ -1,5 +1,12 @@
 # Changelog — projexa
 
+## Unreleased - conversation participant rule tightened (28 Dec 2026, not applied, not deployed)
+
+- **What:** adds a migration that tightens who may be added to a conversation, with a test that runs it on an in-memory Postgres.
+- **To do by hand:** run `drizzle/0029_conversation_participant_org_check.sql` on the database.
+- **Change ID:** CHG-PRJX-20261228-001.
+- **Files:** `drizzle/0029_conversation_participant_org_check.sql`, `src/lib/conversation-participant-policy.test.ts`, `package.json`, `bun.lock` (test-only dependency).
+
 ## Unreleased - unused Edge Function source removed (27 Dec 2026)
 
 - **What:** removes the source of an unused one-off demo maintenance function and tidies one note that referred to it. No app behaviour, database or deployment change.

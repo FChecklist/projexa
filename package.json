@@ -82,6 +82,7 @@
     "zod": "^4.0.2"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@happy-dom/global-registrator": "^20.11.1",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4",
