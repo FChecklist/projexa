@@ -41,6 +41,11 @@ export const PATCH = withTiming("PATCH", async function PATCH(request: NextReque
   if (targetError) return NextResponse.json({ error: targetError.message }, { status: 500 });
   if (!target) return NextResponse.json({ error: "Member not found" }, { status: 404 });
 
+  // Only an owner may change an owner or make someone an owner.
+  if ((target.role === "owner" || role === "owner") && ctx.role !== "owner") {
+    return NextResponse.json({ error: "Only an owner can change an owner's role or make someone an owner." }, { status: 403 });
+  }
+
   const wasOwnerOrAdmin = (ROLE_GROUPS.ORG_ADMIN as readonly string[]).includes(target.role);
   const willBeOwnerOrAdmin = (ROLE_GROUPS.ORG_ADMIN as readonly string[]).includes(role);
   if (wasOwnerOrAdmin && !willBeOwnerOrAdmin) {

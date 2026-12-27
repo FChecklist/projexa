@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/supabase/auth-guard";
 import { createClient } from "@/lib/supabase/server";
+import { fileSizeError } from "@/lib/file-limits";
 import { withTiming } from "@/lib/with-timing";
 
 const BUCKET = "work-progress-photos";
+const MAX_PHOTO_MB = 10;
 
 // Closes the disclosed gap from work-progress-queue.ts: a photo captured
 // offline is now actually uploaded once its progress entry syncs (see that
@@ -25,10 +27,17 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "file is required" }, { status: 400 });
   }
+  const tooBig = fileSizeError(file.size, MAX_PHOTO_MB);
+  if (tooBig) return NextResponse.json({ error: tooBig }, { status: 413 });
+  if (file.type && !file.type.startsWith("image/")) {
+    return NextResponse.json({ error: "Only image files can be attached as photos" }, { status: 415 });
+  }
 
   const supabase = await createClient();
   const organizationId = ctx.organizationId!;
-  const storagePath = `${organizationId}/${veridianEntryId}/${Date.now()}-${file.name}`;
+  // Only plain characters in the object path, so a name can never point outside this entry's folder.
+  const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "_").slice(-100);
+  const storagePath = `${organizationId}/${safe(veridianEntryId)}/${Date.now()}-${safe(file.name)}`;
 
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
@@ -50,6 +59,8 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
     .select()
     .single();
   if (insertError || !row) {
+    // Do not leave an uploaded file with no record (best effort).
+    await supabase.storage.from(BUCKET).remove([storagePath])?.catch(() => null);
     return NextResponse.json({ error: insertError?.message ?? "Failed to record photo attachment" }, { status: 500 });
   }
 

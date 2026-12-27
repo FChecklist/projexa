@@ -61,6 +61,10 @@ export const POST = withTiming("POST", async function POST(req: Request) {
     );
   }
 
+  if (role === "owner" && ctx.role !== "owner") {
+    return NextResponse.json({ error: "Only an owner can invite another owner." }, { status: 403 });
+  }
+
   const supabase = await createClient();
 
   // Inviting somebody who is already in this organisation would otherwise
