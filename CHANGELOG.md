@@ -1,5 +1,9 @@
 # Changelog — projexa
 
+## Unreleased - unused Edge Function source removed (27 Dec 2026)
+
+- **What:** removes the source of an unused one-off demo maintenance function and tidies one note that referred to it. No app behaviour, database or deployment change.
+
 ## Unreleased - top centre numerals mark removed (27 Dec 2026)
 
 - **What:** removes the small numerals mark added by PR 529 from every page. By owner order, PROJEXA is exempt from rule M139-ALL.
