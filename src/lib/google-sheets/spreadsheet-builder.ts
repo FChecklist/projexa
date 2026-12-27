@@ -191,7 +191,7 @@ export async function shareWithOrgMembers(spreadsheetId: string, organizationId:
         .catch((err) => {
           // One bad/typo'd member email should not abort sharing for the
           // rest of the org -- surfaced in the setup response instead.
-          console.error(`[google-sheets] failed to share with ${member.email}:`, err instanceof Error ? err.message : err);
+          console.error(`[google-sheets] failed to share with a ${member.role}:`, err instanceof Error ? err.message : err);
         })
     )
   );
