@@ -35,7 +35,7 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
   }
 
   const integration = await db.query.googleSheetsIntegration.findFirst({ where: eq(googleSheetsIntegration.organizationId, organizationId) });
-  if (!integration) return NextResponse.json({ error: "Unknown organization" }, { status: 401 });
+  if (!integration) return NextResponse.json({ error: "Invalid token" }, { status: 401 });
 
   const providedHash = Buffer.from(hashToken(token));
   const storedHash = Buffer.from(integration.webhookTokenHash);
@@ -55,6 +55,6 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
       .update(googleSheetsIntegration)
       .set({ status: "error", lastError: err instanceof Error ? err.message : "Unknown error", updatedAt: new Date() })
       .where(eq(googleSheetsIntegration.organizationId, organizationId));
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Sync failed" }, { status: 502 });
+    return NextResponse.json({ error: "Sync failed" }, { status: 502 }); // the detail is stored on the integration for the organization, not sent out
   }
 });

@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db, memberships, profiles, securityAuditLog, dailyReportNote } from "@/lib/db";
@@ -41,7 +42,11 @@ function isAuthorized(request: NextRequest): boolean {
   }
   const sep = decoded.indexOf(":");
   if (sep === -1) return false;
-  return decoded.slice(0, sep) === user && decoded.slice(sep + 1) === pass;
+  // Compared as fixed-length digests so the time taken says nothing about the credential.
+  const same = (a: string, b: string) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
+  const userOk = same(decoded.slice(0, sep), user);
+  const passOk = same(decoded.slice(sep + 1), pass);
+  return userOk && passOk;
 }
 
 type PostmarkInboundPayload = {
@@ -73,7 +78,7 @@ export async function POST(request: NextRequest) {
 
   const replyToken = extractReplyToken(payload.To);
   if (!replyToken) {
-    await logAudit("email_reply_refused", "inbound_webhook", { reason: "no_reply_token", to: payload.To ?? null });
+    await logAudit("email_reply_refused", "inbound_webhook", { reason: "no_reply_token" });
     return NextResponse.json({ ok: true }); // 200 so Postmark doesn't retry a mail we can never resolve
   }
 
@@ -94,7 +99,7 @@ export async function POST(request: NextRequest) {
   if (!fromEmail || fromEmail !== profile.email.trim().toLowerCase()) {
     // Header-match trust, not DKIM verification -- documented limitation,
     // see HANDOFF_DNS_POSTMARK_INBOUND.md. Logged, not silently dropped.
-    await logAudit("email_reply_refused", "inbound_webhook", { reason: "sender_mismatch", deliveryId: delivery.id, from: fromEmail || null });
+    await logAudit("email_reply_refused", "inbound_webhook", { reason: "sender_mismatch", deliveryId: delivery.id });
     return NextResponse.json({ ok: true });
   }
 

@@ -114,6 +114,14 @@ describe("PATCH /api/org-members/[id]", () => {
     expect(res.status).toBe(400);
   });
 
+  test("an admin cannot change an owner or make someone an owner", async () => {
+    mockCtx = ctxWithRole("admin");
+    mockTargetResult = { data: { role: "owner" }, error: null };
+    expect((await PATCH(patchRequest({ role: "member" }), { params: Promise.resolve({ id: "target1" }) })).status).toBe(403);
+    mockTargetResult = { data: { role: "member" }, error: null };
+    expect((await PATCH(patchRequest({ role: "owner" }), { params: Promise.resolve({ id: "target1" }) })).status).toBe(403);
+  });
+
   describe("last-owner/admin guard", () => {
     test("cannot demote the org's sole owner/admin to a lower role", async () => {
       mockCtx = ctxWithRole("owner");

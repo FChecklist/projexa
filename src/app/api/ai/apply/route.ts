@@ -15,6 +15,7 @@ import { withTiming } from "@/lib/with-timing";
 // record either way.
 const ALLOWED_VERBS = ["ASSIGN", "SET_DUE", "NOTE", "MARK_STATUS", "DRAFT"] as const;
 type Verb = (typeof ALLOWED_VERBS)[number];
+const MAX_PROPOSALS = 100;
 
 // PROJEXA-E2E-001 / WO-PROJEXA-AI-LINK-001 follow-up (2026-09-21) -- Bug 1
 // fix, write side. The target used to be PROJEXA's own local public.todos --
@@ -52,6 +53,7 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
 
   const body = await request.json().catch(() => ({}));
   const proposals: Proposal[] = Array.isArray(body?.proposals) ? body.proposals : [];
+  if (proposals.length > MAX_PROPOSALS) return NextResponse.json({ error: `At most ${MAX_PROPOSALS} proposals at a time` }, { status: 413 });
   const results: ApplyResult[] = [];
 
   for (const p of proposals) {
