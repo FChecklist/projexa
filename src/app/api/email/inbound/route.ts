@@ -4,6 +4,7 @@ import { db, memberships, profiles, securityAuditLog, dailyReportNote } from "@/
 import { findDeliveryByReplyToken, listDigestItemsForDelivery, consumeDigestItem } from "@/lib/services/digest-item-service";
 import { applyDigestItemVerb } from "@/lib/services/digest-item-dispatcher";
 import { parseReply } from "@/lib/email/reply-parser";
+import { permittedDigestVerbs } from "@/lib/email/digest-verb-access";
 import { sendEmail, emailTemplate } from "@/lib/email/send";
 
 // PUBLIC, unauthenticated by necessity -- this is the inbound counterpart to
@@ -23,7 +24,8 @@ import { sendEmail, emailTemplate } from "@/lib/email/send";
 // per-entity vocabulary; (4) every application is a real, single atomic
 // "claim" (consumeDigestItem) before anything is applied, so a webhook
 // retry can never double-apply; (5) every outcome -- applied, refused, or
-// unmatched -- is logged, never silently dropped.
+// unmatched -- is logged, never silently dropped; (6) the sender's role must
+// allow the same change on screen (permittedDigestVerbs).
 function isAuthorized(request: NextRequest): boolean {
   const user = process.env.POSTMARK_INBOUND_USERNAME;
   const pass = process.env.POSTMARK_INBOUND_PASSWORD;
@@ -98,8 +100,17 @@ export async function POST(request: NextRequest) {
 
   const items = await listDigestItemsForDelivery(delivery.id);
   const textBody = payload.StrippedTextReply ?? payload.TextBody ?? "";
+  // AUD-PRJ-04: the sender's role TODAY decides what this reply may change (it may
+  // have changed since the digest was sent). A verb the role may not use is taken
+  // away before parsing, so the item is not used up and the line is kept as a note.
+  const blockedRefCodes = new Set<number>();
   const parsed = parseReply(
-    items.map((i) => ({ refCode: i.refCode, entityType: i.entityType, allowedVerbs: i.allowedVerbs as string[], consumedAt: i.consumedAt })),
+    items.map((i) => {
+      const issued = i.allowedVerbs as string[];
+      const allowedVerbs = permittedDigestVerbs(i.entityType, issued, membership.role);
+      if (allowedVerbs.length < issued.length) blockedRefCodes.add(i.refCode);
+      return { refCode: i.refCode, entityType: i.entityType, allowedVerbs, consumedAt: i.consumedAt };
+    }),
     textBody
   );
 
@@ -135,7 +146,7 @@ export async function POST(request: NextRequest) {
   }
 
   for (const refusal of parsed.refused) {
-    await logAudit("email_reply_item_refused", actor, { deliveryId: delivery.id, refCode: refusal.refCode, reason: refusal.reason });
+    await logAudit("email_reply_item_refused", actor, { deliveryId: delivery.id, refCode: refusal.refCode, reason: refusal.refCode !== null && blockedRefCodes.has(refusal.refCode) && refusal.reason === "verb_not_recognized" ? "role_not_permitted" : refusal.reason });
   }
 
   if (parsed.unmatchedText) {

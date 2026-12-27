@@ -9,6 +9,7 @@ import { eq, and } from "drizzle-orm";
 import { db, memberships, organizations, profiles, todos, emailDigestRun, emailDigestDelivery, emailDigestItem } from "@/lib/db";
 import { issueEmailActionToken } from "@/lib/services/email-token-service";
 import { sendEmail, emailTemplate, REPLY_DOMAIN } from "./send";
+import { permittedDigestVerbs } from "./digest-verb-access";
 import { callVeridianResult } from "@/lib/veridian-client";
 import { listEnabledSchedules, isDue, getOrgLocalDateTime } from "./schedule-service";
 
@@ -195,7 +196,13 @@ export async function buildAndSendDigest(params: { runId: string | null; members
   if (!org || !profile) throw new Error("Could not resolve organization/profile for this membership");
 
   const collected = await collectDigestItems(membership.organizationId);
-  const numbered = collected.map((item, i) => ({ ...item, refCode: i + 1 }));
+  // AUD-PRJ-04: each person is only offered the actions their role allows. Items
+  // stay listed; a read-only person gets no reply verb and no one-click link.
+  const numbered = collected.map((item, i) => ({
+    ...item,
+    refCode: i + 1,
+    allowedVerbs: permittedDigestVerbs(item.entityType, item.allowedVerbs, membership.role),
+  }));
 
   const replyToken = randomBytes(12).toString("base64url");
   const [delivery] = await db

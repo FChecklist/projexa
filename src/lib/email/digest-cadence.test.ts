@@ -1,7 +1,7 @@
 /// <reference types="bun-types" />
 import { describe, test, expect, mock } from "bun:test";
 
-type MembershipRow = { id: string; userId: string; organizationId: string };
+type MembershipRow = { id: string; userId: string; organizationId: string; role?: string };
 type ScheduleRow = { scheduleId: string; organizationId: string; slot: string; localTime: string; timezone: string };
 
 // Deterministic control over "is this schedule due right now" -- the actual
@@ -33,6 +33,8 @@ let claimedRunIds: Array<{ organizationId: string; scheduleId: string; localDate
 let runUpdateCalls: Array<{ id: string; status: string; membershipsSent: number; membershipsFailed: number }> = [];
 
 let sendEmailCalls: Array<{ to: string; subject: string }> = [];
+let issuedItems: Array<{ entityType: string; allowedVerbs: string[] }> = [];
+let oneClickTokens = 0;
 let sendEmailImpl: (payload: { to: string }) => Promise<{ sent: boolean }> = async () => ({ sent: true });
 
 mock.module("@/lib/db", () => {
@@ -82,6 +84,7 @@ mock.module("@/lib/db", () => {
   function insertInto(table: { __t: string }) {
     return {
       values: (values: unknown) => ({
+        ...(table.__t === "emailDigestItem" ? (issuedItems.push(...(values as typeof issuedItems)), {}) : {}),
         onConflictDoNothing: () => ({
           returning: () => {
             const claimed = claimResultQueue.shift();
@@ -129,7 +132,10 @@ mock.module("@/lib/db", () => {
 });
 
 mock.module("@/lib/services/email-token-service", () => ({
-  issueEmailActionToken: async () => "raw-token",
+  issueEmailActionToken: async () => {
+    oneClickTokens++;
+    return "raw-token";
+  },
 }));
 
 mock.module("@/lib/veridian-client", () => ({
@@ -160,10 +166,32 @@ function reset() {
   claimedRunIds = [];
   runUpdateCalls = [];
   sendEmailCalls = [];
+  issuedItems = [];
+  oneClickTokens = 0;
   sendEmailImpl = async () => ({ sent: true });
 }
 
 describe("runDigestCadence", () => {
+  test("a client_viewer is issued no reply verb and no one-click link; a member is (AUD-PRJ-04)", async () => {
+    for (const [role, verbs, links] of [["client_viewer", [], 0], ["member", ["done", "note"], 1]] as const) {
+      reset();
+      enabledSchedules = [{ scheduleId: "sched1", organizationId: "org1", slot: "morning", localTime: "09:00", timezone: "Asia/Kolkata" }];
+      dueScheduleIds = new Set(["sched1"]);
+      claimResultQueue = [{ id: "run1" }];
+      const m1: MembershipRow = { id: "m1", userId: "u1", organizationId: "org1", role };
+      orgMembershipQueue = [[m1]];
+      membershipLookupQueue = [m1];
+      orgsById = { org1: { id: "org1", name: "Org One" } };
+      profilesByUserId = { u1: { id: "u1", email: "member1@example.com" } };
+      openTodosByOrg = { org1: [{ id: "t1", text: "Todo 1", dueDate: null }] };
+
+      await runDigestCadence(new Date());
+
+      expect(issuedItems.map((i) => i.allowedVerbs)).toEqual([[...verbs]]);
+      expect(oneClickTokens).toBe(links);
+    }
+  });
+
   test("a due schedule claims a run and sends every membership of that org", async () => {
     reset();
     enabledSchedules = [{ scheduleId: "sched1", organizationId: "org1", slot: "morning", localTime: "09:00", timezone: "Asia/Kolkata" }];
