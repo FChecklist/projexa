@@ -60,7 +60,11 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
     .single();
   if (insertError || !row) {
     // Do not leave an uploaded file with no record (best effort).
-    await supabase.storage.from(BUCKET).remove([storagePath])?.catch(() => null);
+    try {
+      await supabase.storage.from(BUCKET).remove([storagePath]);
+    } catch {
+      // the insert error below is the one to report
+    }
     return NextResponse.json({ error: insertError?.message ?? "Failed to record photo attachment" }, { status: 500 });
   }
 
