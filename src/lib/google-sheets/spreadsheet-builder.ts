@@ -179,7 +179,8 @@ async function applyValidationAndFormatting(spreadsheetId: string): Promise<void
 
 export async function shareWithOrgMembers(spreadsheetId: string, organizationId: string): Promise<void> {
   const drive = getDriveClient();
-  const roster = await getOrgRoster(organizationId);
+  // Sheet access is edit access, so client viewers (read-only, outside people) are not given it.
+  const roster = (await getOrgRoster(organizationId)).filter((x) => x.role !== "client_viewer");
   await Promise.all(
     roster.map((member) =>
       drive.permissions

@@ -1,7 +1,7 @@
 import { getSheetsClient } from "./client";
 import { callVeridian, VeridianApiError } from "@/lib/veridian-client";
-import { db, googleSheetsIntegration, memberships, profiles } from "@/lib/db";
-import { and, eq } from "drizzle-orm";
+import { db, googleSheetsIntegration } from "@/lib/db";
+import { eq } from "drizzle-orm";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { getOrgRoster } from "./spreadsheet-builder";
 import {
@@ -11,14 +11,11 @@ import {
   BULK_ENTRY_COLUMNS,
   BULK_EDIT_COLUMNS,
   ROLES_COLUMNS,
-  ORG_ROLES,
   STATUS_READY,
   STATUS_DONE,
   STATUS_ERROR,
 } from "./tabs";
 import { createBoqVerified, BoqCreateVerificationError } from "@/lib/services/boq-create-service";
-import { updateMemberRole, LastAdminGuardError, MemberNotFoundError } from "@/lib/services/member-role-service";
-import { ROLE_GROUPS, type OrgRole } from "@/lib/authz/roles";
 
 type Roster = { email: string; role: string }[];
 type ProjectLookup = Map<string, string>; // lowercased name -> id
@@ -72,8 +69,6 @@ function resolveProjectId(lookup: ProjectLookup, nameOrId: string): string | nul
 
 function messageOf(err: unknown): string {
   if (err instanceof BoqCreateVerificationError) return err.message;
-  if (err instanceof LastAdminGuardError) return err.message;
-  if (err instanceof MemberNotFoundError) return err.message;
   if (err instanceof VeridianApiError) {
     if (err.ruleCode) return `${err.ruleCode}${err.missing?.length ? `: ${err.missing.join(", ")}` : ""}`;
     return err.message;
@@ -341,82 +336,33 @@ async function processBulkEdit(spreadsheetId: string, organizationId: string, ro
   }
 }
 
-// getOrgRoster() (used everywhere else in this module) returns email/role
-// only -- it has no userId, because push.ts's read-only tabs never needed
-// one. Role changes DO need the underlying memberships.user_id.
-async function lookupUserIdByEmail(organizationId: string, email: string): Promise<string> {
-  const rows = await db
-    .select({ userId: memberships.userId })
-    .from(memberships)
-    .innerJoin(profiles, eq(memberships.userId, profiles.id))
-    .where(and(eq(memberships.organizationId, organizationId), eq(profiles.email, email)))
-    .limit(1);
-  if (!rows[0]) throw new MemberNotFoundError(`Member "${email}" not found`);
-  return rows[0].userId;
-}
+// Role changes are not taken from the sheet. Everyone with edit access can type any
+// e-mail into "Submitted By", so a row cannot show who asked. Change roles in PROJEXA.
+export const SHEET_ROLE_CHANGE_REFUSED = "Role changes are not taken from the sheet. Change roles in PROJEXA under team members.";
 
-async function processRoles(spreadsheetId: string, organizationId: string, roster: Roster, counters: Counters): Promise<void> {
+async function processRoles(spreadsheetId: string, counters: Counters): Promise<void> {
   const rows = await readTabRows(spreadsheetId, SHEET_TITLES.ROLES, ROLES_COLUMNS.length);
-  if (!rows.length) return;
   const col = (name: string) => ROLES_COLUMNS.indexOf(name as (typeof ROLES_COLUMNS)[number]);
-  const userIdCache = new Map<string, string>();
-
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     if ((row[col("Status")] ?? "").trim().toUpperCase() !== STATUS_READY) continue;
-
-    const submittedBy = resolveMember(roster, row[col("Submitted By (your admin email)")] ?? "");
-    // Mirrors ROLE_GROUPS.ORG_ADMIN on PATCH /api/org-members/[id] -- the
-    // webhook token alone only proves "this org's sheet," so the row's own
-    // Submitted-By identity is re-checked against the same gate the app
-    // itself would apply to a session-based request.
-    if (!submittedBy || !(ROLE_GROUPS.ORG_ADMIN as readonly string[]).includes(submittedBy.role)) {
-      await writeRow(spreadsheetId, SHEET_TITLES.ROLES, i, ROLES_COLUMNS.length, patch(row, col, { Status: STATUS_ERROR, Result: "Only an owner/admin may submit a role change (Submitted By must resolve to one)." }));
-      bump(counters, false);
-      continue;
-    }
-
-    const targetEmail = (row[col("Member Email")] ?? "").trim().toLowerCase();
-    const target = resolveMember(roster, targetEmail);
-    const newRole = (row[col("New Role")] ?? "").trim() as OrgRole;
-    if (!target) {
-      await writeRow(spreadsheetId, SHEET_TITLES.ROLES, i, ROLES_COLUMNS.length, patch(row, col, { Status: STATUS_ERROR, Result: `"${targetEmail}" is not a current member.` }));
-      bump(counters, false);
-      continue;
-    }
-    if (!ORG_ROLES.includes(newRole)) {
-      await writeRow(spreadsheetId, SHEET_TITLES.ROLES, i, ROLES_COLUMNS.length, patch(row, col, { Status: STATUS_ERROR, Result: `New Role must be one of: ${ORG_ROLES.join(", ")}.` }));
-      bump(counters, false);
-      continue;
-    }
-
-    try {
-      let userId = userIdCache.get(targetEmail);
-      if (!userId) {
-        userId = await lookupUserIdByEmail(organizationId, targetEmail);
-        userIdCache.set(targetEmail, userId);
-      }
-      await updateMemberRole(organizationId, userId, newRole);
-      await writeRow(spreadsheetId, SHEET_TITLES.ROLES, i, ROLES_COLUMNS.length, patch(row, col, { Status: STATUS_DONE, Result: `Role set to ${newRole}` }));
-      bump(counters, true);
-    } catch (err) {
-      await writeRow(spreadsheetId, SHEET_TITLES.ROLES, i, ROLES_COLUMNS.length, patch(row, col, { Status: STATUS_ERROR, Result: messageOf(err) }));
-      bump(counters, false);
-    }
+    await writeRow(spreadsheetId, SHEET_TITLES.ROLES, i, ROLES_COLUMNS.length, patch(row, col, { Status: STATUS_ERROR, Result: SHEET_ROLE_CHANGE_REFUSED }));
+    bump(counters, false);
   }
 }
 
 export async function pullChangesFromSheet(organizationId: string): Promise<Counters> {
   const integration = await getIntegration(organizationId);
   const spreadsheetId = integration.spreadsheetId;
-  const roster = await getOrgRoster(organizationId);
+  // A client viewer can only read in PROJEXA, so no row is accepted in their name.
+  const roster = (await getOrgRoster(organizationId)).filter((m) => m.role !== "client_viewer");
   const counters: Counters = { processed: 0, succeeded: 0, failed: 0 };
 
   await processNewProjects(spreadsheetId, organizationId, roster, counters);
   await processProjectUpdates(spreadsheetId, organizationId, roster, counters);
   await processBulkEntry(spreadsheetId, organizationId, roster, counters);
   await processBulkEdit(spreadsheetId, organizationId, roster, counters);
-  await processRoles(spreadsheetId, organizationId, roster, counters);
+  await processRoles(spreadsheetId, counters);
 
   if (counters.processed > 0) revalidatePath("/scope");
 
