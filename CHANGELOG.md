@@ -1,5 +1,12 @@
 # Changelog — projexa
 
+## Unreleased - starting a conversation works (28 Dec 2026, not deployed)
+
+- **What:** `POST /api/conversations` creates the conversation, adds the people and then reads it back. No database change.
+- **Why:** the call failed with database error 42501 because the new row was read back before anyone was in the conversation.
+- **Change ID:** CHG-PRJX-20261228-002.
+- **Files:** `src/app/api/conversations/route.ts`, `src/app/api/conversations/route.test.ts`.
+
 ## Unreleased - conversation participant rule tightened (28 Dec 2026, not applied, not deployed)
 
 - **What:** adds a migration that tightens who may be added to a conversation, with a test that runs it on an in-memory Postgres.
