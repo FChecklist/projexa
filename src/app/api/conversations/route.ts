@@ -1,3 +1,5 @@
+// Project PRJX | Change CHG-PRJX-20261228-002 | 28 Dec 2026
+// Lists the conversations of the signed-in person and starts new ones.
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/supabase/auth-guard";
 import { createClient } from "@/lib/supabase/server";
@@ -40,19 +42,29 @@ export const POST = withTiming("POST", async function POST(request: NextRequest)
   const participantUserIds: string[] = Array.isArray(body.participantUserIds) ? body.participantUserIds : [];
 
   const supabase = await createClient();
-  const { data: convo, error: convoError } = await supabase
+  // The database only lets a person read a conversation they are part of. A brand new one has nobody in it yet,
+  // so asking for the row back while creating it is refused (error 42501). We therefore choose the id here,
+  // create the conversation, add the people, and only then read it.
+  const conversationId = crypto.randomUUID();
+  const { error: convoError } = await supabase
     .from("conversations")
-    .insert({ organization_id: ctx.organizationId! })
-    .select()
-    .single();
-  if (convoError || !convo) return NextResponse.json({ error: convoError?.message ?? "Failed to create conversation" }, { status: 500 });
+    .insert({ id: conversationId, organization_id: ctx.organizationId! });
+  if (convoError) return NextResponse.json({ error: convoError.message }, { status: 500 });
 
   const participantRows = Array.from(new Set([ctx.user!.id, ...participantUserIds])).map((userId) => ({
-    conversation_id: convo.id,
+    conversation_id: conversationId,
     user_id: userId,
   }));
   const { error: participantsError } = await supabase.from("conversation_participants").insert(participantRows);
   if (participantsError) return NextResponse.json({ error: participantsError.message }, { status: 500 });
+
+  // The creator is now in the conversation, so the normal read rule allows this.
+  const { data: convo, error: readError } = await supabase
+    .from("conversations")
+    .select()
+    .eq("id", conversationId)
+    .single();
+  if (readError || !convo) return NextResponse.json({ error: readError?.message ?? "Failed to create conversation" }, { status: 500 });
 
   return NextResponse.json(convo, { status: 201 });
 });
