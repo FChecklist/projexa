@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, requireRole, ROLE_GROUPS, ALL_ORG_ROLES, type OrgRole } from "@/lib/supabase/auth-guard";
 import { createClient } from "@/lib/supabase/server";
+import { updateMemberRole, MemberNotFoundError, LastAdminGuardError } from "@/lib/services/member-role-service";
 import { withTiming } from "@/lib/with-timing";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -26,12 +27,6 @@ export const PATCH = withTiming("PATCH", async function PATCH(request: NextReque
 
   const supabase = await createClient();
 
-  // Last-owner/admin guard: this endpoint is the only in-product way to
-  // change a membership's role, so without this check an owner/admin could
-  // demote (or another owner/admin could be demoted/self-demote) the org's
-  // last remaining owner/admin, stranding the org with zero owners/admins
-  // and no in-product recovery path -- the exact lockout risk the PM/
-  // site-engineer role model was built to avoid, just relocated here.
   const { data: target, error: targetError } = await supabase
     .from("memberships")
     .select("role")
@@ -46,34 +41,20 @@ export const PATCH = withTiming("PATCH", async function PATCH(request: NextReque
     return NextResponse.json({ error: "Only an owner can change an owner's role or make someone an owner." }, { status: 403 });
   }
 
-  const wasOwnerOrAdmin = (ROLE_GROUPS.ORG_ADMIN as readonly string[]).includes(target.role);
-  const willBeOwnerOrAdmin = (ROLE_GROUPS.ORG_ADMIN as readonly string[]).includes(role);
-  if (wasOwnerOrAdmin && !willBeOwnerOrAdmin) {
-    const { count, error: countError } = await supabase
-      .from("memberships")
-      .select("user_id", { count: "exact", head: true })
-      .eq("organization_id", ctx.organizationId!)
-      .in("role", ROLE_GROUPS.ORG_ADMIN)
-      .neq("user_id", id);
-    if (countError) return NextResponse.json({ error: countError.message }, { status: 500 });
-    if (!count) {
-      return NextResponse.json(
-        { error: "Cannot change this member's role: every organization must keep at least one owner or admin." },
-        { status: 409 }
-      );
+  // The write goes over the server connection: the database gives signed-in users no right to update memberships.
+  // updateMemberRole limits it to this organisation and refuses to remove the last owner or admin.
+  try {
+    const member = await updateMemberRole(ctx.organizationId!, id, role as OrgRole, { exceptOwner: ctx.role !== "owner" });
+    return NextResponse.json({ member });
+  } catch (err) {
+    if (err instanceof MemberNotFoundError) return NextResponse.json({ error: err.message }, { status: 404 });
+    if (err instanceof LastAdminGuardError) return NextResponse.json({ error: err.message }, { status: 409 });
+    // P0001 is the database guard (drizzle/0032) refusing to leave the organisation without an owner or admin.
+    const e = err as { code?: string; cause?: { code?: string } };
+    if (e.code === "P0001" || e.cause?.code === "P0001") {
+      return NextResponse.json({ error: "Every organization must keep at least one owner or admin." }, { status: 409 });
     }
+    console.error("[org-members] role change failed:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Could not change this member's role. Please try again." }, { status: 500 });
   }
-
-  const { data, error } = await supabase
-    .from("memberships")
-    .update({ role })
-    .eq("organization_id", ctx.organizationId!)
-    .eq("user_id", id)
-    .select("user_id, role")
-    .maybeSingle();
-
-  // P0001 is the database guard (drizzle/0032) refusing to leave the organisation without an owner or admin.
-  if (error) return NextResponse.json({ error: error.message }, { status: error.code === "P0001" ? 409 : 500 });
-  if (!data) return NextResponse.json({ error: "Member not found" }, { status: 404 });
-  return NextResponse.json({ member: data });
 });

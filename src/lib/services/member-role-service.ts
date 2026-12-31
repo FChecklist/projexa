@@ -14,7 +14,13 @@ import { ROLE_GROUPS, type OrgRole } from "@/lib/authz/roles";
 export class MemberNotFoundError extends Error {}
 export class LastAdminGuardError extends Error {}
 
-export async function updateMemberRole(organizationId: string, targetUserId: string, role: OrgRole): Promise<{ user_id: string; role: string }> {
+export async function updateMemberRole(
+  organizationId: string,
+  targetUserId: string,
+  role: OrgRole,
+  // For a caller who is not an owner: never write over an owner, even one promoted a moment ago.
+  options: { exceptOwner?: boolean } = {}
+): Promise<{ user_id: string; role: string }> {
   const target = await db.query.memberships.findFirst({
     where: and(eq(memberships.organizationId, organizationId), eq(memberships.userId, targetUserId)),
   });
@@ -38,7 +44,11 @@ export async function updateMemberRole(organizationId: string, targetUserId: str
   const [updated] = await db
     .update(memberships)
     .set({ role })
-    .where(and(eq(memberships.organizationId, organizationId), eq(memberships.userId, targetUserId)))
+    .where(and(
+      eq(memberships.organizationId, organizationId),
+      eq(memberships.userId, targetUserId),
+      options.exceptOwner ? ne(memberships.role, "owner") : undefined
+    ))
     .returning({ user_id: memberships.userId, role: memberships.role });
 
   if (!updated) throw new MemberNotFoundError("Member not found");

@@ -11,16 +11,20 @@
 // class this whole feature exists to close, just relocated to this route.
 import { describe, expect, test, mock } from "bun:test";
 import { requireRole, ROLE_GROUPS, ALL_ORG_ROLES, type AuthContext } from "@/lib/supabase/auth-guard";
+import { memberships as realMemberships } from "@/lib/db/schema";
+import { PgDialect } from "drizzle-orm/pg-core";
+import type { SQL } from "drizzle-orm";
 
 let mockCtx: AuthContext;
-let updateEqCalls: Array<{ column: string; value: string }> = [];
-let mockUpdateResult: { data: unknown; error: { message: string } | null } = { data: { user_id: "target1", role: "pm" }, error: null };
+let updates: Array<{ role: string }> = [];
+// The values the write was limited by. The server connection skips row security, so this limit matters.
+let writeFilter: unknown[] = [];
+let mockUpdateResult: { data: { user_id: string; role: string } | null } = { data: { user_id: "target1", role: "pm" } };
 // Current stored role of the target membership (the row PATCH is about to change).
 let mockTargetResult: { data: { role: string } | null; error: { message: string } | null } = { data: { role: "member" }, error: null };
 // Count of OTHER owner/admin memberships in the org (i.e. excluding the target row).
-let mockOtherAdminCount: { count: number | null; error: { message: string } | null } = { count: 1, error: null };
-
-type Mode = "select-role" | "select-count" | "update" | null;
+let mockOtherAdminCount: { count: number } = { count: 1 };
+let writeError: (Error & { code?: string }) | null = null;
 
 mock.module("@/lib/supabase/auth-guard", () => ({
   requireAuth: async () => mockCtx,
@@ -29,33 +33,38 @@ mock.module("@/lib/supabase/auth-guard", () => ({
   ALL_ORG_ROLES,
 }));
 
+// The signed-in client only reads; it has no update here, so a write through it would fail the test.
 mock.module("@/lib/supabase/server", () => ({
-  createClient: async () => ({
-    from: () => {
-      let mode: Mode = null;
-      const chain: Record<string, unknown> = {
-        select: (_cols: string, opts?: { count?: string }) => {
-          // A trailing .select() after .update() (to shape the return value)
-          // must not clobber "update" mode back to a select-only mode.
-          if (mode !== "update") mode = opts?.count ? "select-count" : "select-role";
-          return chain;
-        },
-        update: () => {
-          mode = "update";
-          return chain;
-        },
-        eq: (column: string, value: string) => {
-          if (mode === "update") updateEqCalls.push({ column, value });
-          return chain;
-        },
-        neq: () => chain,
-        in: () => chain,
-        maybeSingle: async () => (mode === "update" ? mockUpdateResult : mockTargetResult),
-        then: (resolve: (v: unknown) => void) => resolve(mockOtherAdminCount),
-      };
-      return chain;
+  createClient: async () => {
+    const chain: Record<string, unknown> = {};
+    for (const m of ["from", "select", "eq"]) chain[m] = () => chain;
+    chain.maybeSingle = async () => mockTargetResult;
+    return chain;
+  },
+}));
+
+// The server connection, which now does the write.
+mock.module("@/lib/db", () => ({
+  memberships: realMemberships,
+  db: {
+    query: {
+      memberships: {
+        findFirst: async () => mockTargetResult.data ?? undefined,
+        findMany: async () => Array.from({ length: mockOtherAdminCount.count }, () => ({})),
+      },
     },
-  }),
+    update: () => ({
+      set: (values: { role: string }) => ({
+        where: (condition: SQL) => (writeFilter = new PgDialect().sqlToQuery(condition).params, {
+          returning: async () => {
+            if (writeError) throw writeError;
+            updates.push(values);
+            return mockUpdateResult.data ? [mockUpdateResult.data] : [];
+          },
+        }),
+      }),
+    }),
+  },
 }));
 
 const { PATCH } = await import("./route");
@@ -74,23 +83,21 @@ function patchRequest(body: unknown) {
 describe("PATCH /api/org-members/[id]", () => {
   test("owner can reassign another member's role", async () => {
     mockCtx = ctxWithRole("owner");
-    updateEqCalls = [];
+    updates = [];
     mockTargetResult = { data: { role: "member" }, error: null };
-    mockUpdateResult = { data: { user_id: "target1", role: "pm" }, error: null };
+    mockUpdateResult = { data: { user_id: "target1", role: "pm" } };
     const res = await PATCH(patchRequest({ role: "pm" }), { params: Promise.resolve({ id: "target1" }) });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.member).toEqual({ user_id: "target1", role: "pm" });
-    expect(updateEqCalls).toEqual([
-      { column: "organization_id", value: "org1" },
-      { column: "user_id", value: "target1" },
-    ]);
+    expect(updates).toEqual([{ role: "pm" }]);
+    expect(writeFilter).toEqual(["org1", "target1"]);
   });
 
   test("admin can reassign another member's role", async () => {
     mockCtx = ctxWithRole("admin");
     mockTargetResult = { data: { role: "member" }, error: null };
-    mockUpdateResult = { data: { user_id: "target1", role: "site_engineer" }, error: null };
+    mockUpdateResult = { data: { user_id: "target1", role: "site_engineer" } };
     const res = await PATCH(patchRequest({ role: "site_engineer" }), { params: Promise.resolve({ id: "target1" }) });
     expect(res.status).toBe(200);
   });
@@ -126,7 +133,7 @@ describe("PATCH /api/org-members/[id]", () => {
     test("cannot demote the org's sole owner/admin to a lower role", async () => {
       mockCtx = ctxWithRole("owner");
       mockTargetResult = { data: { role: "owner" }, error: null };
-      mockOtherAdminCount = { count: 0, error: null }; // no OTHER owner/admin left
+      mockOtherAdminCount = { count: 0 }; // no OTHER owner/admin left
       const res = await PATCH(patchRequest({ role: "member" }), { params: Promise.resolve({ id: "target1" }) });
       expect(res.status).toBe(409);
       const body = await res.json();
@@ -136,17 +143,17 @@ describe("PATCH /api/org-members/[id]", () => {
     test("cannot remove the org's sole admin down to client_viewer", async () => {
       mockCtx = ctxWithRole("owner");
       mockTargetResult = { data: { role: "admin" }, error: null };
-      mockOtherAdminCount = { count: 0, error: null };
+      mockOtherAdminCount = { count: 0 };
       const res = await PATCH(patchRequest({ role: "client_viewer" }), { params: Promise.resolve({ id: "target1" }) });
       expect(res.status).toBe(409);
     });
 
     test("CAN demote one of several owners/admins -- guard only blocks the last-one-out case", async () => {
       mockCtx = ctxWithRole("owner");
-      updateEqCalls = [];
+      updates = [];
       mockTargetResult = { data: { role: "admin" }, error: null };
-      mockOtherAdminCount = { count: 1, error: null }; // another owner/admin remains
-      mockUpdateResult = { data: { user_id: "target1", role: "member" }, error: null };
+      mockOtherAdminCount = { count: 1 }; // another owner/admin remains
+      mockUpdateResult = { data: { user_id: "target1", role: "member" } };
       const res = await PATCH(patchRequest({ role: "member" }), { params: Promise.resolve({ id: "target1" }) });
       expect(res.status).toBe(200);
       const body = await res.json();
@@ -156,8 +163,8 @@ describe("PATCH /api/org-members/[id]", () => {
     test("reassigning between owner and admin (still admin-group) is never blocked, even as the sole one", async () => {
       mockCtx = ctxWithRole("owner");
       mockTargetResult = { data: { role: "owner" }, error: null };
-      mockOtherAdminCount = { count: 0, error: null };
-      mockUpdateResult = { data: { user_id: "target1", role: "admin" }, error: null };
+      mockOtherAdminCount = { count: 0 };
+      mockUpdateResult = { data: { user_id: "target1", role: "admin" } };
       const res = await PATCH(patchRequest({ role: "admin" }), { params: Promise.resolve({ id: "target1" }) });
       expect(res.status).toBe(200);
     });
@@ -165,10 +172,24 @@ describe("PATCH /api/org-members/[id]", () => {
     test("does not guard a non-owner/admin member being reassigned to another non-owner/admin role", async () => {
       mockCtx = ctxWithRole("owner");
       mockTargetResult = { data: { role: "site_engineer" }, error: null };
-      mockOtherAdminCount = { count: 0, error: null }; // irrelevant here, should never even be checked meaningfully
-      mockUpdateResult = { data: { user_id: "target1", role: "pm" }, error: null };
+      mockOtherAdminCount = { count: 0 }; // irrelevant here, should never even be checked meaningfully
+      mockUpdateResult = { data: { user_id: "target1", role: "pm" } };
       const res = await PATCH(patchRequest({ role: "pm" }), { params: Promise.resolve({ id: "target1" }) });
       expect(res.status).toBe(200);
     });
+  });
+
+  test("the database guard refusing the write is a 409; any other write failure is a 500 without its message", async () => {
+    mockCtx = ctxWithRole("owner");
+    mockTargetResult = { data: { role: "admin" }, error: null };
+    mockOtherAdminCount = { count: 1 };
+    const send = () => PATCH(patchRequest({ role: "member" }), { params: Promise.resolve({ id: "target1" }) });
+    writeError = Object.assign(new Error("guard"), { code: "P0001" });
+    expect((await send()).status).toBe(409);
+    writeError = new Error("connection string secret");
+    const res = await send();
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).not.toContain("secret");
+    writeError = null;
   });
 });
