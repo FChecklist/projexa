@@ -5,6 +5,19 @@
 ALTER TABLE public.organizations ADD COLUMN IF NOT EXISTS created_by uuid;
 ALTER TABLE public.organizations ALTER COLUMN created_by SET DEFAULT auth.uid();
 
+-- Asked through a function that skips row security: a direct look at organizations from the memberships rule would
+-- loop, because the organizations rule looks at memberships, and every insert (sign-up included) would fail.
+CREATE OR REPLACE FUNCTION public.organization_created_by_caller(p_org_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (SELECT 1 FROM public.organizations WHERE id = p_org_id AND created_by = auth.uid());
+$$;
+REVOKE ALL ON FUNCTION public.organization_created_by_caller(uuid) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.organization_created_by_caller(uuid) TO authenticated;
+
 ALTER POLICY "authenticated users can create an organization" ON public.organizations
   WITH CHECK (created_by = (select auth.uid()));
 
@@ -20,10 +33,7 @@ ALTER POLICY "users can claim owner on a brand new org, or admins can add mem" O
     AND (
       (
         NOT public.organization_has_any_member(organization_id)
-        AND EXISTS (
-          SELECT 1 FROM public.organizations o
-          WHERE o.id = memberships.organization_id AND o.created_by = (select auth.uid())
-        )
+        AND public.organization_created_by_caller(organization_id)
       )
       OR organization_id IN (SELECT public.user_admin_organization_ids((select auth.uid())))
     )

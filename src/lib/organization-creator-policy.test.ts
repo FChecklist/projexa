@@ -12,7 +12,7 @@ const [OLD_EMPTY, NEW_ORG] = ["a", "b"].map((n) => `00000000-0000-0000-0000-0000
 async function setup() {
   const db = new PGlite();
   await db.exec(`
-    create role authenticated;
+    create role anon; create role authenticated;
     create schema auth;
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth to authenticated;
