@@ -64,20 +64,6 @@ export const PATCH = withTiming("PATCH", async function PATCH(request: NextReque
     }
   }
 
-  // The caller may be the only admin left but not an owner: an organisation also keeps at least one owner.
-  if (target.role === "owner" && role !== "owner") {
-    const { count: otherOwners, error: ownerCountError } = await supabase
-      .from("memberships")
-      .select("user_id", { count: "exact", head: true })
-      .eq("organization_id", ctx.organizationId!)
-      .eq("role", "owner")
-      .neq("user_id", id);
-    if (ownerCountError) return NextResponse.json({ error: ownerCountError.message }, { status: 500 });
-    if (!otherOwners) {
-      return NextResponse.json({ error: "Every organization must keep at least one owner." }, { status: 409 });
-    }
-  }
-
   const { data, error } = await supabase
     .from("memberships")
     .update({ role })

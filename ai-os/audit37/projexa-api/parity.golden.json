@@ -129657,8 +129657,10 @@
     }
    },
    "expect": {
-    "status": 500,
-    "body": null,
+    "status": 400,
+    "body": {
+     "error": "Request body must be a JSON object"
+    },
     "retry_after": null,
     "upstream_calls": []
    }

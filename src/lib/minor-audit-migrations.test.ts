@@ -82,16 +82,16 @@ describe("organisation invitations (0031)", () => {
   }, 60_000);
 });
 
-describe("an organisation keeps an owner and an admin (0032)", () => {
-  test("the only owner cannot be demoted, even while an admin remains", async () => {
+describe("an organisation keeps an owner or admin (0032)", () => {
+  test("one can be demoted while the other remains, then the last one cannot", async () => {
     const db = await setup();
-    await expect(db.exec(`update public.memberships set role = 'member' where user_id = '${OWNER}'`)).rejects.toThrow("at least one owner");
+    await db.exec(`update public.memberships set role = 'member' where user_id = '${ADMIN}'`);
+    await expect(db.exec(`update public.memberships set role = 'member' where user_id = '${OWNER}'`)).rejects.toThrow("at least one owner or admin");
   }, 60_000);
 
-  test("an admin can be demoted while an owner remains; one statement cannot demote everyone", async () => {
+  test("one statement cannot demote everyone", async () => {
     const db = await setup();
-    await expect(db.exec("update public.memberships set role = 'member'")).rejects.toThrow("at least one");
-    await db.exec(`update public.memberships set role = 'member' where user_id = '${ADMIN}'`);
+    await expect(db.exec("update public.memberships set role = 'member'")).rejects.toThrow("at least one owner or admin");
   }, 60_000);
 });
 
