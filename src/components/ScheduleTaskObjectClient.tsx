@@ -25,6 +25,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fetchJson, errorMessage } from "@/lib/fetch-json";
+import { useOrgRole } from "@/hooks/use-org-role";
+import { ROLE_GROUPS } from "@/lib/authz/roles";
 import { localBaseVersion, updateTaskLocally, type TaskPatch } from "@/lib/local-first/local-writes";
 import { changedTaskFields, EDITABLE_FIELDS, norm } from "@/lib/schedule/changed-task-fields";
 // Kept exported from this screen: local-first-fb-screens.test.tsx imports it here.
@@ -75,6 +77,8 @@ export default function ScheduleTaskObjectClient({
   createdNumber?: string;
 }) {
   const router = useRouter();
+  // Used to decide whether a % change may wait on the laptop. Unknown role counts as "may not".
+  const { role } = useOrgRole();
   const searchParams = useSearchParams();
   const [task, setTask] = useState<Task | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -177,7 +181,7 @@ export default function ScheduleTaskObjectClient({
         }
         const loaded: Record<string, unknown> = {};
         for (const key of Object.keys(patch) as (keyof TaskPatch)[]) loaded[key] = norm(key, opened[key]);
-        const result = await updateTaskLocally({ projectId: task.projectId, taskId, patch, baseVersion: baseVersion.current, loaded });
+        const result = await updateTaskLocally({ projectId: task.projectId, taskId, patch, mayChangePercent: !!role && (ROLE_GROUPS.PM_OR_ABOVE as readonly string[]).includes(role), baseVersion: baseVersion.current, loaded });
         if (result?.queued) {
           toast.success("Task saved on this laptop. It is being sent to the server.");
           setMode("display");

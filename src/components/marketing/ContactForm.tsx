@@ -24,6 +24,9 @@ export function ContactForm({ sourcePage }: { sourcePage: "home" | "how-it-works
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
 
+  // Hidden trap field: people never see it, simple bots fill it in (checked in /api/contact).
+  const [website, setWebsite] = useState("");
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !email.trim()) {
@@ -35,7 +38,7 @@ export function ContactForm({ sourcePage }: { sourcePage: "home" | "how-it-works
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, company, phone, message, sourcePage }),
+        body: JSON.stringify({ name, email, company, phone, message, sourcePage, website }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -64,6 +67,7 @@ export function ContactForm({ sourcePage }: { sourcePage: "home" | "how-it-works
       onSubmit={handleSubmit}
       className="rounded-2xl border border-white/15 bg-white/5 p-6 text-left sm:p-8"
     >
+      <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor={`${sourcePage}-name`} className="text-px-cloud2">{t("nameLabel")}</Label>

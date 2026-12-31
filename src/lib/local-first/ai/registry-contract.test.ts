@@ -144,7 +144,7 @@ beforeAll(async () => {
   const results = [
     await createRfiLocally({ projectId: P, subject: "Hinge", question: "Which hinge?", dueDate: "2026-10-09" }, access),
     await answerRfiLocally({ projectId: P, rfiId: "r1", answer: "Brass" }, access),
-    await updateTaskLocally({ projectId: P, taskId: "t1", patch: { title: "T", description: "D", priority: "high", statusId: "s2", startDate: "2026-10-01", dueDate: "2026-10-05", completionPercentage: 50 } }, access),
+    await updateTaskLocally({ projectId: P, taskId: "t1", patch: { title: "T", description: "D", priority: "high", statusId: "s2", startDate: "2026-10-01", dueDate: "2026-10-05", completionPercentage: 50 }, mayChangePercent: true }, access),
     await markAttendanceOffline(data, { projectId: P, rosterId: "w1", date: "2026-10-01", status: "present", hours: 8 }, { outbox }),
     await recordIssueOffline(data, { projectId: P, materialId: "m1", quantity: 3, issuedDate: "2026-10-01", boqLineItemId: "l1", issuedTo: "Ravi", note: "for slab" }, { outbox }),
     await recordReceiptOffline(data, { projectId: P, materialId: "m1", quantity: 10, receivedDate: "2026-10-01", reference: "GRN-1", notes: "ok" }, { outbox }),

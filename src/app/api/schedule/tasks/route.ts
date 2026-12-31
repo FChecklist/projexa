@@ -34,7 +34,11 @@ const ACTIVITY_FIELDS = ["startDate", "durationDays", "predecessorId", "boqLineI
 export const POST = withTiming("POST", async function POST(request: NextRequest) {
   const ctx = await requireAuth();
   if (ctx.response) return ctx.response;
-  const body = await request.json();
+  // A body that is not a JSON object is the caller's mistake: answer 400, not 500.
+  const body = await request.json().catch(() => null);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return NextResponse.json({ error: "Request body must be a JSON object" }, { status: 400 });
+  }
   if (!body.projectId || !body.title) {
     return NextResponse.json({ error: "projectId and title are required" }, { status: 400 });
   }
