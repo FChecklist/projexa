@@ -1,5 +1,17 @@
 # Changelog — projexa
 
+## Unreleased - organisation access and role changes (31 Dec 2026, not applied, not deployed)
+
+- **What:** the organisation's creator is recorded and access to a new organisation follows it; changing a member's role now saves; revoking an owner invitation as an admin answers with a clear refusal.
+- **To do by hand:** run `drizzle/0033_organization_creator.sql` on the database. Run `drizzle/0032` before this code is deployed.
+- **Change ID:** CHG-PRJX-20261231-002.
+
+## Unreleased - minor audit fixes (31 Dec 2026, not applied, not deployed)
+
+- **What:** limits on the public contact form; fewer audit rows from public email links; 400 instead of 500 for unreadable schedule request bodies; a % change is queued offline only for PM or above; invitation rules and the last owner-or-admin rule enforced in the database; the database certificate is checked when `SUPABASE_DB_CA_CERT` is set.
+- **To do by hand:** run `drizzle/0030`, `0031` and `0032` on the database. Optionally set `SUPABASE_DB_CA_CERT` (the database certificate from the Supabase dashboard) in the server environment.
+- **Change ID:** CHG-PRJX-20261231-001.
+
 ## Unreleased - starting a conversation works (28 Dec 2026, not deployed)
 
 - **What:** `POST /api/conversations` creates the conversation, adds the people and then reads it back. No database change.

@@ -164,10 +164,16 @@ describe("answer_rfi", () => {
 });
 
 describe("update_task", () => {
+  test("a % change by someone not known to be PM or above is not queued on the laptop", async () => {
+    const r = await rig({ seed: seedTaskAndRfi });
+    expect(await updateTaskLocally({ projectId: "p1", taskId: "t1", patch: { completionPercentage: 40 } }, r.access)).toBeNull();
+    expect(r.enqueued()).toBe(0);
+  });
+
   test("queues a task edit with the registry's parameter names, shows it at once, and the server applies it", async () => {
     const r = await rig({ seed: seedTaskAndRfi });
     const patch = { title: "Shuttering L2", statusId: "s2", priority: "high", startDate: "2026-10-05", dueDate: null, completionPercentage: 40 };
-    expect(await updateTaskLocally({ projectId: "p1", taskId: "t1", patch }, r.access)).toMatchObject({ queued: true, opId: "op-1" });
+    expect(await updateTaskLocally({ projectId: "p1", taskId: "t1", patch, mayChangePercent: true }, r.access)).toMatchObject({ queued: true, opId: "op-1" });
     let db = await openLocalDb(r.idb, localDbNameFor("u1"));
     expect((await db.getRecord("tasks", "t1"))).toMatchObject({ dirty: "op-1", serverVersion: 1, data: { title: "Shuttering L2", statusId: "s2", priority: "high", dueDate: null, completionPercentage: 40 } });
     db.close();

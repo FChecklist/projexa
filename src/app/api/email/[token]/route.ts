@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { consumeEmailActionToken, previewEmailActionToken, applyOneClickAction, type OneClickAction } from "@/lib/services/email-token-service";
 import { db, securityAuditLog } from "@/lib/db";
+import { allowRequest } from "@/lib/rate-limit";
 
 // PUBLIC, unauthenticated by necessity -- this is what "no sign-in" for a
 // routine, reversible, one-click email action means. Safety comes from the
@@ -74,11 +75,15 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
   const result = await consumeEmailActionToken(token);
 
   if (!result.ok) {
-    await db.insert(securityAuditLog).values({
-      event: "email_action_token_refused",
-      actor: "public_link",
-      metadata: { reason: result.reason },
-    });
+    // Anyone can post a made-up link, so an unknown one writes no audit row. A real link that is used or expired is
+    // recorded at most once an hour, so reposting it cannot fill the table.
+    if (result.reason !== "not_found" && allowRequest(`email-refused:${token}`, 1, 60 * 60 * 1000)) {
+      await db.insert(securityAuditLog).values({
+        event: "email_action_token_refused",
+        actor: "public_link",
+        metadata: { reason: result.reason },
+      });
+    }
     return invalidPage(result.reason);
   }
 

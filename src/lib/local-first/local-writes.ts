@@ -182,7 +182,7 @@ const isBoqLinked = (data: unknown) => {
  * the form opened with (data:F12). Null when the laptop holds no such task (then the normal online save is used).
  */
 export async function updateTaskLocally(
-  input: { projectId: string; taskId: string; patch: TaskPatch; baseVersion?: number | null; loaded?: Partial<Record<keyof TaskPatch, unknown>> },
+  input: { projectId: string; taskId: string; patch: TaskPatch; mayChangePercent?: boolean; baseVersion?: number | null; loaded?: Partial<Record<keyof TaskPatch, unknown>> },
   access: LocalWriteAccess = {}
 ): Promise<{ queued: true; opId: string } | LocalWriteRefused | null> {
   const ctx = await ready(input.projectId, access);
@@ -193,6 +193,9 @@ export async function updateTaskLocally(
     if ("completionPercentage" in input.patch && isBoqLinked(row.data)) {
       return { queued: false, code: "PROGRESS_IS_DERIVED", refused: "This task's % complete comes from its BOQ line, so it cannot be typed in. Record progress against the BOQ line instead; your other changes are kept in the form." };
     }
+    // Only PM or above may change % complete (the web routes enforce it). Unless the screen says this person may,
+    // a % change is not queued on the laptop: it takes the normal online request, where the server checks the role.
+    if ("completionPercentage" in input.patch && !input.mayChangePercent) return null;
     const { opId } = await ctx.outbox.enqueue({
       functionId: "update_task",
       projectId: input.projectId,

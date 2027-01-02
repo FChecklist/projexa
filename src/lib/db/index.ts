@@ -18,6 +18,13 @@ function getConnectionString(): string {
   throw new Error("No database connection string available. Set DATABASE_URL or NEXT_PUBLIC_SUPABASE_URL + SUPABASE_DB_PASSWORD.");
 }
 
+// The database certificate. When SUPABASE_DB_CA_CERT (the PEM from the Supabase dashboard) is set, the server's
+// certificate is checked. When it is not set, behaviour is unchanged (encrypted but unchecked) so nothing stops working.
+export function dbSslOptions(ca: string | undefined = process.env.SUPABASE_DB_CA_CERT): { ca?: string; rejectUnauthorized: boolean } {
+  const pem = ca?.replace(/\\n/g, "\n").trim();
+  return pem ? { ca: pem, rejectUnauthorized: true } : { rejectUnauthorized: false };
+}
+
 // Lazy: importing this module must not require DATABASE_URL to be set --
 // most PROJEXA requests (the demo single-tenant stub) never touch this DB.
 let _db: ReturnType<typeof drizzle<typeof schema>> | null = null;
@@ -26,7 +33,7 @@ function getDb() {
   if (!_db) {
     const client = postgres(getConnectionString(), {
       prepare: false,
-      ssl: { rejectUnauthorized: false },
+      ssl: dbSslOptions(),
       max: 1,
     });
     _db = drizzle(client, { schema });

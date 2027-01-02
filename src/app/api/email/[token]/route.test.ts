@@ -148,17 +148,23 @@ describe("POST /api/email/[token] (the confirm button -- the only path that muta
     expect(applyCalls).toEqual([]);
   });
 
-  test("not_found: 410, exact sentence, refusal audit logged", async () => {
+  test("not_found: 410, exact sentence, no audit row (a made-up link cannot fill the log)", async () => {
     mockConsumeResult = { ok: false, reason: "not_found" };
     reset();
     const res = await call(POST, "tok-missing");
     expect(res.status).toBe(410);
     const body = await res.text();
     expect(body).toContain("This link doesn't match anything we know about — it may have been copied incorrectly.");
-    expect(insertedRows).toEqual([
-      { event: "email_action_token_refused", actor: "public_link", metadata: { reason: "not_found" } },
-    ]);
+    expect(insertedRows).toEqual([]);
     expect(applyCalls).toEqual([]);
+  });
+
+  test("the same used link posted again writes no second audit row", async () => {
+    mockConsumeResult = { ok: false, reason: "already_used" };
+    reset();
+    await call(POST, "tok-repeat");
+    await call(POST, "tok-repeat");
+    expect(insertedRows).toHaveLength(1);
   });
 
   test("expired: 410, exact sentence, refusal audit logged", async () => {

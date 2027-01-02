@@ -31,8 +31,8 @@ export const PATCH = withTiming("PATCH", async function PATCH(request: Request, 
   if (ctx.response) return ctx.response;
   const { id } = await params;
   // S-C2 (owner hold): a percentage must be a whole number 0-100 before it reaches VERIDIAN. The role gate (PM or above) is in middleware.ts.
-  // A body that is not JSON throws here, as before (the recorded contract answers 500 for it); only a JSON body is checked.
-  const raw = await request.json();
+  // A body that is not JSON becomes null, which the check below answers with a 400 (it used to be a 500).
+  const raw = await request.json().catch(() => null);
   const checked = checkCompletionPatchBody(raw);
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
   try {
